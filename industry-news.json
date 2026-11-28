@@ -1,5 +1,46 @@
 [
   {
+    "date": "2026-11-29",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "Drugs@FDA Data Files",
+        "url": "https://www.fda.gov/drugs/drug-approvals-and-databases/drugsfda-data-files",
+        "date": "2026-11-27"
+      },
+      {
+        "source": "FDA",
+        "title": "Condition-Specific Meeting Reports and Other Information Related to Patients' Experience",
+        "url": "https://www.fda.gov/industry/prescription-drug-user-fee-amendments/condition-specific-meeting-reports-and-other-information-related-patients-experience",
+        "date": "2026-11-25"
+      },
+      {
+        "source": "EMA",
+        "title": "Use of GLP-1 medicines shifts towards obesity treatment in Europe, new study shows",
+        "url": "https://www.ema.europa.eu/en/news/use-glp-1-medicines-shifts-towards-obesity-treatment-europe-new-study-shows",
+        "date": "2026-11-27"
+      },
+      {
+        "source": "EMA",
+        "title": "Meeting highlights from the Committee for Veterinary Medicinal Products (CVMP) 3-5 November 2026",
+        "url": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-veterinary-medicinal-products-cvmp-3-5-november-2026",
+        "date": "2026-11-06"
+      },
+      {
+        "source": "BioSpace",
+        "title": "2026 IPO stock tracker: How newly public biotechs are performing",
+        "url": "https://www.biospace.com/business/2026-ipo-stock-tracker-how-biotechs-new-to-public-markets-are-performing",
+        "date": "2026-11-25"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Sanofi’s $41B Insmed buy, Capricor’s second rejection, FDA’s pre-holiday rush",
+        "url": "https://www.biospace.com/business/sanofis-41b-insmed-buy-capricors-second-rejection-fdas-pre-holiday-rush",
+        "date": "2026-11-25"
+      }
+    ]
+  },
+  {
     "date": "2026-11-28",
     "stories": [
       {

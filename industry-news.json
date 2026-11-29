@@ -1,5 +1,34 @@
 [
   {
+    "date": "2026-11-30",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "Upcoming EL-PFDD Meetings",
+        "url": "https://www.fda.gov/industry/prescription-drug-user-fee-amendments/upcoming-el-pfdd-meetings",
+        "date": "2026-11-25"
+      },
+      {
+        "source": "FDA",
+        "title": "Generic Drug User Fee Amendments",
+        "url": "https://www.fda.gov/industry/fda-user-fee-programs/generic-drug-user-fee-amendments",
+        "date": "2026-11-25"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Sanofi’s $41B megadeal lands as pharma enjoys macro boost in turbid markets",
+        "url": "https://www.biospace.com/business/sanofis-41b-megadeal-lands-as-pharma-enjoys-macro-boost-in-turbid-markets",
+        "date": "2026-11-25"
+      },
+      {
+        "source": "BioSpace",
+        "title": "5 biotechs poised to take the IPO plunge",
+        "url": "https://www.biospace.com/business/5-biotechs-poised-to-take-the-ipo-plunge",
+        "date": "2026-11-25"
+      }
+    ]
+  },
+  {
     "date": "2026-11-29",
     "stories": [
       {

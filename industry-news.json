@@ -1,5 +1,34 @@
 [
   {
+    "date": "2026-12-01",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "FDA Pediatric Safety Communications",
+        "url": "https://www.fda.gov/science-research/pediatrics/fda-pediatric-safety-communications",
+        "date": "2026-11-30"
+      },
+      {
+        "source": "FDA",
+        "title": "Counterfeit Versions of Eye Drops Found in Several States",
+        "url": "https://www.fda.gov/drugs/counterfeit-medicine/counterfeit-versions-eye-drops-found-several-states",
+        "date": "2026-11-30"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Novartis’ Rhapsido delivers divergent Phase 3 results in improving skin disease",
+        "url": "https://www.biospace.com/drug-development/novartis-rhapsido-delivers-divergent-phase-3-results-in-improving-skin-disease",
+        "date": "2026-11-30"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Bayer pulls Kerendia from Germany as pricing tensions escalate",
+        "url": "https://www.biospace.com/bayer-pulls-kerendia-from-germany-as-pricing-tensions-escalate",
+        "date": "2026-11-30"
+      }
+    ]
+  },
+  {
     "date": "2026-11-30",
     "stories": [
       {

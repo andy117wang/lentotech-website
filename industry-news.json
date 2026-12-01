@@ -1,5 +1,40 @@
 [
   {
+    "date": "2026-12-02",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "Competitive Generic Therapy Approvals",
+        "url": "https://www.fda.gov/drugs/generic-drugs/competitive-generic-therapy-approvals",
+        "date": "2026-12-01"
+      },
+      {
+        "source": "FDA",
+        "title": "Registered Outsourcing Facilities",
+        "url": "https://www.fda.gov/drugs/human-drug-compounding/registered-outsourcing-facilities",
+        "date": "2026-12-01"
+      },
+      {
+        "source": "EMA",
+        "title": "EMA recommends extending Gazyvaro’s use to systemic lupus erythematosus",
+        "url": "https://www.ema.europa.eu/en/news/ema-recommends-extending-gazyvaros-use-systemic-lupus-erythematosus",
+        "date": "2026-11-13"
+      },
+      {
+        "source": "BioSpace",
+        "title": "AbbVie's Gilgamesh psychedelic advances in depression but durability questions remain",
+        "url": "https://www.biospace.com/drug-development/abbvies-gilgamesh-psychedelic-advances-in-depression-but-durability-questions-remain",
+        "date": "2026-12-01"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Lilly strikes up to $1B AI partnership with Biolojic to find new multi-specifics",
+        "url": "https://www.biospace.com/business/lilly-strikes-up-to-1b-ai-partnership-with-biolojic-to-find-new-multi-specifics",
+        "date": "2026-12-01"
+      }
+    ]
+  },
+  {
     "date": "2026-12-01",
     "stories": [
       {

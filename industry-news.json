@@ -1,5 +1,34 @@
 [
   {
+    "date": "2026-12-03",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "FDA Rare Disease Framework Initiative Public Meeting - 10/28/2026",
+        "url": "https://www.fda.gov/news-events/fda-meetings-conferences-and-workshops/fda-rare-disease-framework-initiative-public-meeting-10282026",
+        "date": "2026-12-02"
+      },
+      {
+        "source": "FDA",
+        "title": "FDA’s Concerns with Unapproved GLP-1 Drugs Used for Weight Loss",
+        "url": "https://www.fda.gov/drugs/drug-alerts-and-statements/fdas-concerns-unapproved-glp-1-drugs-used-weight-loss",
+        "date": "2026-12-02"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Capricor CEO vows to ‘keep going’ after second rejection and ‘unacceptable’ FDA comms error",
+        "url": "https://www.biospace.com/fda/capricor-ceo-vows-to-keep-going-after-second-rejection-and-unacceptable-fda-comms-error",
+        "date": "2026-12-02"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Argenx’s C2 inhibitor improves grip strength in rare disease, teeing up regulatory talks",
+        "url": "https://www.biospace.com/drug-development/argenxs-c2-inhibitor-improves-grip-strength-in-rare-disease-teeing-up-regulatory-talks",
+        "date": "2026-12-02"
+      }
+    ]
+  },
+  {
     "date": "2026-12-02",
     "stories": [
       {

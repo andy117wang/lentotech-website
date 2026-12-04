@@ -1,5 +1,40 @@
 [
   {
+    "date": "2026-12-04",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "Reviews of Pediatric Studies Conducted under BPCA and Pediatric Assessments Conducted Under PREA from 2012 – Present",
+        "url": "https://www.fda.gov/drugs/development-resources/reviews-pediatric-studies-conducted-under-bpca-and-pediatric-assessments-conducted-under-prea-2012",
+        "date": "2026-12-03"
+      },
+      {
+        "source": "FDA",
+        "title": "Non-Compliance Letters under 505B(d)(1) of the Federal Food, Drug, and Cosmetic Act",
+        "url": "https://www.fda.gov/drugs/guidance-compliance-regulatory-information/non-compliance-letters-under-505bd1-federal-food-drug-and-cosmetic-act",
+        "date": "2026-12-03"
+      },
+      {
+        "source": "EMA",
+        "title": "EMA welcomes publication of new EU pharmaceutical legislation",
+        "url": "https://www.ema.europa.eu/en/news/ema-welcomes-publication-new-eu-pharmaceutical-legislation",
+        "date": "2026-12-03"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Arrowhead’s early weight loss data improves on Zepbound but regulatory bar unclear",
+        "url": "https://www.biospace.com/drug-development/arrowheads-early-weight-loss-data-improves-on-zepbound-but-regulatory-bar-unclear",
+        "date": "2026-12-03"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Deep-tech Qubit closes doors, potentially affecting 60-plus employees",
+        "url": "https://www.biospace.com/job-trends/deep-tech-qubit-closes-doors-potentially-affecting-60-plus-employees",
+        "date": "2026-12-03"
+      }
+    ]
+  },
+  {
     "date": "2026-12-03",
     "stories": [
       {

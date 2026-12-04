@@ -1,5 +1,40 @@
 [
   {
+    "date": "2026-12-05",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "CDERLearn",
+        "url": "https://www.fda.gov/training-and-continuing-education/cderlearn",
+        "date": "2026-12-04"
+      },
+      {
+        "source": "FDA",
+        "title": "Providing Submissions in Electronic Format — Postmarketing Safety Reports",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/providing-submissions-electronic-format-postmarketing-safety-reports",
+        "date": "2026-12-04"
+      },
+      {
+        "source": "EMA",
+        "title": "EMA recommends first veterinary therapeutic vaccine for EU-wide authorisation",
+        "url": "https://www.ema.europa.eu/en/news/ema-recommends-first-veterinary-therapeutic-vaccine-eu-wide-authorisation",
+        "date": "2026-12-04"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Novo continues cuts at Indiana manufacturing site, laying off 31",
+        "url": "https://www.biospace.com/job-trends/novo-continues-cuts-at-indiana-manufacturing-site-laying-off-31",
+        "date": "2026-12-04"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Brain targets have been activated, now comes the tricky part for RNA drugs: Clinical efficacy",
+        "url": "https://www.biospace.com/drug-development/brain-targets-have-been-activated-now-comes-the-tricky-part-for-rna-drugs-clinical-efficacy",
+        "date": "2026-12-04"
+      }
+    ]
+  },
+  {
     "date": "2026-12-04",
     "stories": [
       {

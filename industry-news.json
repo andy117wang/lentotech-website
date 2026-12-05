@@ -1,5 +1,34 @@
 [
   {
+    "date": "2026-12-06",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "PDUFA and BsUFA Quarterly Hiring Updates",
+        "url": "https://www.fda.gov/industry/prescription-drug-user-fee-amendments/pdufa-and-bsufa-quarterly-hiring-updates",
+        "date": "2026-12-04"
+      },
+      {
+        "source": "FDA",
+        "title": "What's New Related to Drugs",
+        "url": "https://www.fda.gov/drugs/news-events-human-drugs/whats-new-related-drugs",
+        "date": "2026-12-04"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Almost every new drug approved from 2010-24 had NIH backing: Report",
+        "url": "https://www.biospace.com/policy/almost-every-new-drug-approved-from-2010-24-had-nih-backing-report",
+        "date": "2026-12-04"
+      },
+      {
+        "source": "BioSpace",
+        "title": "China’s JeYou closes $255M series B—its second megaround of the year",
+        "url": "https://www.biospace.com/business/chinas-jeyou-closes-255m-series-b-its-second-megaround-of-the-year",
+        "date": "2026-12-04"
+      }
+    ]
+  },
+  {
     "date": "2026-12-05",
     "stories": [
       {

@@ -1,5 +1,34 @@
 [
   {
+    "date": "2026-12-07",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "Newly Added Guidance Documents | Drugs",
+        "url": "https://www.fda.gov/drugs/guidances-drugs/newly-added-guidance-documents-drugs",
+        "date": "2026-12-04"
+      },
+      {
+        "source": "FDA",
+        "title": "In Their Own Words: Health Care Providers",
+        "url": "https://www.fda.gov/drugs/prescribe-confidence/their-own-words-health-care-providers",
+        "date": "2026-12-04"
+      },
+      {
+        "source": "BioSpace",
+        "title": "BMS opens $530M San Diego hub amid R&D restructure",
+        "url": "https://www.biospace.com/drug-development/bms-opens-530m-san-diego-hub-amid-r-d-restructure",
+        "date": "2026-12-04"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Faith-based investors press 5 Big Pharmas to reveal how R&D costs drive drug prices",
+        "url": "https://www.biospace.com/drug-delivery/faith-based-investors-press-5-big-pharmas-to-reveal-how-r-d-costs-drive-drug-prices",
+        "date": "2026-12-04"
+      }
+    ]
+  },
+  {
     "date": "2026-12-06",
     "stories": [
       {

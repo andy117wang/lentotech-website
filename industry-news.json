@@ -1,5 +1,40 @@
 [
   {
+    "date": "2026-12-08",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "Drug Safety Communications",
+        "url": "https://www.fda.gov/drugs/drug-safety-and-availability/drug-safety-communications",
+        "date": "2026-12-07"
+      },
+      {
+        "source": "FDA",
+        "title": "Rare Disease News & Events",
+        "url": "https://www.fda.gov/about-fda/accelerating-rare-disease-cures-arc-program/rare-disease-news-events",
+        "date": "2026-12-07"
+      },
+      {
+        "source": "EMA",
+        "title": "New report provides first EU-level analysis of antimicrobial use by animal species",
+        "url": "https://www.ema.europa.eu/en/news/new-report-provides-first-eu-level-analysis-antimicrobial-use-animal-species",
+        "date": "2026-12-07"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Ultragenyx CEO Emil Kakkis retires after 2 gene therapy nods, costly Angelman flop",
+        "url": "https://www.biospace.com/business/ultragenyx-ceo-emil-kakkis-retires-after-2-gene-therapy-nods-costly-angelman-flop",
+        "date": "2026-12-07"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Lilly’s $91B revenue is new baseline, ‘not a peak,’ CEO Ricks promises",
+        "url": "https://www.biospace.com/business/lillys-91b-revenue-is-new-baseline-not-a-peak-ceo-ricks-promises",
+        "date": "2026-12-07"
+      }
+    ]
+  },
+  {
     "date": "2026-12-07",
     "stories": [
       {

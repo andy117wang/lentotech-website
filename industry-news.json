@@ -1,5 +1,34 @@
 [
   {
+    "date": "2026-12-09",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "SamaritanMD - 736513 - 11/24/2026",
+        "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/samaritanmd-736513-11242026",
+        "date": "2026-12-08"
+      },
+      {
+        "source": "FDA",
+        "title": "Lan Luo, M.D., FACC - 742529 - 11/24/2026",
+        "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/lan-luo-md-facc-742529-11242026",
+        "date": "2026-12-08"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Cogent braces for FDA delay after surprise REMS request for rare disease drug",
+        "url": "https://www.biospace.com/fda/cogent-braces-for-fda-delay-after-surprise-rems-request-for-rare-disease-drug",
+        "date": "2026-12-08"
+      },
+      {
+        "source": "BioSpace",
+        "title": "J&J's longer-term growth picture strengthens despite projected 2027 miss",
+        "url": "https://www.biospace.com/business/j-js-longer-term-growth-picture-strengthens-despite-projected-2027-miss",
+        "date": "2026-12-08"
+      }
+    ]
+  },
+  {
     "date": "2026-12-08",
     "stories": [
       {

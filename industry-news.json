@@ -1,5 +1,34 @@
 [
   {
+    "date": "2026-12-10",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "Opioid Analgesic Risk Evaluation and Mitigation Strategy (REMS)",
+        "url": "https://www.fda.gov/drugs/risk-evaluation-and-mitigation-strategies-rems/opioid-analgesic-risk-evaluation-and-mitigation-strategy-rems",
+        "date": "2026-12-09"
+      },
+      {
+        "source": "FDA",
+        "title": "2027 Compounding Quality Center of Excellence Annual Conference - 03/11/2027",
+        "url": "https://www.fda.gov/drugs/news-events-human-drugs/2027-compounding-quality-center-excellence-annual-conference-03112027",
+        "date": "2026-12-09"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Sanofi departs oncology, neurology as new CEO’s vision comes into focus",
+        "url": "https://www.biospace.com/business/sanofi-departs-from-oncology-neurology-as-new-ceos-vision-comes-into-focus",
+        "date": "2026-12-09"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Lilly hits high note as psychedelic-based cheek film eases depression symptoms",
+        "url": "https://www.biospace.com/drug-development/lilly-hits-high-note-as-psychedelic-based-cheek-film-eases-depression-symptoms",
+        "date": "2026-12-09"
+      }
+    ]
+  },
+  {
     "date": "2026-12-09",
     "stories": [
       {

@@ -1,5 +1,34 @@
 [
   {
+    "date": "2026-12-11",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "Oncology (Cancer)/Hematologic Malignancies Approval Notifications",
+        "url": "https://www.fda.gov/drugs/cancer-approvals/oncology-cancerhematologic-malignancies-approval-notifications",
+        "date": "2026-12-10"
+      },
+      {
+        "source": "FDA",
+        "title": "FDA approves two additional multiple myeloma indications for talquetamab-tgvs",
+        "url": "https://www.fda.gov/drugs/cancer-approvals/fda-approves-two-additional-multiple-myeloma-indications-talquetamab-tgvs",
+        "date": "2026-12-10"
+      },
+      {
+        "source": "BioSpace",
+        "title": "With a year or less of cash on hand, 3 biotechs cut staff in California, Massachusetts",
+        "url": "https://www.biospace.com/job-trends/with-a-year-or-less-of-cash-on-hand-3-biotechs-cut-staff-in-california-massachusetts",
+        "date": "2026-12-10"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Sobi pays $100M for access to Ribo’s siRNA assets in deal that could reach $4.4B",
+        "url": "https://www.biospace.com/deals/sobi-pays-100m-for-access-to-ribos-sirna-assets-in-deal-that-could-reach-4-4b",
+        "date": "2026-12-10"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10",
     "stories": [
       {

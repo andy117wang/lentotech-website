@@ -10,6 +10,25 @@
   const grid = document.querySelector('.catalog-grid');
   if (grid) {
     const chosen = new Map();
+    const storageKey = 'lentotech:inquiry-paths';
+    function savedPaths() {
+      try {
+        const paths = JSON.parse(sessionStorage.getItem(storageKey));
+        return Array.isArray(paths) ? paths.slice(0, 5) : [];
+      } catch { return []; }
+    }
+    function save() {
+      // Only public product paths are kept for the current browser tab.
+      const paths = entries.filter(entry => chosen.has(entry.card)).map(entry => entry.path);
+      try { sessionStorage.setItem(storageKey, JSON.stringify(paths)); } catch {}
+    }
+    function restore() {
+      const paths = savedPaths();
+      for (const {path, card, value} of entries) {
+        if (paths.includes(path) && chosen.size < 5) chosen.set(card, value);
+      }
+      render();
+    }
     const bar = document.createElement('div');
     bar.className = 'quote-bar';
     bar.innerHTML = '<span role="status"></span><button type="button"></button><a></a>';
@@ -45,14 +64,27 @@
       button.addEventListener('click', () => {
         if (chosen.has(card)) chosen.delete(card);
         else if (chosen.size < 5) chosen.set(card, value);
+        save();
         render();
       });
-      entries.push({card, button});
+      const path = new URL(card.querySelector('h2 a').href).pathname;
+      entries.push({card, button, path, value});
       actions.append(button);
     }
-    clear.onclick = () => { chosen.clear(); render(); entries[0]?.button.focus(); };
+    clear.onclick = () => {
+      chosen.clear();
+      save();
+      render();
+      document.getElementById('product-search')?.focus();
+    };
     document.addEventListener('lento:language', render);
-    render();
+    restore();
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) {
+        chosen.clear();
+        restore();
+      }
+    });
   }
 
   const form = document.querySelector('#inquiry-form');
@@ -64,6 +96,14 @@
     if (!field.value) field.value = words()[4] + '\n' + items.join('\n') + '\n\n';
   }
   const docs = form.elements.documents;
+  if (new URLSearchParams(location.search).get('intent') === 'documents') {
+    docs.closest('details').open = true;
+    const field = form.elements.requirement;
+    if (!field.value) field.value = 'Please confirm which quality and regulatory documents are available for this product.';
+  }
+  if (items.length) form.addEventListener('reset', () => {
+    try { sessionStorage.removeItem('lentotech:inquiry-paths'); } catch {}
+  });
   const options = document.createElement('div');
   options.className = 'quote-docs';
   docs.after(options);

@@ -2,7 +2,7 @@
   const form=document.querySelector('#inquiry-form');if(!form)return;
   const params=new URLSearchParams(location.search),source=params.get('source')||'';const product=params.get('product'),topic=params.get('topic'),focus=(params.get('focus')||'').slice(0,100);const topics=['Chemical synthesis','Bioprocessing','Scale-up','Formulation','Company profile'];if(product||topics.includes(topic)){const requested=form.querySelector('[name=product]');if(requested&&product){requested.value=product.slice(0,180);requested.closest?.('details')?.setAttribute('open','')}const requirement=form.querySelector('[name=requirement]');if(requirement){if(!product)requirement.value='Topic: '+topic+(focus?' — '+focus:'')+'\n';else if(!requested)requirement.value='Product: '+product.slice(0,180)+'\n'}if(!product&&topic!=='Company profile'){const inquiryType=form.querySelector('[name=type]');if(inquiryType)inquiryType.value='CDMO project'}}
   if(topic==='Supplier search'){const inquiryType=form.querySelector('[name=type]');if(inquiryType)inquiryType.value='Supplier search'}
-  const note=document.querySelector('#form-note'),button=form.querySelector('button[type=submit]');let enabled=false,widget;
+  const note=document.querySelector('#form-note'),button=form.querySelector('button[type=submit]');let enabled=false,widget,fallback;
   const tr=(key,fallback)=>typeof window.lentoTranslate==='function'?window.lentoTranslate(key,fallback):fallback;
   const say=text=>{if(note)note.textContent=text};
   fetch('/api/feedback?config=1',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(config=>{
@@ -15,8 +15,17 @@
   form.addEventListener('submit',async event=>{
     event.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);
     const name=String(data.get('name')||'').trim(),email=String(data.get('email')||'').trim(),type=String(data.get('type')||''),stage=String(data.get('stage')||'').trim(),market=String(data.get('market')||'').trim(),requirements=String(data.get('requirement')||'').trim();const reference=/^news-[a-z0-9-]{1,100}$/.test(source)?'Article reference: '+source:'';const tradeCode=params.get('trade_code')||'';const selectedProduct=data.get('product');const originalProduct=product?.slice(0,180).trim();const retainsOriginal=selectedProduct==null||!originalProduct||String(selectedProduct).trim()===originalProduct;const productReference=/^PRO-[a-f0-9]{12}$/.test(tradeCode)&&retainsOriginal?'Product code: '+tradeCode:'';const brief=[['Company','company'],['Product','product'],['Quantity / unit','quantity'],['Specification','specification'],['Requested documents','documents']].map(([label,key])=>{const v=String(data.get(key)||'').trim();return v&&!(key==='product'&&requirements.split('\n')[0]==='Product: '+v)?label+': '+v:''});const message=[reference,productReference,...brief,stage?'Project stage: '+stage:'',market?'Target markets: '+market:'',requirements].filter(Boolean).join('\n');if(message.length>1200){say(tr('limitInquiry','Please shorten the request to 1,200 characters including optional fields.'));return}
-    if(!enabled){say(tr('mailFallbackNote','Online sending is unavailable. Review and send the prepared email; this is not yet an online submission.'));const body=['Name: '+name,'Work email: '+email,'Inquiry type: '+type,'','Requirement:',message].join('\n');location.href='mailto:info@lentotech.com?subject='+encodeURIComponent(type+' inquiry — '+name)+'&body='+encodeURIComponent(body);return}
+    if(!enabled || event.submitter?.id === 'email-instead'){say(tr('mailFallbackNote','Online sending is unavailable. Review and send the prepared email; this is not yet an online submission.'));const body=['Name: '+name,'Work email: '+email,'Inquiry type: '+type,'','Requirement:',message].join('\n');location.href='mailto:info@lentotech.com?subject='+encodeURIComponent(type+' inquiry — '+name)+'&body='+encodeURIComponent(body);return}
     const challenge=window.turnstile.getResponse(widget);if(!challenge){say(tr('verifyInquiry','Please complete the verification before sending.'));return}
-    button.disabled=true;try{const res=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,type,message,challenge})});if(!res.ok)throw Error();form.reset();window.turnstile.reset(widget);say(tr('inquiryReceived','Thank you. Your inquiry has been received.'));}catch{window.turnstile.reset(widget);say(tr('inquiryFailed','We could not send your message. Please try again or email info@lentotech.com.'))}finally{button.disabled=false}
+    button.disabled=true;try{const res=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,type,message,challenge})});if(!res.ok)throw Error();form.reset();fallback?.remove();fallback=null;window.turnstile.reset(widget);say(tr('inquiryReceived','Thank you. Your inquiry has been received.'));}catch{
+      if (!fallback) {
+        fallback = document.createElement('button');
+        fallback.id = 'email-instead';
+        fallback.type = 'submit';
+        fallback.className = 'button';
+        fallback.textContent = tr('prepareEmail', 'Email info@lentotech.com');
+        button.after(fallback);
+      }
+      window.turnstile.reset(widget);say(tr('inquiryFailed','We could not send your message. Please try again or email info@lentotech.com.'))}finally{button.disabled=false}
   });
 })();

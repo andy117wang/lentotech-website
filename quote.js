@@ -1,0 +1,95 @@
+(() => {
+  const labels = {
+    en: ['Add to inquiry','Selected','Review inquiry','Clear','Requested products','Prepare email','Select up to 5 products'],
+    zh: ['加入询价','已选择','核对询价','清空','询价产品','准备邮件','最多选择 5 个产品'],
+    ja: ['問い合わせに追加','選択済み','内容を確認','クリア','対象製品','メールを作成','最大5製品まで選択'],
+    es: ['Añadir a consulta','Seleccionado','Revisar consulta','Borrar','Productos solicitados','Preparar correo','Máximo 5 productos'],
+    pt: ['Adicionar à consulta','Selecionado','Rever consulta','Limpar','Produtos solicitados','Preparar e-mail','Até 5 produtos']
+  };
+  const words = () => labels[document.documentElement.lang.split('-')[0]] || labels.en;
+  const grid = document.querySelector('.catalog-grid');
+  if (grid) {
+    const chosen = new Map();
+    const bar = document.createElement('div');
+    bar.className = 'quote-bar';
+    bar.innerHTML = '<span role="status"></span><button type="button"></button><a></a>';
+    grid.before(bar);
+    const [status, clear, review] = bar.children;
+    const entries = [];
+    function render() {
+      const [add, selected, next, reset, , , limit] = words();
+      for (const {button, card} of entries) {
+        const active = chosen.has(card);
+        button.textContent = active ? '✓ ' + selected : '+ ' + add;
+        button.setAttribute('aria-pressed', String(active));
+        button.disabled = !active && chosen.size >= 5;
+        card.classList.toggle('is-chosen', active);
+      }
+      bar.hidden = !chosen.size;
+      status.textContent = chosen.size === 5 ? limit : selected + ' · ' + chosen.size + ' / 5';
+      clear.textContent = reset;
+      review.textContent = next + ' →';
+      const params = new URLSearchParams();
+      for (const value of chosen.values()) params.append('item', value);
+      review.href = '/contact?' + params;
+    }
+    for (const card of grid.querySelectorAll('.catalog-card')) {
+      const name = card.querySelector('h2 a')?.textContent.trim();
+      const actions = card.querySelector('.card-actions');
+      if (!name || !actions) continue;
+      const code = new URL(actions.querySelector('.inquire').href).searchParams.get('trade_code');
+      const value = [name, card.querySelector('.cas')?.textContent.trim(), code].filter(Boolean).join(' · ');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'quote-add';
+      button.addEventListener('click', () => {
+        if (chosen.has(card)) chosen.delete(card);
+        else if (chosen.size < 5) chosen.set(card, value);
+        render();
+      });
+      entries.push({card, button});
+      actions.append(button);
+    }
+    clear.onclick = () => { chosen.clear(); render(); entries[0]?.button.focus(); };
+    document.addEventListener('lento:language', render);
+    render();
+  }
+
+  const form = document.querySelector('#inquiry-form');
+  if (!form) return;
+  const items = new URLSearchParams(location.search).getAll('item').slice(0, 5)
+    .map(item => item.replace(/[\r\n]/g, ' ').trim().slice(0, 200)).filter(Boolean);
+  if (items.length) {
+    const field = form.elements.requirement;
+    if (!field.value) field.value = words()[4] + '\n' + items.join('\n') + '\n\n';
+  }
+  const docs = form.elements.documents;
+  const options = document.createElement('div');
+  options.className = 'quote-docs';
+  docs.after(options);
+  const values = () => docs.value.split(/[,;，；]/).map(s => s.trim()).filter(Boolean);
+  function sync() {
+    for (const button of options.children) {
+      const active = values().some(v => v.toUpperCase() === button.value);
+      button.setAttribute('aria-pressed', String(active));
+      button.textContent = (active ? '✓ ' : '+ ') + button.value;
+      button.disabled = !active && [...values(), button.value].join(', ').length > docs.maxLength;
+    }
+  }
+  for (const value of ['COA', 'GMP', 'DMF', 'CEP']) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.value = value;
+    button.onclick = () => {
+      const current = values();
+      const rest = current.filter(v => v.toUpperCase() !== value);
+      docs.value = (rest.length === current.length ? [...current, value] : rest).join(', ');
+      docs.dispatchEvent(new Event('input', {bubbles:true}));
+    };
+    options.append(button);
+  }
+  docs.addEventListener('input', sync);
+  form.addEventListener('reset', () => queueMicrotask(sync));
+  window.addEventListener('pageshow', sync);
+  sync();
+})();

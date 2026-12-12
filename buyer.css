@@ -158,9 +158,9 @@ body .product-detail .inquiry-panel :is(h2,p,li,a) {color:white}
 body .product-detail .inquiry-panel a.button {background:white;color:var(--buyer-ink)}
 body .product-detail dt, body .product-detail dd {font-size:16px;line-height:1.55;overflow-wrap:anywhere}
 body:has(#inquiry-form) {background:var(--buyer-soft)}
-body #inquiry.inquiry {display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:6%;background:none;align-items:start}
+body #inquiry.inquiry {display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:6%;background:none;align-items:start;border:0;box-shadow:none}
 body #inquiry .inquiry-copy, body #inquiry #inquiry-form {grid-column:auto;min-width:0;width:100%;margin:0;max-width:none}
-body #inquiry .inquiry-copy {padding:32px 0;position:sticky;top:24px}
+body #inquiry .inquiry-copy {padding:32px 0;position:sticky;top:24px;background:none;border:0;box-shadow:none}
 body #inquiry .inquiry-copy :is(p,a) {color:var(--buyer-body);font-size:17px;line-height:1.6}
 body #inquiry .inquiry-copy a {color:var(--buyer-accent);font-weight:600}
 body #inquiry #inquiry-form {background:white;border:1px solid var(--buyer-line);box-shadow:none;padding:clamp(20px,3vw,40px);border-radius:10px;display:grid;gap:16px}
@@ -190,6 +190,10 @@ body:has(#primary-links) .contact-assistant-open::before {
 }
 body:has(#primary-links) .contact-assistant-open:focus-visible {outline:3px solid var(--buyer-accent);outline-offset:2px}
 
+/* Reserve a compact header before deferred scripts run. Keep links exposed without JS. */
+@media(max-width:1050px) and (scripting:enabled) {
+  body > header .site-menu[hidden] ~ #primary-links {display:none}
+}
 @media(max-width:1050px){
   :root {--buyer-width:92%;--buyer-edge:4vw}
   body > header:has(#primary-links) {display:flex;flex-wrap:wrap;gap:12px;min-height:70px;padding-block:12px}

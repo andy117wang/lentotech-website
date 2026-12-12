@@ -186,6 +186,7 @@ function enhancePublicPage(html,file){
   html=setMeta(html,'property','og:image:alt',product?.image?product.name:'Illustrative pharmaceutical '+(product||heroImage?'vials':'laboratory'));
   html=setMeta(html,'name','twitter:card','summary_large_image');
   html=html.replace('</head>','<link rel="stylesheet" href="brand-2026.css"><link rel="stylesheet" href="sourcing-2026.css"><link rel="stylesheet" href="clinical-ui.css"><link rel="stylesheet" href="topic-layout.css"></head>');
+  if (html.includes('src="quote.js"')) html = html.replace('</head>', '<link rel="stylesheet" href="quote.css"></head>');
   if(file==='news.html'||article?.stories)html=html.replace('</head>','<link rel="stylesheet" href="newsroom.css"></head>');
   const current=product?'products.html':article?'news.html':file;
   const navItems=[['products.html','navProducts','Products'],['services.html','navCapabilities','Sourcing &amp; CDMO'],['news.html','newsNav','News &amp; insights'],['about.html','aboutNav','About'],['contact.html','navContact','Contact']];

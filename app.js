@@ -9,11 +9,11 @@ const sourcingTranslations={"en":["From molecule to sourcing decision.","Find ph
 for(const [lang,values] of Object.entries(sourcingTranslations))sourcingKeys.forEach((key,i)=>messages[lang][key]=values[i]);
 const buyerCopy = {
   "en": {
-    "editorialTitle": "Source APIs and intermediates.",
-    "editorialLead": "Search by molecule or CAS number. Ask LentoTech about specifications, quality documents and manufacturing partners for your target market.",
-    "buyerQuote": "Request a quote ↗",
+    "editorialTitle": "Find APIs and intermediates.",
+    "editorialLead": "Compare pharmaceutical ingredients, request quality documents and get a quote for your target market.",
+    "buyerQuote": "Request a quote",
     "buyerPartner": "Find a CDMO partner →",
-    "buyerCatalog": "Product shortlist",
+    "buyerCatalog": "Featured products",
     "buyerAll": "catalog entries →",
     "buyerMissing": "Can't find a molecule? Request a supplier search →",
     "buyerCheck": "What should I include in an inquiry?",
@@ -23,12 +23,21 @@ const buyerCopy = {
     "buyerDocs": "Quality and regulatory documents",
     "buyerDocsText": "Specify which documents you need, such as a COA, GMP certificate, DMF or CEP. Availability depends on the supplier, product and market.",
     "buyerProject": "CDMO and technology transfer",
-    "buyerProjectText": "Share the development stage, intended scale and timeline. Keep confidential process details out of the initial inquiry."
+    "buyerProjectText": "Share the development stage, intended scale and timeline. Keep confidential process details out of the initial inquiry.",
+    "routeCatalog": "Browse the catalog",
+    "routeSearch": "Source an unlisted product",
+    "routeCdmo": "Find a CDMO partner",
+    "trySearch": "Try",
+    "catalogLead": "Search by product, CAS number or formula. Select up to five products for one inquiry.",
+    "matcherSubmit": "Search",
+    "navQuote": "Request a quote",
+    "quickDocs": "Request documents",
+    "menuLabel": "Menu"
   },
   "zh": {
     "editorialTitle": "原料药与中间体采购",
     "editorialLead": "按产品名或 CAS 号搜索，向兰途科技咨询目标市场所需的质量文件、产品规格及生产合作伙伴。",
-    "buyerQuote": "发起询价 ↗",
+    "buyerQuote": "发起询价",
     "buyerPartner": "寻找 CDMO 合作伙伴 →",
     "buyerCatalog": "精选产品",
     "buyerAll": "个目录产品 →",
@@ -40,12 +49,21 @@ const buyerCopy = {
     "buyerDocs": "质量与注册文件",
     "buyerDocsText": "可勾选 COA、GMP、DMF 或 CEP。能否提供需结合供应商、产品及市场逐项确认。",
     "buyerProject": "CDMO 与技术转移",
-    "buyerProjectText": "请说明项目阶段、预计规模和时间要求。首次询价请勿提交保密工艺资料。"
+    "buyerProjectText": "请说明项目阶段、预计规模和时间要求。首次询价请勿提交保密工艺资料。",
+    "routeCatalog": "浏览产品目录",
+    "routeSearch": "委托寻找未列产品",
+    "routeCdmo": "寻找 CDMO 合作伙伴",
+    "trySearch": "试搜",
+    "catalogLead": "按产品名、CAS 号或分子式搜索，一次可选择最多五个产品询价。",
+    "matcherSubmit": "搜索",
+    "navQuote": "发起询价",
+    "quickDocs": "索取文件",
+    "menuLabel": "菜单"
   },
   "ja": {
     "editorialTitle": "原薬・中間体の調達",
     "editorialLead": "製品名や CAS 番号で検索し、対象市場の規格、品質文書、製造パートナーについてご相談ください。",
-    "buyerQuote": "見積もりを依頼 ↗",
+    "buyerQuote": "見積もりを依頼",
     "buyerPartner": "CDMO を探す →",
     "buyerCatalog": "注目の製品",
     "buyerAll": "件の製品を見る →",
@@ -57,12 +75,21 @@ const buyerCopy = {
     "buyerDocs": "品質・薬事文書",
     "buyerDocsText": "COA、GMP、DMF、CEP のご希望をお知らせください。提供可否は供給元、製品、市場ごとに確認します。",
     "buyerProject": "CDMO・技術移転",
-    "buyerProjectText": "開発段階、規模、日程をご記入ください。初回のご相談には機密情報を含めないでください。"
+    "buyerProjectText": "開発段階、規模、日程をご記入ください。初回のご相談には機密情報を含めないでください。",
+    "routeCatalog": "製品カタログ",
+    "routeSearch": "未掲載の製品を探す",
+    "routeCdmo": "CDMO を探す",
+    "trySearch": "検索例",
+    "catalogLead": "製品名、CAS 番号、分子式で検索。一度に最大5製品を選択できます。",
+    "matcherSubmit": "検索",
+    "navQuote": "見積もりを依頼",
+    "quickDocs": "資料を依頼",
+    "menuLabel": "メニュー"
   },
   "es": {
     "editorialTitle": "Abastecimiento de API e intermedios",
     "editorialLead": "Busque por nombre o CAS. Consulte especificaciones, documentos de calidad y socios de fabricación para su mercado.",
-    "buyerQuote": "Solicitar cotización ↗",
+    "buyerQuote": "Solicitar cotización",
     "buyerPartner": "Buscar un socio CDMO →",
     "buyerCatalog": "Productos destacados",
     "buyerAll": "productos del catálogo →",
@@ -74,12 +101,21 @@ const buyerCopy = {
     "buyerDocs": "Documentación de calidad y registro",
     "buyerDocsText": "Indique si necesita COA, GMP, DMF o CEP. La disponibilidad depende del proveedor, producto y mercado.",
     "buyerProject": "CDMO y transferencia tecnológica",
-    "buyerProjectText": "Indique etapa, escala y plazo. Omita datos confidenciales en la primera consulta."
+    "buyerProjectText": "Indique etapa, escala y plazo. Omita datos confidenciales en la primera consulta.",
+    "routeCatalog": "Ver catálogo",
+    "routeSearch": "Buscar un producto no listado",
+    "routeCdmo": "Buscar socio CDMO",
+    "trySearch": "Ejemplos",
+    "catalogLead": "Busque por nombre, CAS o fórmula. Seleccione hasta cinco productos por consulta.",
+    "matcherSubmit": "Buscar",
+    "navQuote": "Solicitar cotización",
+    "quickDocs": "Solicitar documentos",
+    "menuLabel": "Menú"
   },
   "pt": {
     "editorialTitle": "Fornecimento de IFAs e intermediários",
     "editorialLead": "Pesquise por nome ou CAS. Consulte especificações, documentos de qualidade e parceiros de fabricação para seu mercado.",
-    "buyerQuote": "Solicitar cotação ↗",
+    "buyerQuote": "Solicitar cotação",
     "buyerPartner": "Buscar parceiro CDMO →",
     "buyerCatalog": "Produtos em destaque",
     "buyerAll": "produtos no catálogo →",
@@ -91,10 +127,22 @@ const buyerCopy = {
     "buyerDocs": "Documentos de qualidade e registro",
     "buyerDocsText": "Indique se precisa de COA, GMP, DMF ou CEP. A disponibilidade depende do fornecedor, produto e mercado.",
     "buyerProject": "CDMO e transferência de tecnologia",
-    "buyerProjectText": "Informe etapa, escala e prazo. Omita dados confidenciais na primeira consulta."
+    "buyerProjectText": "Informe etapa, escala e prazo. Omita dados confidenciais na primeira consulta.",
+    "routeCatalog": "Ver catálogo",
+    "routeSearch": "Buscar produto não listado",
+    "routeCdmo": "Buscar parceiro CDMO",
+    "trySearch": "Exemplos",
+    "catalogLead": "Pesquise por nome, CAS ou fórmula. Selecione até cinco produtos por consulta.",
+    "matcherSubmit": "Buscar",
+    "navQuote": "Solicitar cotação",
+    "quickDocs": "Solicitar documentos",
+    "menuLabel": "Menu"
   }
 };
-for (const [locale, copy] of Object.entries(buyerCopy)) Object.assign(messages[locale], copy);
+for (const [locale, copy] of Object.entries(buyerCopy)) Object.assign(messages[locale], copy, {
+  matcherPlaceholder: '138112-76-2',
+  matcherSingle: {en:'catalog match',zh:'个匹配产品',es:'coincidencia',pt:'resultado',ja:'件の一致'}[locale]
+});
 const catalogCountLabels={en:['product','products'],zh:['个产品','个产品'],ja:['件の製品','件の製品'],es:['producto','productos'],pt:['produto','produtos']};for(const [lang,[one,many]] of Object.entries(catalogCountLabels))Object.assign(messages[lang],{catalogCountOne:one,catalogCountMany:many});
 const fallbackNotes={en:'Online sending is unavailable. Review and send the prepared email; this is not yet an online submission.',zh:'在线发送不可用，请检查并发送已准备的邮件；此时尚未在线提交。',ja:'オンライン送信は利用できません。準備されたメールを確認して送信してください。まだオンライン送信されていません。',es:'El envío en línea no está disponible. Revise y envíe el correo preparado; aún no se ha enviado la consulta en línea.',pt:'O envio on-line está indisponível. Revise e envie o e-mail preparado; a consulta ainda não foi enviada on-line.'};for(const [lang,label] of Object.entries(fallbackNotes))messages[lang].mailFallbackNote=label;
 const languageSelect=document.querySelector('#language');
@@ -108,3 +156,27 @@ if(languageSelect)languageSelect.addEventListener('change',event=>setLanguage(ev
 const requestedLanguage=new URLSearchParams(window.location.search).get('lang');
 setLanguage(requestedLanguage||languageStorage.get('lentotech-language')||'en');
 const yearElement=document.querySelector('#year');if(yearElement)yearElement.textContent=String(new Date().getFullYear());
+
+// Keep all navigation links available if scripts are disabled.
+const menuButton = document.querySelector('.site-menu');
+if (menuButton) {
+  const links = document.getElementById('primary-links');
+  const compact = window.matchMedia('(max-width: 1050px)');
+  function setOpen(open) {
+    menuButton.hidden = !compact.matches;
+    menuButton.setAttribute('aria-expanded', String(open));
+    links.hidden = compact.matches && !open;
+  }
+  setOpen(false);
+  compact.addEventListener('change', () => setOpen(false));
+  menuButton.addEventListener('click', () => setOpen(links.hidden));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && compact.matches && !links.hidden) {
+      setOpen(false);
+      menuButton.focus();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (compact.matches && !menuButton.contains(event.target) && !links.contains(event.target)) setOpen(false);
+  });
+}

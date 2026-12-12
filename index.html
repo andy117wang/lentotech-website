@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore API and intermediate sourcing, finished dosage form (FDF) services, HPAPI project discussions and CDMO partner matching.">
-  <meta name="theme-color" content="#062e31">
+  <meta name="theme-color" content="#eaf5fc">
   <meta property="og:type" content="website">
   <meta property="og:title" content="LentoTech | Pharma News, Products & CDMO">
   <meta property="og:description" content="Connect global pharmaceutical demand with selected products and specialist manufacturing capabilities.">
@@ -28,24 +28,27 @@
   </header>
   <main id="main">
     <section class="buyer-hero portal-hero" id="top" aria-labelledby="portal-title">
-      <img data-hero-image src="editorial-vials.jpg" alt="" width="1500" height="1000" fetchpriority="high">
+      <img data-hero-image src="sourcing-vials.jpg" alt="" width="1536" height="1024" fetchpriority="high">
       <div class="buyer-wrap">
         <p class="buyer-kicker" data-i18n="landingEyebrow">Pharmaceutical sourcing &amp; CDMO</p>
-        <h1 id="portal-title" data-i18n="editorialTitle">Source APIs and intermediates.</h1>
-        <p data-i18n="editorialLead">Search by molecule or CAS number. Ask LentoTech about specifications, quality documents and manufacturing partners for your target market.</p>
-        <div class="buyer-actions">
-          <a class="buyer-primary" href="/contact" data-i18n="buyerQuote">Request a quote ↗</a>
-          <a href="/services" data-i18n="buyerPartner">Find a CDMO partner →</a>
+        <h1 id="portal-title" data-i18n="editorialTitle">Find APIs and intermediates.</h1>
+        <p data-i18n="editorialLead">Compare pharmaceutical ingredients, request quality documents and get a quote for your target market.</p>
+        <div class="buyer-search">
+      <form class="hero-search-form" action="products.html" method="get"><label for="catalog-query" data-i18n="matcherLabel">Product name, CAS number or molecular formula</label><div class="hero-search-controls"><input id="catalog-query" type="search" name="q" placeholder="e.g. Agomelatine or 138112-76-2" autocomplete="off" maxlength="180" data-i18n-placeholder="matcherPlaceholder"><button type="submit" data-i18n="matcherSubmit">Find matches</button></div></form>
+      <div class="buyer-examples"><span data-i18n="trySearch">Try</span><div data-sourcing-examples></div></div>
+      <div id="sourcing-results" class="sourcing-results" aria-live="polite" aria-atomic="false"></div>
         </div>
       </div>
     </section>
-    <div class="buyer-wrap buyer-search">
-      <form class="hero-search-form" action="products.html" method="get"><label for="catalog-query" data-i18n="matcherLabel">Product name, CAS number or molecular formula</label><div class="hero-search-controls"><input id="catalog-query" type="search" name="q" placeholder="e.g. Agomelatine or 138112-76-2" autocomplete="off" maxlength="180" data-i18n-placeholder="matcherPlaceholder"><button type="submit" data-i18n="matcherSubmit">Find matches</button></div></form>
-      <div class="buyer-examples" data-sourcing-examples></div>
-      <div id="sourcing-results" class="sourcing-results" aria-live="polite" aria-atomic="false"></div>
-    </div>
+    <nav class="route-band" aria-label="Sourcing options">
+      <div class="buyer-wrap">
+        <a href="/products"><span data-medical-icon="vial"></span><span data-i18n="routeCatalog">Browse the catalog</span></a>
+        <a href="/contact?topic=Supplier%20search"><span data-medical-icon="notebook"></span><span data-i18n="routeSearch">Source an unlisted product</span></a>
+        <a href="/services"><span data-medical-icon="flask"></span><span data-i18n="routeCdmo">Find a CDMO partner</span></a>
+      </div>
+    </nav>
     <section class="buyer-wrap buyer-section topic-products">
-      <div class="buyer-heading"><h2 data-i18n="buyerCatalog">Product shortlist</h2><a href="/products"><span data-product-count></span> <span data-i18n="buyerAll">catalog entries →</span></a></div>
+      <div class="buyer-heading"><h2 data-i18n="buyerCatalog">Featured products</h2><a href="/products"><span data-product-count></span> <span data-i18n="buyerAll">catalog entries →</span></a></div>
       <div class="buyer-list" data-buyer-list></div>
       <p class="buyer-note" data-i18n="landingBoundary">Catalog entries are a starting point. We confirm availability and documentation for each project.</p>
       <a class="buyer-link" href="/contact?topic=Supplier%20search" data-i18n="buyerMissing">Can't find a molecule? Request a supplier search →</a>
@@ -67,7 +70,7 @@
       <div class="buyer-list" data-buyer-news></div>
     </section>
   </main>
-  <footer class="portal-footer"><span>© <span id="year"></span> LentoTech</span><span data-i18n="footerNote">Information is for business discussion and does not constitute regulatory or medical advice.</span></footer>
+  <footer class="portal-footer"><a href="mailto:info@lentotech.com">info@lentotech.com</a><span>© <span id="year"></span> LentoTech</span><span data-i18n="footerNote">Information is for business discussion and does not constitute regulatory or medical advice.</span></footer>
   <script type="application/json" id="sourcing-index">[]</script>
 </body>
 </html>

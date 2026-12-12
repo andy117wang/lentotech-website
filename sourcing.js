@@ -32,7 +32,7 @@
   function render(){
     const query=input.value.trim(),key=compact(query);panel.replaceChildren();
     if(key.length<2){const row=el('div','matcher-idle');row.append(el('span','matcher-idle-mark','◎'),el('span','',tr('matcherIdle','Search the published catalog. No external AI or live supplier availability is implied.')));panel.append(row);return}
-    const matches=rankProducts(index,query);const status=el('div','matcher-status');status.append(el('strong','',String(matches.length)),el('span','',tr('matcherResults','catalog matches')));panel.append(status);
+    const matches=rankProducts(index,query);const status=el('div','matcher-status');status.append(el('strong','',String(matches.length)),el('span','',matches.length===1 ? tr('matcherSingle','catalog match') : tr('matcherResults','catalog matches')));panel.append(status);
     if(!matches.length){const empty=el('div','matcher-empty');empty.append(el('p','',tr('matcherNoMatch','No catalog match found. We can review your requirement without claiming supply.')),link(tr('matcherRequest','Send a sourcing request ↗'),requestURL(query),'matcher-request'));panel.append(empty);return}
     const grid=el('div','matcher-results-list');
     for(const {item,reason} of matches.slice(0,3)){
@@ -45,5 +45,5 @@
     panel.append(grid,link(tr('matcherAll','Full catalog ↗'),'/products?q='+encodeURIComponent(query),'matcher-all-results'));
   }
   const examples=document.querySelector('[data-sourcing-examples]');if(examples){examples.replaceChildren();const first=index[0];if(first){for(const value of [...new Set([first.name,first.cas,index[1]?.name].filter(Boolean))].slice(0,3)){const b=el('button','matcher-example',value);b.type='button';b.addEventListener('click',()=>{input.value=value;render();input.focus()});examples.append(b)}}}
-  input.addEventListener('input',render);form.addEventListener('submit',event=>{event.preventDefault();render()});document.addEventListener('lento:language',render);render();
+  input.addEventListener('input',render);form.addEventListener('submit',event=>{if(!input.value.trim())return;event.preventDefault();render();panel.scrollIntoView?.({block:'nearest'})});document.addEventListener('lento:language',render);render();
 })(typeof window!=='undefined'?window:globalThis);

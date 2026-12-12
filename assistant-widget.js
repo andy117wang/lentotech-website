@@ -6,6 +6,17 @@
  let t = copy();
  const root=document.createElement('div');root.className='contact-assistant';root.innerHTML=`<button class="contact-assistant-open" type="button" aria-expanded="false" aria-controls="contact-assistant-panel">${t.open}</button><section id="contact-assistant-panel" class="contact-assistant-panel" aria-label="${t.title}" hidden><header><strong>${t.title}</strong><button type="button" class="contact-assistant-close" aria-label="${t.close}">×</button></header><div class="contact-assistant-content"><p>${t.intro}</p><p class="contact-assistant-hint">${t.hintProduct}</p><p class="contact-assistant-links"><a href="/products">${t.catalog}</a> · <a href="/cdmo-guide">${t.guide}</a></p><form><label>${t.type}<select name="type"><option value="Product sourcing">${t.product}</option><option value="CDMO project">${t.cdmo}</option><option value="Other">${t.other}</option></select></label><label>${t.name}<input name="name" maxlength="120" autocomplete="name" required></label><label>${t.email}<input name="email" type="email" maxlength="254" autocomplete="email" required></label><label>${t.phone}<input name="phone" type="tel" maxlength="40" autocomplete="tel" required></label><label>${t.detail}<textarea name="detail" maxlength="900" rows="3" required></textarea></label><label class="contact-assistant-consent"><input type="checkbox" required><span class="contact-assistant-consent-copy"><strong>${t.consentTitle}</strong><span>${t.consent}</span></span></label><p class="contact-assistant-verify-help" hidden><span aria-hidden="true">✓</span> ${t.verificationHelp}</p><div class="contact-assistant-challenge"></div><p class="contact-assistant-status" role="status">${t.loading}</p><button type="submit" disabled>${t.send}</button> <button type="button" class="contact-assistant-email">${t.emailFallback}</button></form><a href="mailto:info@lentotech.com">info@lentotech.com</a></div></section>`;
  document.body.append(root);const open=root.querySelector('.contact-assistant-open'),panel=root.querySelector('section'),close=root.querySelector('.contact-assistant-close'),form=root.querySelector('form'),status=root.querySelector('.contact-assistant-status'),submit=form.querySelector('[type=submit]');let widget,initialized=false;
+ // In compact layouts keep the contact control in the header, clear of the catalog actions.
+ const nav = document.querySelector('body > header #primary-links');
+ if (nav && window.matchMedia) {
+   const compact = window.matchMedia('(max-width: 1050px)');
+   const place = () => {
+     if (compact.matches) nav.before(root);
+     else document.body.append(root);
+   };
+   place();
+   compact.addEventListener('change', place);
+ }
  function translateWidget() {
    const next = copy();
    if (next !== t) {
@@ -21,6 +32,7 @@
      close.setAttribute('aria-label', t.close);
    }
    open.textContent = window.lentoTranslate?.('navContact', t.open) || t.open;
+   open.title = open.textContent;
  }
  translateWidget();
  document.addEventListener('lento:language', translateWidget);

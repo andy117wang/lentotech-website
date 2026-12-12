@@ -139,7 +139,10 @@ const buyerCopy = {
     "menuLabel": "Menu"
   }
 };
-for (const [locale, copy] of Object.entries(buyerCopy)) Object.assign(messages[locale], copy);
+for (const [locale, copy] of Object.entries(buyerCopy)) Object.assign(messages[locale], copy, {
+  matcherPlaceholder: '138112-76-2',
+  matcherSingle: {en:'catalog match',zh:'个匹配产品',es:'coincidencia',pt:'resultado',ja:'件の一致'}[locale]
+});
 const catalogCountLabels={en:['product','products'],zh:['个产品','个产品'],ja:['件の製品','件の製品'],es:['producto','productos'],pt:['produto','produtos']};for(const [lang,[one,many]] of Object.entries(catalogCountLabels))Object.assign(messages[lang],{catalogCountOne:one,catalogCountMany:many});
 const fallbackNotes={en:'Online sending is unavailable. Review and send the prepared email; this is not yet an online submission.',zh:'在线发送不可用，请检查并发送已准备的邮件；此时尚未在线提交。',ja:'オンライン送信は利用できません。準備されたメールを確認して送信してください。まだオンライン送信されていません。',es:'El envío en línea no está disponible. Revise y envíe el correo preparado; aún no se ha enviado la consulta en línea.',pt:'O envio on-line está indisponível. Revise e envie o e-mail preparado; a consulta ainda não foi enviada on-line.'};for(const [lang,label] of Object.entries(fallbackNotes))messages[lang].mailFallbackNote=label;
 const languageSelect=document.querySelector('#language');

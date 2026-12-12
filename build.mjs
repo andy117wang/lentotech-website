@@ -126,6 +126,18 @@ for(const file of ['index.html','news.html','products.html','services.html']){
     html=html.replace('<div class="product-spotlight" data-featured-products></div>','<div class="product-spotlight" data-featured-products>'+featuredMarkup+'</div>');
   }
   if(file==='index.html'){
+    const rows = featuredProducts.map(product => `
+      <div>
+        <a href="${esc(productPath(product))}">${esc(product.name)}</a>
+        <span>${esc([product.category, product.cas && 'CAS ' + product.cas].filter(Boolean).join(' · '))}</span>
+        <a href="${esc(inquiryHref(product))}" data-i18n="buyerQuote">Request a quote ↗</a>
+      </div>`).join('');
+    const recent = [...newsItems].sort((a,b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0,3);
+    const headlines = recent.map(article => `
+      <div><time>${esc(article.date || '')}</time><a href="${esc(newsPath(article))}">${esc(article.stories?.[0] ? article.stories[0].source + ' · ' + article.stories[0].title : article.title)}</a></div>`).join('');
+    html = html.replace('data-product-count></span>', 'data-product-count>' + activeProducts.length + '</span>')
+      .replace('data-buyer-list></div>', () => 'data-buyer-list>' + rows + '</div>')
+      .replace('data-buyer-news></div>', () => 'data-buyer-news>' + headlines + '</div>');
     const site=content.site||{},heroTitle=String(site.heroTitle||'').trim(),heroLead=String(site.heroLead||'').trim(),heroImage=site.heroImage?url(site.heroImage):'';
     if(heroTitle)html=html.replace(/(<h1 id="portal-title" data-i18n="editorialTitle")>[^]*?<\/h1>/,(_,open)=>open+' data-managed-english="'+esc(heroTitle)+'">'+esc(heroTitle)+'</h1>');
     if(heroLead)html=html.replace(/(<p data-i18n="editorialLead")>[^]*?<\/p>/,(_,open)=>open+' data-managed-english="'+esc(heroLead)+'">'+esc(heroLead)+'</p>');
@@ -142,7 +154,7 @@ await writeFile(adminPath,admin.replace('</head>',`<meta name="content-branch" c
 const origin='https://lentotech.com';
 const isPublicPage=file=>file.endsWith('.html')&&file!=='404.html'&&!file.startsWith('manage');
 const canonical=file=>origin+(file==='index.html'?'/':'/'+file.replace(/\.html$/,''));
-const org={'@type':'Organization','@id':origin+'/#organization',name:'LentoTech',url:origin+'/',email:'info@lentotech.com',description:'Pharmaceutical product sourcing, industry intelligence and CDMO opportunity matching.'};
+const org={'@type':'Organization',contactPoint:{'@type':'ContactPoint',contactType:'sales',email:'info@lentotech.com',url:origin+'/contact'},'@id':origin+'/#organization',name:'LentoTech',url:origin+'/',email:'info@lentotech.com',description:'Pharmaceutical product sourcing, industry intelligence and CDMO opportunity matching.'};
 const webSite={'@type':'WebSite','@id':origin+'/#website',name:'LentoTech',url:origin+'/',publisher:{'@id':org['@id']},inLanguage:'en'};
 const productByFile=new Map(activeProducts.map(x=>[productPath(x),x]));
 const newsByFile=new Map(newsItems.map(x=>[newsPath(x),x]));
@@ -160,7 +172,15 @@ function enhancePublicPage(html,file){
     const link=content.company?.file?url(content.company.file):'';
     if(link){html=html.replace('<a class="button" data-managed-company-file hidden>','<a class="button" data-managed-company-file href="'+esc(link)+'" download>');html=html.replace('data-company-profile-request href=', 'data-company-profile-request hidden href=');}
   }
-  const pageUrl=canonical(file),product=productByFile.get(file),article=newsByFile.get(file),title=decodeMeta(html.match(/<title>(.*?)<\/title>/s)?.[1]||'LentoTech'),description=metaValue(html,'description');
+  const pageUrl=canonical(file),product=productByFile.get(file),article=newsByFile.get(file),title=decodeMeta(html.match(/<title>(.*?)<\/title>/s)?.[1]||'LentoTech');
+  const originalDescription = metaValue(html,'description');
+  const leadStory = article?.stories?.[0];
+  const description = leadStory
+    ? cleanText([article.date, leadStory.source, leadStory.title].filter(Boolean).join(' · '))
+    : product ? [product.name, product.cas && 'CAS ' + product.cas, originalDescription]
+      .filter((value,index) => value && (index === 2 || !originalDescription.includes(value))).join(' — ')
+    : originalDescription;
+  if (description !== originalDescription) html = setMeta(html,'name','description',description);
   html=html.replace(/<link\s+rel="canonical"[^>]*>/gi,'').replace('</head>',`<link rel="canonical" href="${esc(pageUrl)}"></head>`);
   const displayName=product?.name||article?.title||publicPages[file]||title;
   const crumbs=[{name:'Home',item:origin+'/'}];
@@ -174,9 +194,24 @@ function enhancePublicPage(html,file){
   if(file==='index.html'||file==='about.html'||file==='contact.html')page.about={'@id':org['@id']};
   if(crumbs.length>1)page.breadcrumb={'@id':pageUrl+'#breadcrumbs'};
   const graph=[org,webSite,page];
+  if (file === 'index.html') {
+    page.mainEntity = {'@id':org['@id']};
+    page.hasPart = [...featuredProducts.map(product => productPath(product)),
+      ...newsItems.filter(article => html.includes('href="' + newsPath(article) + '"')).map(newsPath)]
+      .map(path => ({'@id':canonical(path) + '#page'}));
+  }
+  if (file === 'services.html') {
+    page.mainEntity = {'@id':pageUrl + '#service'};
+    graph.push({'@type':'Service', '@id':pageUrl + '#service', url:pageUrl,
+      name:'Pharmaceutical sourcing and CDMO partner matching', description,
+      provider:{'@id':org['@id']}, serviceType:['Pharmaceutical sourcing','CDMO partner matching']});
+  }
+  if (article) page.datePublished = /^\d{4}-\d{2}-\d{2}$/.test(article.date || '') ? article.date : undefined;
+  if (product || article) page.isPartOf = [page.isPartOf, {'@id':origin + (product ? '/products' : '/news') + '#page'}];
+  html = setMeta(html,'name','robots','index, follow, max-image-preview:large');
   if(crumbs.length>1)graph.push({'@type':'BreadcrumbList','@id':pageUrl+'#breadcrumbs',itemListElement:crumbs.map((x,i)=>({'@type':'ListItem',position:i+1,...x}))});
-  if(product){const p={'@type':'Product','@id':pageUrl+'#product',url:pageUrl,name:product.name,description:cleanText(product.description||description),category:product.category||'Product'};if(product.image&&asAbsolute(product.image))p.image=asAbsolute(product.image);if(product.cas)p.additionalProperty=[{'@type':'PropertyValue',name:'CAS number',value:product.cas}];graph.push(p);}
-  if(article){const a={'@type':'Article','@id':pageUrl+'#article',headline:article.title,description:cleanText(article.summary||article.title),mainEntityOfPage:{'@id':page['@id']},publisher:{'@id':org['@id']},inLanguage:'en'};if(/^\d{4}-\d{2}-\d{2}$/.test(article.date||''))a.datePublished=article.date;if(article.stories)a.citation=article.stories.map(item=>item.url);if(article.url&&asAbsolute(article.url))a.citation=asAbsolute(article.url);graph.push(a);}
+  if(product){const p={'@type':'Product','@id':pageUrl+'#product',url:pageUrl,name:product.name,description:cleanText(product.description||description),category:product.category||'Product'};if(product.image&&asAbsolute(product.image))p.image=asAbsolute(product.image);if(product.alias)p.alternateName=product.alias;if(product.cas)p.additionalProperty=[{'@type':'PropertyValue',name:'CAS number',value:product.cas}];graph.push(p);}
+  if(article){const a={'@type':'Article','@id':pageUrl+'#article',headline:article.title,description:leadStory ? description : cleanText(article.summary||article.title),mainEntityOfPage:{'@id':page['@id']},publisher:{'@id':org['@id']},inLanguage:'en'};if(/^\d{4}-\d{2}-\d{2}$/.test(article.date||''))a.datePublished=article.date;if(article.stories)a.citation=article.stories.map(item=>item.url);if(article.url&&asAbsolute(article.url))a.citation=asAbsolute(article.url);graph.push(a);}
   if(file==='products.html'||file==='news.html'){const items=file==='products.html'?activeProducts.map(x=>({name:x.name,url:canonical(productPath(x))})):newsItems.map(x=>({name:x.title,url:canonical(newsPath(x))}));graph.push({'@type':'ItemList','@id':pageUrl+'#list',itemListElement:items.map((item,i)=>({'@type':'ListItem',position:i+1,item}))});}
   html=html.replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/gi,'').replace('</head>',`<script type="application/ld+json">${jsonScript({'@context':'https://schema.org','@graph':graph})}</script></head>`);
   html=setMeta(html,'property','og:type',article?'article':'website');html=setMeta(html,'property','og:title',title);html=setMeta(html,'property','og:description',description);html=setMeta(html,'property','og:url',pageUrl);html=setMeta(html,'property','og:site_name','LentoTech');
@@ -188,6 +223,7 @@ function enhancePublicPage(html,file){
   html=html.replace('</head>','<link rel="stylesheet" href="brand-2026.css"><link rel="stylesheet" href="sourcing-2026.css"><link rel="stylesheet" href="clinical-ui.css"><link rel="stylesheet" href="topic-layout.css"></head>');
   if (html.includes('src="quote.js"')) html = html.replace('</head>', '<link rel="stylesheet" href="quote.css"></head>');
   if(file==='news.html'||article?.stories)html=html.replace('</head>','<link rel="stylesheet" href="newsroom.css"></head>');
+  html = html.replace('</head>', '<link rel="stylesheet" href="buyer.css"></head>');
   const current=product?'products.html':article?'news.html':file;
   const navItems=[['products.html','navProducts','Products'],['services.html','navCapabilities','Sourcing &amp; CDMO'],['news.html','newsNav','News &amp; insights'],['about.html','aboutNav','About'],['contact.html','navContact','Contact']];
   html=html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,header=>{

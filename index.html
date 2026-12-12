@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore API and intermediate sourcing, finished dosage form (FDF) services, HPAPI project discussions and CDMO partner matching.">
-  <meta name="theme-color" content="#f5f7f4">
+  <meta name="theme-color" content="#062e31">
   <meta property="og:type" content="website">
   <meta property="og:title" content="LentoTech | Pharma News, Products & CDMO">
   <meta property="og:description" content="Connect global pharmaceutical demand with selected products and specialist manufacturing capabilities.">
@@ -19,7 +19,7 @@
   <script defer src="sourcing.js"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"LentoTech","url":"https://www.lentotech.com/","email":"info@lentotech.com","description":"Pharmaceutical intelligence, product sourcing and CDMO opportunity matching."}</script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg"></head>
-<body class="site-portal editorial-landing">
+<body class="buyer-home">
   <a class="skip-link" href="#main" data-i18n="skipToContent">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="LentoTech home"><span class="brand-mark">L</span><span>Lento<span class="brand-light">Tech</span></span></a>
@@ -27,48 +27,44 @@
     <div class="header-actions"><label class="sr-only" for="language" data-i18n="languageLabel">Choose language</label><select id="language"><option value="en">English</option><option value="zh">简体中文</option><option value="ja">日本語</option><option value="es">Español</option><option value="pt">Português</option></select></div>
   </header>
   <main id="main">
-    <section class="editorial-hero portal-hero" id="top" aria-labelledby="portal-title">
-      <div class="portal-content">
-        <div class="editorial-intro"><p class="eyebrow" data-i18n="landingEyebrow">Pharmaceutical sourcing &amp; CDMO</p><h1 id="portal-title" data-i18n="editorialTitle">From molecule to sourcing decision.</h1><p data-i18n="editorialLead">Find pharmaceutical products, clarify documentation requirements, and start a sourcing or CDMO discussion with LentoTech.</p>
-          <div class="portal-search">
-            <form class="hero-search-form" action="products.html" method="get"><label for="catalog-query" data-i18n="matcherLabel">Product name, CAS number or molecular formula</label><div class="hero-search-controls"><input id="catalog-query" type="search" name="q" placeholder="e.g. Agomelatine or 138112-76-2" autocomplete="off" maxlength="180" data-i18n-placeholder="matcherPlaceholder"><button type="submit" data-i18n="matcherSubmit">Find matches</button></div></form>
-            <div id="sourcing-results" class="sourcing-results" aria-live="polite" aria-atomic="false"></div>
-            <p class="portal-note" data-i18n="landingBoundary">Catalog entries are a starting point. We confirm availability and documentation for each project.</p>
-          </div>
+    <section class="buyer-hero portal-hero" id="top" aria-labelledby="portal-title">
+      <img data-hero-image src="editorial-vials.jpg" alt="" width="1500" height="1000" fetchpriority="high">
+      <div class="buyer-wrap">
+        <p class="buyer-kicker" data-i18n="landingEyebrow">Pharmaceutical sourcing &amp; CDMO</p>
+        <h1 id="portal-title" data-i18n="editorialTitle">Source APIs and intermediates.</h1>
+        <p data-i18n="editorialLead">Search by molecule or CAS number. Ask LentoTech about specifications, quality documents and manufacturing partners for your target market.</p>
+        <div class="buyer-actions">
+          <a class="buyer-primary" href="/contact" data-i18n="buyerQuote">Request a quote ↗</a>
+          <a href="/services" data-i18n="buyerPartner">Find a CDMO partner →</a>
         </div>
       </div>
-      <figure class="portal-figure">
-        <img data-hero-image src="editorial-vials.jpg" alt="" width="1500" height="1000" fetchpriority="high">
-        <figcaption class="hero-image-credit" data-i18n="landingPhoto">Illustrative image</figcaption>
-      </figure>
     </section>
-    <section class="editorial-topics" aria-labelledby="topics-title">
-      <h2 id="topics-title" data-i18n="landingTopics">Explore LentoTech</h2>
-      <div class="editorial-topic-grid">
-        <a class="editorial-topic topic-products" href="products.html">
-          <img src="vials-illustrative.jpg" alt="" width="1400" height="700" loading="lazy" decoding="async">
-          <div class="editorial-topic-copy">
-            <h3 data-i18n="navProducts">Products</h3>
-            <p data-i18n="landingProducts">Browse APIs and intermediates by molecule, CAS number or category.</p>
-          </div>
-          <span class="editorial-topic-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="editorial-topic topic-services" href="services.html">
-          <img src="lab-illustrative.jpg" alt="" width="1400" height="933" loading="lazy" decoding="async">
-          <div class="editorial-topic-copy">
-            <h3 data-i18n="navCapabilities">Sourcing &amp; CDMO</h3>
-            <p data-i18n="landingServices">Discuss sourcing, manufacturing capabilities and technology transfer.</p>
-          </div>
-          <span class="editorial-topic-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="editorial-topic topic-insights" href="news.html">
-          <div class="editorial-topic-copy">
-            <h3 data-i18n="newsNav">News &amp; insights</h3>
-            <p data-i18n="landingInsights">Follow regulatory developments and pharmaceutical industry analysis.</p>
-          </div>
-          <span class="editorial-topic-arrow" aria-hidden="true">↗</span>
-        </a>
+    <div class="buyer-wrap buyer-search">
+      <form class="hero-search-form" action="products.html" method="get"><label for="catalog-query" data-i18n="matcherLabel">Product name, CAS number or molecular formula</label><div class="hero-search-controls"><input id="catalog-query" type="search" name="q" placeholder="e.g. Agomelatine or 138112-76-2" autocomplete="off" maxlength="180" data-i18n-placeholder="matcherPlaceholder"><button type="submit" data-i18n="matcherSubmit">Find matches</button></div></form>
+      <div class="buyer-examples" data-sourcing-examples></div>
+      <div id="sourcing-results" class="sourcing-results" aria-live="polite" aria-atomic="false"></div>
+    </div>
+    <section class="buyer-wrap buyer-section topic-products">
+      <div class="buyer-heading"><h2 data-i18n="buyerCatalog">Product shortlist</h2><a href="/products"><span data-product-count></span> <span data-i18n="buyerAll">catalog entries →</span></a></div>
+      <div class="buyer-list" data-buyer-list></div>
+      <p class="buyer-note" data-i18n="landingBoundary">Catalog entries are a starting point. We confirm availability and documentation for each project.</p>
+      <a class="buyer-link" href="/contact?topic=Supplier%20search" data-i18n="buyerMissing">Can't find a molecule? Request a supplier search →</a>
+    </section>
+    <section class="buyer-proof topic-services">
+      <div class="buyer-wrap">
+        <div><h2 data-i18n="buyerCheck">What should I include in an inquiry?</h2>
+        <a class="buyer-link" href="/cdmo-guide" data-i18n="buyerGuide">Read the CDMO evaluation guide →</a></div>
+        <div class="buyer-answers">
+          <details open><summary data-i18n="buyerSpec">Product and quantity</summary><p data-i18n="buyerSpecText">Include the name or CAS number, grade, quantity with units and destination market. You can group up to five products in one request.</p></details>
+          <details><summary data-i18n="buyerDocs">Quality and regulatory documents</summary><p data-i18n="buyerDocsText">Specify which documents you need, such as a COA, GMP certificate, DMF or CEP. Availability depends on the supplier, product and market.</p></details>
+          <details><summary data-i18n="buyerProject">CDMO and technology transfer</summary><p data-i18n="buyerProjectText">Share the development stage, intended scale and timeline. Keep confidential process details out of the initial inquiry.</p></details>
+          <a class="buyer-primary" href="/contact" data-i18n="buyerQuote">Request a quote ↗</a>
+        </div>
       </div>
+    </section>
+    <section class="buyer-wrap buyer-section topic-insights">
+      <div class="buyer-heading"><h2 data-i18n="newsNav">News &amp; insights</h2><a href="/news" data-i18n="allNews">All news →</a></div>
+      <div class="buyer-list" data-buyer-news></div>
     </section>
   </main>
   <footer class="portal-footer"><span>© <span id="year"></span> LentoTech</span><span data-i18n="footerNote">Information is for business discussion and does not constitute regulatory or medical advice.</span></footer>

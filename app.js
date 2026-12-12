@@ -7,6 +7,94 @@ const summaryKeys=['summaryTitle','summaryText','summaryProducts','summaryProduc
 const sourcingKeys=["editorialTitle","editorialLead","heroEvidence","startBrief","navContact","navCapabilities","matcherKicker","matcherTitle","matcherLead","matcherLabel","matcherPlaceholder","matcherSubmit","matcherTry","matcherFooter","matcherRequest","matcherAll","matcherIdle","matcherResults","matcherNoMatch","matchCAS","matchName","matchAlias","matchFormula","matchPartial","specListed","specRequest","docsListed","docsRequest","matcherDetails","matcherInquiry","evidenceEyebrow","evidenceTitle","evidenceLead","metricCatalog","metricCAS","metricInsights","briefTitle","briefCompany","briefProduct","briefQuantity","briefSpec","briefDocs","briefQuantityPlaceholder","briefDocsPlaceholder","briefStage","briefMarket","stageChoose","stagePreclinical","stageClinical","stageCommercial","stageOther","contactKicker","contactTitle","contactLead","catalogTitle","catalogLead","catalogBoundary","catalogSearch","catalogPlaceholder","catalogType","catalogAll","catalogClear","inquiryText","sendInquiry","sendNote","inquiryReceived","inquiryFailed","verifyInquiry","limitInquiry"];
 const sourcingTranslations={"en":["From molecule to sourcing decision.","Find pharmaceutical products, clarify documentation requirements, and start a sourcing or CDMO discussion with LentoTech.","Public catalog · Evidence on request · Private business inquiry","Start a sourcing brief ↗","Contact","Sourcing & CDMO","PUBLIC CATALOG MATCHER","Find the right molecule.","Match your request to listed products by name, CAS or formula. Review what is known and what still needs confirmation.","Product name, CAS number or molecular formula","e.g. Agomelatine or 138112-76-2","Find matches","Try:","Not listed?","Send a sourcing request ↗","Full catalog ↗","Search the published catalog. Results do not establish current availability or approval.","catalog matches","No catalog match found. We can review your requirement without claiming supply.","Exact CAS","Exact product name","Exact synonym","Exact formula","Name / synonym match","Specification listed","Specification on request","Documentation listed","Documentation on request","Details ↗","Request info ↗","PUBLIC INFORMATION","Explore our published knowledge base.","Counts reflect published entries, not inventory, supplier qualification or regulatory approvals.","Catalog entries","Entries with CAS fields","Published insights","Optional sourcing brief","Company / organization","Product name or CAS","Requested quantity / unit","Required grade / specification","Requested quality / regulatory documents","e.g. 5 kg","e.g. COA, GMP, DMF or CEP if applicable","Project stage (optional)","Target markets (optional)","Select if applicable","Preclinical","Clinical (Phase I–III)","Commercial","Other / not sure","CONTACT LENTOTECH","Start a sourcing brief.","Share your product, target market or manufacturing requirements. Our team will review your inquiry.","Explore the product catalog.","Explore listed active pharmaceutical ingredients and intermediates by name, CAS or product information. Request specifications, availability and documentation.","Catalog information supports initial inquiries. Identity, availability and regulatory documentation require confirmation.","Search products","Product, CAS or specification","Product type","All products","Clear search and filters","Share your business requirement. We will review your request; if online sending is unavailable, prepare an email instead.","Send inquiry","Your message will be sent privately to the LentoTech team.","Thank you. Your inquiry has been received.","We could not send your message. Please try again or email info@lentotech.com.","Please complete the verification before sending.","Please shorten the request to 1,200 characters including optional fields."],"zh":["从分子发现，到采购决策。","查找医药产品，明确文件要求，并与 LentoTech 开启采购或 CDMO 合作讨论。","公开目录 · 按需核验资料 · 私有商务询盘","提交采购需求 ↗","联系我们","采购与 CDMO","公开产品目录匹配","寻找合适的分子。","按名称、CAS 或分子式匹配已公开产品，区分已登记信息与待确认事项。","产品名称、CAS 号或分子式","例如 Agomelatine 或 138112-76-2","查找匹配","试试：","未收录？","提交采购需求 ↗","完整目录 ↗","检索公开目录。匹配结果不代表实时供货或法规批准。","个目录匹配","未找到目录匹配项。可提交需求由团队核查，不承诺供货。","CAS 精确匹配","产品名称精确匹配","别名精确匹配","分子式精确匹配","名称 / 别名匹配","已登记规格","规格按需确认","已登记资料描述","资料按需确认","详情 ↗","询问产品 ↗","公开信息","探索已发布的知识库。","统计仅代表公开条目，不代表库存、供应商资质或监管批准。","公开产品条目","含 CAS 字段的条目","已发布洞察","采购信息（选填）","公司 / 机构","产品名称或 CAS","需求数量 / 单位","所需等级 / 规格","所需质量或注册文件","例如 5 kg","例如 COA、GMP、DMF 或适用的 CEP","项目阶段（选填）","目标市场（选填）","适用时选择","临床前","临床（I–III 期）","商业化","其他 / 不确定","联系 LENTOTECH","开始采购需求对接。","提供产品、目标市场或制造需求，我们的团队将审核您的询盘。","探索产品目录。","通过名称、CAS 或产品信息查找已公开的原料药和中间体，申请确认规格、供应和资料。","目录用于初步询盘；身份、供货及注册资料需进一步核实。","搜索产品","产品、CAS 或规格","产品类型","全部产品","清除搜索和筛选","请提供商务需求，团队将审核；如在线发送不可用，可准备邮件。","发送询盘","信息将私下提交给 LentoTech 团队。","感谢，询盘已收到。","未能发送，请重试或联系 info@lentotech.com。","发送前请完成验证。","请将包括选填字段的整个需求缩短至 1,200 字符以内。"],"ja":["分子の探索から調達の判断へ。","医薬品を検索し、必要書類を整理して、LentoTech と調達・CDMO の相談を始めましょう。","公開カタログ · 書類は要確認 · 非公開の商談","調達要件を送る ↗","お問い合わせ","調達・CDMO","公開カタログ照合","適切な分子を探す。","名称、CAS 番号、分子式から掲載製品を照合し、確認済みの記載と未確認事項を区別します。","製品名、CAS 番号または分子式","例 Agomelatine または 138112-76-2","候補を検索","例：","未掲載ですか？","調達要件を送る ↗","全カタログ ↗","公開カタログを検索します。供給や承認を保証するものではありません。","件のカタログ候補","一致する掲載製品がありません。供給を保証せず要件を確認します。","CAS 完全一致","製品名完全一致","別名完全一致","分子式完全一致","名称・別名の一致","規格の記載あり","規格は要確認","書類の記載あり","書類は要確認","詳細 ↗","製品問い合わせ ↗","公開情報","公開情報を探索する。","掲載件数であり、在庫、供給者適格性、薬事承認を示しません。","掲載製品数","CAS 記載件数","公開記事数","調達要件（任意）","会社・組織","製品名または CAS","希望数量・単位","希望グレード・規格","必要な品質・薬事書類","例 5 kg","例 COA、GMP、DMF または該当する CEP","プロジェクト段階（任意）","対象市場（任意）","該当する場合に選択","前臨床","臨床（第 I–III 相）","商用化","その他・不明","LENTOTECH お問い合わせ","調達要件の相談を始める。","製品、対象市場、製造要件をお知らせください。担当者が確認します。","製品カタログを探索する。","名称、CAS、製品情報から原薬・中間体を探し、規格、供給、書類をご確認ください。","初期商談用の情報です。製品同一性、供給、薬事書類は要確認です。","製品検索","製品、CAS、規格","製品種別","全製品","検索・絞り込みをクリア","要件をお知らせください。オンライン送信が利用できない場合はメールを準備します。","問い合わせを送信","内容は LentoTech チームに非公開で送信されます。","お問い合わせを受け付けました。","送信できませんでした。再試行または info@lentotech.com にご連絡ください。","送信前に認証を完了してください。","任意項目を含め、1,200文字以内に短縮してください。"],"es":["De la molécula a la decisión de compra.","Encuentre productos farmacéuticos, aclare la documentación e inicie una conversación de suministro o CDMO con LentoTech.","Catálogo público · Documentación a confirmar · Consulta privada","Iniciar una solicitud ↗","Contacto","Suministro y CDMO","BUSCADOR DEL CATÁLOGO PÚBLICO","Encuentre la molécula adecuada.","Compare su solicitud con productos publicados por nombre, CAS o fórmula. Revise los datos y los puntos pendientes de confirmar.","Nombre, número CAS o fórmula molecular","p. ej. Agomelatine o 138112-76-2","Buscar coincidencias","Pruebe:","¿No aparece?","Enviar solicitud de suministro ↗","Catálogo completo ↗","Busque en el catálogo publicado. No implica disponibilidad ni aprobación.","coincidencias del catálogo","No se encontraron coincidencias. Podemos revisar su solicitud sin garantizar suministro.","CAS exacto","Nombre exacto","Sinónimo exacto","Fórmula exacta","Nombre o sinónimo parcial","Especificación publicada","Especificación a confirmar","Documentación descrita","Documentación a confirmar","Detalles ↗","Solicitar información ↗","INFORMACIÓN PÚBLICA","Explore el conocimiento publicado.","Los recuentos son entradas publicadas, no existencias, cualificaciones ni aprobaciones regulatorias.","Entradas del catálogo","Entradas con CAS","Artículos publicados","Solicitud de suministro (opcional)","Empresa u organización","Nombre del producto o CAS","Cantidad / unidad","Grado o especificación requerida","Documentación de calidad o regulatoria requerida","p. ej. 5 kg","p. ej. COA, GMP, DMF o CEP si procede","Etapa del proyecto (opcional)","Mercados objetivo (opcional)","Seleccione si corresponde","Preclínica","Clínica (fase I–III)","Comercial","Otro / no seguro","CONTACTE CON LENTOTECH","Inicie una solicitud de suministro.","Comparta el producto, mercado objetivo o requisitos de fabricación. Nuestro equipo revisará su consulta.","Explore el catálogo.","Busque ingredientes activos e intermedios publicados por nombre, CAS o datos del producto. Solicite confirmar especificaciones, suministro y documentación.","Información para consultas iniciales. La identidad, disponibilidad y documentación requieren confirmación.","Buscar productos","Producto, CAS o especificación","Tipo de producto","Todos los productos","Borrar búsqueda y filtros","Comparta sus requisitos. Si el envío en línea no está disponible, prepare un correo electrónico.","Enviar consulta","Su mensaje se enviará de forma privada a LentoTech.","Gracias. Su consulta se ha recibido.","No se pudo enviar. Inténtelo de nuevo o escriba a info@lentotech.com.","Complete la verificación antes de enviar.","Reduzca la solicitud a 1.200 caracteres, incluidos los campos opcionales."],"pt":["Da molécula à decisão de fornecimento.","Encontre produtos farmacêuticos, esclareça a documentação e inicie uma conversa de fornecimento ou CDMO com a LentoTech.","Catálogo público · Documentação a confirmar · Consulta privada","Iniciar uma solicitação ↗","Contato","Fornecimento e CDMO","BUSCA NO CATÁLOGO PÚBLICO","Encontre a molécula certa.","Compare sua solicitação com produtos publicados por nome, CAS ou fórmula. Revise os dados e o que precisa ser confirmado.","Nome do produto, número CAS ou fórmula molecular","ex.: Agomelatine ou 138112-76-2","Buscar correspondências","Experimente:","Não listado?","Enviar solicitação de fornecimento ↗","Catálogo completo ↗","Pesquise no catálogo publicado. Não implica disponibilidade nem aprovação.","correspondências no catálogo","Nenhuma correspondência encontrada. Podemos analisar a necessidade sem garantir fornecimento.","CAS exato","Nome exato","Sinônimo exato","Fórmula exata","Nome ou sinônimo parcial","Especificação publicada","Especificação a confirmar","Documentação descrita","Documentação a confirmar","Detalhes ↗","Solicitar informações ↗","INFORMAÇÃO PÚBLICA","Explore o conhecimento publicado.","Os totais refletem entradas publicadas, não estoque, qualificação ou aprovação regulatória.","Entradas do catálogo","Entradas com CAS","Artigos publicados","Solicitação de fornecimento (opcional)","Empresa ou organização","Nome do produto ou CAS","Quantidade / unidade","Grau ou especificação exigida","Documentação de qualidade ou regulatória exigida","ex.: 5 kg","ex.: COA, GMP, DMF ou CEP se aplicável","Fase do projeto (opcional)","Mercados-alvo (opcional)","Selecione se aplicável","Pré-clínica","Clínica (fase I–III)","Comercial","Outro / não sei","CONTATO LENTOTECH","Inicie uma solicitação de fornecimento.","Compartilhe o produto, mercado-alvo ou requisitos de fabricação. Nossa equipe analisará sua consulta.","Explore o catálogo de produtos.","Pesquise insumos ativos e intermediários publicados pelo nome, CAS ou informação. Solicite confirmar especificações, disponibilidade e documentação.","Informação para consultas iniciais. Identidade, disponibilidade e documentação exigem confirmação.","Pesquisar produtos","Produto, CAS ou especificação","Tipo de produto","Todos os produtos","Limpar pesquisa e filtros","Compartilhe seus requisitos. Se o envio on-line estiver indisponível, prepare um e-mail.","Enviar consulta","Sua mensagem será enviada privadamente à equipe LentoTech.","Obrigado. Sua consulta foi recebida.","Não foi possível enviar. Tente novamente ou escreva para info@lentotech.com.","Complete a verificação antes de enviar.","Reduza a solicitação para 1.200 caracteres, incluindo campos opcionais."]};
 for(const [lang,values] of Object.entries(sourcingTranslations))sourcingKeys.forEach((key,i)=>messages[lang][key]=values[i]);
+const buyerCopy = {
+  "en": {
+    "editorialTitle": "Source APIs and intermediates.",
+    "editorialLead": "Search by molecule or CAS number. Ask LentoTech about specifications, quality documents and manufacturing partners for your target market.",
+    "buyerQuote": "Request a quote ↗",
+    "buyerPartner": "Find a CDMO partner →",
+    "buyerCatalog": "Product shortlist",
+    "buyerAll": "catalog entries →",
+    "buyerMissing": "Can't find a molecule? Request a supplier search →",
+    "buyerCheck": "What should I include in an inquiry?",
+    "buyerGuide": "Read the CDMO evaluation guide →",
+    "buyerSpec": "Product and quantity",
+    "buyerSpecText": "Include the name or CAS number, grade, quantity with units and destination market. You can group up to five products in one request.",
+    "buyerDocs": "Quality and regulatory documents",
+    "buyerDocsText": "Specify which documents you need, such as a COA, GMP certificate, DMF or CEP. Availability depends on the supplier, product and market.",
+    "buyerProject": "CDMO and technology transfer",
+    "buyerProjectText": "Share the development stage, intended scale and timeline. Keep confidential process details out of the initial inquiry."
+  },
+  "zh": {
+    "editorialTitle": "原料药与中间体采购",
+    "editorialLead": "按产品名或 CAS 号搜索，向兰途科技咨询目标市场所需的质量文件、产品规格及生产合作伙伴。",
+    "buyerQuote": "发起询价 ↗",
+    "buyerPartner": "寻找 CDMO 合作伙伴 →",
+    "buyerCatalog": "精选产品",
+    "buyerAll": "个目录产品 →",
+    "buyerMissing": "没找到产品？委托我们寻找供应商 →",
+    "buyerCheck": "询价时需要提供什么？",
+    "buyerGuide": "查看 CDMO 评估指南 →",
+    "buyerSpec": "产品与数量",
+    "buyerSpecText": "提供名称或 CAS 号、等级、数量、单位和目标市场。一次可合并询价五个产品。",
+    "buyerDocs": "质量与注册文件",
+    "buyerDocsText": "可勾选 COA、GMP、DMF 或 CEP。能否提供需结合供应商、产品及市场逐项确认。",
+    "buyerProject": "CDMO 与技术转移",
+    "buyerProjectText": "请说明项目阶段、预计规模和时间要求。首次询价请勿提交保密工艺资料。"
+  },
+  "ja": {
+    "editorialTitle": "原薬・中間体の調達",
+    "editorialLead": "製品名や CAS 番号で検索し、対象市場の規格、品質文書、製造パートナーについてご相談ください。",
+    "buyerQuote": "見積もりを依頼 ↗",
+    "buyerPartner": "CDMO を探す →",
+    "buyerCatalog": "注目の製品",
+    "buyerAll": "件の製品を見る →",
+    "buyerMissing": "未掲載の製品の調達を相談 →",
+    "buyerCheck": "問い合わせに必要な情報は？",
+    "buyerGuide": "CDMO 評価ガイド →",
+    "buyerSpec": "製品と数量",
+    "buyerSpecText": "名称または CAS 番号、規格、数量、単位、対象市場を記載してください。一度に最大5製品を選択できます。",
+    "buyerDocs": "品質・薬事文書",
+    "buyerDocsText": "COA、GMP、DMF、CEP のご希望をお知らせください。提供可否は供給元、製品、市場ごとに確認します。",
+    "buyerProject": "CDMO・技術移転",
+    "buyerProjectText": "開発段階、規模、日程をご記入ください。初回のご相談には機密情報を含めないでください。"
+  },
+  "es": {
+    "editorialTitle": "Abastecimiento de API e intermedios",
+    "editorialLead": "Busque por nombre o CAS. Consulte especificaciones, documentos de calidad y socios de fabricación para su mercado.",
+    "buyerQuote": "Solicitar cotización ↗",
+    "buyerPartner": "Buscar un socio CDMO →",
+    "buyerCatalog": "Productos destacados",
+    "buyerAll": "productos del catálogo →",
+    "buyerMissing": "¿Falta un producto? Solicite una búsqueda →",
+    "buyerCheck": "¿Qué debo incluir en mi consulta?",
+    "buyerGuide": "Guía de evaluación de CDMO →",
+    "buyerSpec": "Producto y cantidad",
+    "buyerSpecText": "Indique nombre o CAS, grado, cantidad, unidad y mercado. Puede agrupar hasta cinco productos.",
+    "buyerDocs": "Documentación de calidad y registro",
+    "buyerDocsText": "Indique si necesita COA, GMP, DMF o CEP. La disponibilidad depende del proveedor, producto y mercado.",
+    "buyerProject": "CDMO y transferencia tecnológica",
+    "buyerProjectText": "Indique etapa, escala y plazo. Omita datos confidenciales en la primera consulta."
+  },
+  "pt": {
+    "editorialTitle": "Fornecimento de IFAs e intermediários",
+    "editorialLead": "Pesquise por nome ou CAS. Consulte especificações, documentos de qualidade e parceiros de fabricação para seu mercado.",
+    "buyerQuote": "Solicitar cotação ↗",
+    "buyerPartner": "Buscar parceiro CDMO →",
+    "buyerCatalog": "Produtos em destaque",
+    "buyerAll": "produtos no catálogo →",
+    "buyerMissing": "Não encontrou? Solicite uma busca →",
+    "buyerCheck": "O que incluir na consulta?",
+    "buyerGuide": "Guia de avaliação de CDMO →",
+    "buyerSpec": "Produto e quantidade",
+    "buyerSpecText": "Informe nome ou CAS, grau, quantidade, unidade e mercado. Agrupe até cinco produtos por consulta.",
+    "buyerDocs": "Documentos de qualidade e registro",
+    "buyerDocsText": "Indique se precisa de COA, GMP, DMF ou CEP. A disponibilidade depende do fornecedor, produto e mercado.",
+    "buyerProject": "CDMO e transferência de tecnologia",
+    "buyerProjectText": "Informe etapa, escala e prazo. Omita dados confidenciais na primeira consulta."
+  }
+};
+for (const [locale, copy] of Object.entries(buyerCopy)) Object.assign(messages[locale], copy);
 const catalogCountLabels={en:['product','products'],zh:['个产品','个产品'],ja:['件の製品','件の製品'],es:['producto','productos'],pt:['produto','produtos']};for(const [lang,[one,many]] of Object.entries(catalogCountLabels))Object.assign(messages[lang],{catalogCountOne:one,catalogCountMany:many});
 const fallbackNotes={en:'Online sending is unavailable. Review and send the prepared email; this is not yet an online submission.',zh:'在线发送不可用，请检查并发送已准备的邮件；此时尚未在线提交。',ja:'オンライン送信は利用できません。準備されたメールを確認して送信してください。まだオンライン送信されていません。',es:'El envío en línea no está disponible. Revise y envíe el correo preparado; aún no se ha enviado la consulta en línea.',pt:'O envio on-line está indisponível. Revise e envie o e-mail preparado; a consulta ainda não foi enviada on-line.'};for(const [lang,label] of Object.entries(fallbackNotes))messages[lang].mailFallbackNote=label;
 const languageSelect=document.querySelector('#language');

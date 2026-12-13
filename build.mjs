@@ -111,8 +111,8 @@ function renderNewsroom(){
       ${newsPicture(coverOf(latest),true)}
       <div class="press-copy"><p class="press-label">Latest industry brief</p>
         <h2 class="${head.title.length>64?'long-headline':''}">${esc(head.title)}</h2>
-        <p class="press-byline">${esc(head.source)} · ${newsTime(head.date)}</p>
-        <span class="press-read">Read the ${newsDate.format(new Date(latest.date))} brief</span>
+        <p class="press-byline"><span>${esc(head.source)}</span>${newsTime(head.date)}</p>
+        <span class="press-read">Read the ${newsTime(latest.date) ? newsDate.format(new Date(latest.date))+' ' : ''}brief</span>
         <span class="press-total">${count} ${count===1?'headline':'headlines'} · ${esc([...new Set(latest.stories.map(s=>s.source))].join(', '))}</span>
       </div></a></article>
     ${highlights?`<h2 class="press-section-title">More from this edition</h2><div class="press-tiles">${highlights}</div>`:''}
@@ -285,7 +285,8 @@ function enhancePublicPage(html,file){
   html = html.replace('</head>', '<link rel="stylesheet" href="buyer.css"></head>');
   if(file==='news.html'||article)html=html.replace('</head>','<link rel="stylesheet" href="newsroom.css"><script defer src="newsroom.js"></script></head>');
   const current=product?'products.html':article?'news.html':file;
-  const navItems=[['products.html','navProducts','Products'],['services.html','navCapabilities','Sourcing &amp; CDMO'],['news.html','newsNav','News &amp; insights'],['about.html','aboutNav','About'],['contact.html','navQuote','Request a quote']];
+  const attribution = article ? '?source=' + encodeURIComponent(file.replace(/\.html$/,'')) : file==='news.html' ? '?source=news-room' : '';
+  const navItems=[['products.html'+attribution,'navProducts','Products'],['services.html','navCapabilities','Sourcing &amp; CDMO'],['news.html','newsNav','News &amp; insights'],['about.html','aboutNav','About'],['contact.html'+attribution,'navQuote','Request a quote']];
   html=html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,header=>{
     const nav='<nav aria-label="Primary navigation" data-i18n-aria="navPrimaryLabel">'+navItems.map(([href,k,label])=>`<a href="${href}" data-i18n="${k}"${current===href?' aria-current="page"':''}>${label}</a>`).join('')+'</nav>';
     const brand = '<a class="brand" href="index.html" aria-label="LentoTech home"><span class="brand-mark">L</span><span>Lento<span class="brand-light">Tech</span></span></a>';

@@ -89,3 +89,28 @@ test('daily industry briefs expose source links and dates in crawlable canonical
   assert.match(page,/<time datetime="2026-11-17">/);
   assert.ok((await read('sitemap.xml')).includes('<loc>'+canonical+'</loc>'));
 });
+
+test('news search preserves source titles, anchor destinations and inquiry attribution', async () => {
+  const dir=await mkdtemp(join(tmpdir(),'lento-news-discovery-'));
+  for(const f of ['build.mjs','news-content.js','index.html','news.html','products.html','services.html','manage.html','sitemap.xml'])
+    await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
+  const title='Rare disease $& </script> review';
+  const date='2026-12-13';
+  const stories=['FDA','EMA'].map((source,i)=>({source,date,title:i?title:'Approval news',url:'https://example.org/'+i}));
+  await writeFile(join(dir,'content.json'),JSON.stringify({products:[],news:[]}));
+  await writeFile(join(dir,'industry-news.json'),JSON.stringify([{date,stories}]));
+  await promisify(execFile)(process.execPath,[join(dir,'build.mjs')]);
+  const read=f=>readFile(join(dir,'dist',f+'.html'),'utf8');
+  const list=await read('news');
+  const rows=JSON.parse(list.match(/id="press-index">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(rows[1][0],title);
+  const [slug,anchor]=rows[1][3].split('#');
+  const issue=await read(slug);
+  assert.ok(list.includes('href="/'+slug+'#'+anchor+'"'));
+  assert.ok(issue.includes('id="'+anchor+'"'));
+  assert.ok(issue.includes('/contact?source='+slug));
+  assert.ok(issue.includes('/products?source='+slug));
+  assert.ok(issue.includes('href="https://example.org/1"'));
+  assert.ok(!issue.includes(title));
+  assert.ok(list.includes('news-capsule.jpg'));
+});

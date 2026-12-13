@@ -1,5 +1,40 @@
 [
   {
+    "date": "2026-12-13",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "Novel Drug Approvals for 2026",
+        "url": "https://www.fda.gov/drugs/novel-drug-approvals-fda/novel-drug-approvals-2026",
+        "date": "2026-12-11"
+      },
+      {
+        "source": "FDA",
+        "title": "Rare Disease Drug Approvals",
+        "url": "https://www.fda.gov/about-fda/accelerating-rare-disease-cures-arc-program/rare-disease-drug-approvals",
+        "date": "2026-12-11"
+      },
+      {
+        "source": "EMA",
+        "title": "Meeting highlights from the Committee for Medicinal Products for Human Use (CHMP) 7-10 December 2026",
+        "url": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-7-10-december-2026",
+        "date": "2026-12-11"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Vanda raises guards against Bausch’s unsolicited $423M bid",
+        "url": "https://www.biospace.com/business/vanda-raises-guards-against-bauschs-unsolicited-423m-bid",
+        "date": "2026-12-11"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Deep dive: China and US battle for control of biotech",
+        "url": "https://www.biospace.com/business/deep-dive-china-and-us-battle-for-control-of-biotech",
+        "date": "2026-12-11"
+      }
+    ]
+  },
+  {
     "date": "2026-12-12",
     "stories": [
       {

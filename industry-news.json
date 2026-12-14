@@ -1,5 +1,34 @@
 [
   {
+    "date": "2026-12-14",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "FDA Approves First Treatment for Primary Pyruvate Dehydrogenase Complex Deficiency",
+        "url": "https://www.fda.gov/news-events/press-announcements/fda-approves-first-treatment-primary-pyruvate-dehydrogenase-complex-deficiency",
+        "date": "2026-12-11"
+      },
+      {
+        "source": "FDA",
+        "title": "Notable Approvals | Drugs",
+        "url": "https://www.fda.gov/drugs/news-events-human-drugs/notable-approvals-drugs",
+        "date": "2026-12-11"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Gilead CAR T verdict looms over ASH as multiple myeloma showdown shapes up",
+        "url": "https://www.biospace.com/drug-development/gilead-car-t-verdict-looms-over-ash-as-multiple-myeloma-showdown-shapes-up",
+        "date": "2026-12-11"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Voyager drops Alzheimer’s asset after failing to slow tau accumulation in early-stage trial",
+        "url": "https://www.biospace.com/drug-development/voyager-drops-alzheimers-asset-after-failing-to-slow-tau-accumulation-in-early-stage-trial",
+        "date": "2026-12-10"
+      }
+    ]
+  },
+  {
     "date": "2026-12-13",
     "stories": [
       {

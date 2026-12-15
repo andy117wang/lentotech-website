@@ -1,5 +1,46 @@
 [
   {
+    "date": "2026-12-16",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "FDA Drug Competition Action Plan",
+        "url": "https://www.fda.gov/drugs/guidance-compliance-regulatory-information/fda-drug-competition-action-plan",
+        "date": "2026-12-15"
+      },
+      {
+        "source": "FDA",
+        "title": "Stability Considerations for Drug Substances, Drug Products, and Associated Labeling Statements",
+        "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/stability-considerations-drug-substances-drug-products-and-associated-labeling-statements",
+        "date": "2026-12-15"
+      },
+      {
+        "source": "EMA",
+        "title": "Multi-agency report emphasises need for sustained action on antimicrobial use to tackle resistance",
+        "url": "https://www.ema.europa.eu/en/news/multi-agency-report-emphasises-need-sustained-action-antimicrobial-use-tackle-resistance",
+        "date": "2026-12-15"
+      },
+      {
+        "source": "EMA",
+        "title": "Call for expressions of interest for representatives of patients’ organisations on EMA’s Committee for Orphan Medicinal Products (COMP)",
+        "url": "https://www.ema.europa.eu/en/news/call-expressions-interest-representatives-patients-organisations-emas-committee-orphan-medicinal-products-comp",
+        "date": "2026-12-15"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Patent cliff replaces COVID-19 as Pfizer’s biggest drag, with $5B hit due in 2027",
+        "url": "https://www.biospace.com/business/patent-cliff-replaces-covid-19-as-pfizers-biggest-drag-with-5b-hit-due-in-2027",
+        "date": "2026-12-15"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Sanofi faced little competition in quest to buy Insmed for $41B",
+        "url": "https://www.biospace.com/business/sanofi-faced-little-competition-in-quest-to-buy-insmed-for-41b",
+        "date": "2026-12-15"
+      }
+    ]
+  },
+  {
     "date": "2026-12-15",
     "stories": [
       {

@@ -1,5 +1,40 @@
 [
   {
+    "date": "2026-12-15",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "FDA Drug Competition Action Plan | Closing loopholes that allow brand-name drug companies to “game” FDA rules in ways that delay the generic competition Congress intended",
+        "url": "https://www.fda.gov/drugs/guidance-compliance-regulatory-information/fda-drug-competition-action-plan-closing-loopholes-allow-brand-name-drug-companies-game-fda-rules",
+        "date": "2026-12-13"
+      },
+      {
+        "source": "FDA",
+        "title": "Compounding Quality Center of Excellence | Annual Conference",
+        "url": "https://www.fda.gov/drugs/compounding-quality-center-excellence/compounding-quality-center-excellence-annual-conference",
+        "date": "2026-12-13"
+      },
+      {
+        "source": "EMA",
+        "title": "Electronic product information (ePI) goes live: submissions start with vaccines",
+        "url": "https://www.ema.europa.eu/en/news/electronic-product-information-epi-goes-live-submissions-start-vaccines",
+        "date": "2026-12-14"
+      },
+      {
+        "source": "BioSpace",
+        "title": "CEO Marbán out as Capricor cuts 45% of employees but vows to keep fighting for Duchenne therapy",
+        "url": "https://www.biospace.com/business/ceo-marban-out-as-capricor-cuts-45-of-employees-but-vows-to-keep-fighting-for-duchenne-therapy",
+        "date": "2026-12-14"
+      },
+      {
+        "source": "BioSpace",
+        "title": "FDA approves Saol’s Kindosys as first-ever treatment for ultrarare mitochondrial disease",
+        "url": "https://www.biospace.com/fda/fda-approves-saols-kindosys-as-first-ever-treatment-for-ultrarare-mitochondrial-disease",
+        "date": "2026-12-14"
+      }
+    ]
+  },
+  {
     "date": "2026-12-14",
     "stories": [
       {

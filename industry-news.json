@@ -1,5 +1,46 @@
 [
   {
+    "date": "2026-12-17",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "GDUFA III Reauthorization",
+        "url": "https://www.fda.gov/industry/generic-drug-user-fee-amendments/gdufa-iii-reauthorization",
+        "date": "2026-12-15"
+      },
+      {
+        "source": "FDA",
+        "title": "Generic Drugs Program Fiscal Year 2026 Activities Report",
+        "url": "https://www.fda.gov/industry/generic-drug-user-fee-amendments/generic-drugs-program-fiscal-year-2026-activities-report",
+        "date": "2026-12-15"
+      },
+      {
+        "source": "EMA",
+        "title": "María Lamas nominated as new Executive Director of EMA",
+        "url": "https://www.ema.europa.eu/en/news/maria-lamas-nominated-new-executive-director-ema",
+        "date": "2026-12-16"
+      },
+      {
+        "source": "EMA",
+        "title": "Call for expressions of interest for independent scientific experts to participate in the work of EMA’s Pharmacovigilance Risk Assessment Committee (PRAC)",
+        "url": "https://www.ema.europa.eu/en/news/call-expressions-interest-independent-scientific-experts-participate-work-emas-pharmacovigilance-risk-assessment-committee-prac",
+        "date": "2026-12-15"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Xenon stock jumps 25% as lead asset wins in depression, despite high dropout rate",
+        "url": "https://www.biospace.com/drug-development/xenon-stock-jumps-25-as-lead-asset-wins-in-depression-despite-high-dropout-rate",
+        "date": "2026-12-16"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Kyverna’s CAR T gets quick FDA review, sparking hope for autoimmune cell therapy",
+        "url": "https://www.biospace.com/fda/kyvernas-car-t-gets-quick-fda-review-sparking-hope-for-autoimmune-cell-therapy",
+        "date": "2026-12-16"
+      }
+    ]
+  },
+  {
     "date": "2026-12-16",
     "stories": [
       {

@@ -215,7 +215,7 @@ const org={'@type':'Organization',contactPoint:{'@type':'ContactPoint',contactTy
 const webSite={'@type':'WebSite','@id':origin+'/#website',name:'LentoTech',url:origin+'/',publisher:{'@id':org['@id']},inLanguage:'en'};
 const productByFile=new Map(activeProducts.map(x=>[productPath(x),x]));
 const newsByFile=new Map(newsItems.map(x=>[newsPath(x),x]));
-const publicPages={'index.html':'Home','products.html':'Products','news.html':'News & insights','services.html':'Services','cdmo-guide.html':'Manufacturing guide','contact.html':'Contact','about.html':'About'};
+const publicPages={'index.html':'Home','products.html':'Products','news.html':'News & insights','services.html':'Services','cdmo-guide.html':'Manufacturing guide','tech-transfer-workbench.html':'Technology Transfer Workbench','contact.html':'Contact','about.html':'About'};
 const decodeMeta=v=>String(v||'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
 const metaValue=(html,name)=>decodeMeta(html.match(new RegExp('<meta\\s+name="'+name+'"\\s+content="([^"]*)"','i'))?.[1]||'');
 const jsonScript=value=>JSON.stringify(value).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');

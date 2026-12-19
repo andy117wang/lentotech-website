@@ -1,5 +1,40 @@
 [
   {
+    "date": "2026-12-19",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "Nonprescription (Over-the-Counter) Drugs | Consumer Information",
+        "url": "https://www.fda.gov/drugs/buying-using-medicine-safely/nonprescription-over-counter-drugs-consumer-information",
+        "date": "2026-12-18"
+      },
+      {
+        "source": "FDA",
+        "title": "Compounding Quality Center of Excellence | Instructor-Led Trainings",
+        "url": "https://www.fda.gov/drugs/compounding-quality-center-excellence/compounding-quality-center-excellence-instructor-led-trainings",
+        "date": "2026-12-18"
+      },
+      {
+        "source": "EMA",
+        "title": "EMA business hours over holiday period",
+        "url": "https://www.ema.europa.eu/en/news/ema-business-hours-over-holiday-period-3",
+        "date": "2026-12-18"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Now what? Recovery, competition and the biotech roadmap for 2027",
+        "url": "https://www.biospace.com/drug-development/now-what-recovery-competition-and-the-biotech-roadmap-for-2027",
+        "date": "2026-12-18"
+      },
+      {
+        "source": "BioSpace",
+        "title": "5 biopharma stocks to watch in 2027",
+        "url": "https://www.biospace.com/business/5-biopharma-stocks-to-watch-in-2027",
+        "date": "2026-12-18"
+      }
+    ]
+  },
+  {
     "date": "2026-12-18",
     "stories": [
       {

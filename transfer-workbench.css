@@ -25,3 +25,5 @@
 @supports (grid-template-rows:masonry){.lt-editorial-masonry{display:grid;grid-template-rows:masonry;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}}
 @media(max-width:650px){.lt-home-workbench{grid-template-columns:minmax(0,1fr)}.lt-entry-actions{width:100%}}
 @media(prefers-reduced-motion:reduce){.lt-workbench .lt-card,.lt-editorial-masonry>*{transition:none}}
+
+.lt-briefing{margin-top:clamp(32px,6vw,66px)}.lt-briefing h2{font-size:clamp(1.55rem,3.2vw,2.4rem);line-height:1.14;margin:.35em 0}.lt-briefing p{max-width:75ch;line-height:1.58}.lt-briefing+.lt-safety{border-top:1px solid var(--lt-line);padding-top:18px}

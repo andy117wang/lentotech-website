@@ -241,7 +241,7 @@ function enhancePublicPage(html,file){
   html=html.replace(/<link\s+rel="canonical"[^>]*>/gi,'').replace('</head>',`<link rel="canonical" href="${esc(pageUrl)}"></head>`);
   const displayName=product?.name||article?.title||publicPages[file]||title;
   const crumbs=[{name:'Home',item:origin+'/'}];
-  if(product)crumbs.push({name:'Products',item:origin+'/products'});else if(article)crumbs.push({name:'News & insights',item:origin+'/news'});
+  if(product)crumbs.push({name:'Products',item:origin+'/products'});else if(article)crumbs.push({name:'News & insights',item:origin+'/news'});else if(file==='tech-transfer-workbench.html')crumbs.push({name:'Sourcing & CDMO',item:origin+'/services'});
   if(file!=='index.html')crumbs.push({name:displayName,item:pageUrl});
   const collection=file==='products.html'||file==='news.html';
   const pageType=collection?'CollectionPage':file==='about.html'?'AboutPage':file==='contact.html'?'ContactPage':'WebPage';
@@ -257,6 +257,7 @@ function enhancePublicPage(html,file){
       ...newsItems.filter(article => html.includes('href="' + newsPath(article) + '"')).map(newsPath)]
       .map(path => ({'@id':canonical(path) + '#page'}));
   }
+  if(file==='tech-transfer-workbench.html')page.about={'@id':origin+'/services#service'};
   if (file === 'services.html') {
     page.mainEntity = {'@id':pageUrl + '#service'};
     graph.push({'@type':'Service', '@id':pageUrl + '#service', url:pageUrl,

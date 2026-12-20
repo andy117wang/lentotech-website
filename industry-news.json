@@ -1,5 +1,34 @@
 [
   {
+    "date": "2026-12-20",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "External Engagement with FDA",
+        "url": "https://www.fda.gov/science-research/science-and-research-special-topics/external-engagement-fda",
+        "date": "2026-12-18"
+      },
+      {
+        "source": "FDA",
+        "title": "Digital Health Technologies for Drug Development: Demonstration Projects",
+        "url": "https://www.fda.gov/science-research/science-and-research-special-topics/digital-health-technologies-drug-development-demonstration-projects",
+        "date": "2026-12-18"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Zealand suspends long-acting GIP trial for ‘strategic reasons’",
+        "url": "https://www.biospace.com/drug-development/zealand-suspends-long-acting-gip-trial-for-strategic-reasons",
+        "date": "2026-12-18"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Novo gains FDA clearance for Glemway, the first amylin combo for weight loss",
+        "url": "https://www.biospace.com/fda/novo-gains-fda-clearance-for-glemway-the-first-amylin-combo-for-weight-loss",
+        "date": "2026-12-18"
+      }
+    ]
+  },
+  {
     "date": "2026-12-19",
     "stories": [
       {

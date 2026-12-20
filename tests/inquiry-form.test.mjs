@@ -25,27 +25,27 @@ test('trade product code is retained in the inquiry email and invalid codes are 
   for(const [code,valid] of [['PRO-0123456789ab',true],['not-valid',false]]){let submit;const requirement={value:''},button={};const form={querySelector:s=>s==='[name=requirement]'?requirement:button,addEventListener:(event,fn)=>{if(event==='submit')submit=fn},reportValidity:()=>true};const values={name:'Test',email:'test@example.invalid',type:'Product sourcing',stage:'',market:'',requirement:'Product: Example trade product'};const context={document:{querySelector:s=>s==='#inquiry-form'?form:s==='#form-note'?{textContent:''}:null},location:{search:'?product=Example&trade_code='+code,href:''},URLSearchParams,FormData:class{get(k){return values[k]}},fetch:async()=>({ok:false}),window:{}};vm.runInNewContext(source,context);await submit({preventDefault(){}});const body=new URL(context.location.href).searchParams.get('body');assert.equal(body.includes('Product code: '+code),valid);}
 });
 
-test('workbench referral uses a blank CDMO brief and marks either delivery route',async()=>{
+test('allowlisted referrals retain the right inquiry type and mark either delivery route',async()=>{
   const script=await readFile(new URL('../inquiry.js',import.meta.url),'utf8');
-  for(const online of [false,true]){
+  for(const online of [false,true])for(const [referral,expected,label] of [['tech-transfer-workbench','CDMO project','Technology Transfer Workbench'],['cas-lookup','Product sourcing','CAS catalog lookup'],['api-second-source','Product sourcing','China API Second-Source Assessment']]){
     let submit,post;
     const requirement={value:''},type={value:'Product sourcing'},button={querySelector:()=>({})};
     const form={querySelector:s=>({'[name=requirement]':requirement,'[name=type]':type}[s]??button),addEventListener:(k,fn)=>{if(k==='submit')submit=fn},reportValidity:()=>true,insertBefore(){},reset(){}};
     const context={
       document:{querySelector:s=>s==='#inquiry-form'?form:{},createElement:()=>({}),head:{append:s=>s.onload()}},
-      location:{search:'?source=tech-transfer-workbench&demo=must-not-leak',href:''}, URLSearchParams,
+      location:{search:'?source='+referral+'&demo=must-not-leak',href:''}, URLSearchParams,
       FormData:class{get(k){return {name:'Demo QA',email:'qa@example.invalid',type:type.value,requirement:'Real project brief'}[k]}},
       window:{turnstile:{render:()=>1,getResponse:()=> 'synthetic',reset(){}}},
       fetch:async(path,opts)=>{if(path.includes('config'))return {ok:online,json:async()=>({available:true,siteKey:'synthetic'})};post=JSON.parse(opts.body);return {ok:true}}
     };
     vm.runInNewContext(script,context); await new Promise(resolve=>setImmediate(resolve));
-    assert.equal(type.value,'CDMO project');assert.equal(requirement.value,'');
+    assert.equal(type.value,expected);assert.equal(requirement.value,'');
     await submit({preventDefault(){}});
     const body=online?post.message:new URL(context.location.href).searchParams.get('body');
-    assert.match(body,/Inquiry source: Technology Transfer Workbench/);
+    assert.ok(body.includes('Inquiry source: '+label));
     assert.match(body,/Real project brief/);
     assert.doesNotMatch(body,/must-not-leak/);
-    if(online)assert.equal(post.type,'CDMO project');
+    if(online)assert.equal(post.type,expected);
   }
 });
 test('an unrecognized source is not added to the inquiry',async()=>{

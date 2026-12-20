@@ -47,3 +47,14 @@ test('technology transfer has indexable evidence guidance and coherent discovery
   assert.match(services,/href="tech-transfer-workbench.html">See the API process and analytical method transfer checklist and demo/);
   assert.match(llms,/\(https:\/\/lentotech\.com\/tech-transfer-workbench\)/);
 });
+
+test('API second-source assessment is findable and connects to the native intake',async()=>{
+  const read=name=>readFile(new URL('../'+name,import.meta.url),'utf8');
+  const [page,services,llms,build]=await Promise.all(['api-second-source.html','services.html','llms.txt','build.mjs'].map(read));
+  assert.match(page,/<link rel="canonical" href="https:\/\/lentotech\.com\/api-second-source">/);
+  for(const phrase of ['Exact material','Current and target specifications','Target markets and quality evidence','Supply and qualification','Illustrative example only'])assert.ok(page.includes(phrase));
+  assert.match(page,/href="contact\.html\?source=api-second-source"/);
+  assert.match(services,/href="api-second-source\.html"/);
+  assert.match(llms,/\(https:\/\/lentotech\.com\/api-second-source\)/);
+  assert.match(build,/'api-second-source\.html':'China API second-source assessment'/);
+});

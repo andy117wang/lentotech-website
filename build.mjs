@@ -330,7 +330,11 @@ const robotsPath=join(dist,'robots.txt');try{const robots=await readFile(robotsP
 let llms='';try{llms=await readFile(join(root,'llms.txt'),'utf8')}catch(e){if(e.code!=='ENOENT')throw e}
 const intro=llms.split('## Selected product profiles')[0].trim()||'# LentoTech\n\n> Pharmaceutical sourcing, CDMO and technical intelligence.\n\nOfficial website: https://lentotech.com/';
 const mdText=v=>cleanText(v).replace(/[\[\]()]/g,' ').replace(/\s+/g,' ').trim();
-const productIndex=activeProducts.map(x=>`- [${mdText(x.name)}](${canonical(productPath(x))}): ${[x.category,x.cas?'CAS '+x.cas:''].filter(Boolean).map(mdText).join(' · ')}`).join('\n');
+const productIndex=activeProducts.map(x=>{
+  const label=mdText(x.name), alias=mdText(x.alias||'');
+  const facts=[mdText(x.category),x.cas?'CAS '+mdText(x.cas):'',alias&&alias!==label?'Also listed as '+alias:''].filter(Boolean);
+  return `- [${label}](${canonical(productPath(x))})${facts.length?': '+facts.join(' · '):''}`;
+}).join('\n');
 const newsIndex=newsItems.map(x=>`- [${mdText(x.title)}](${canonical(newsPath(x))}): ${mdText(x.date||'')} ${mdText(x.category||'')}`.trim()).join('\n');
 await writeFile(join(dist,'llms.txt'),intro+'\n\n## Published product profiles\n\n'+productIndex+'\n\n## Published news and insights\n\n'+newsIndex+'\n\n## Discovery\n\n- [XML sitemap]('+origin+'/sitemap.xml): Current public canonical page URLs.\n');
 const previewHeader=process.env.CF_PAGES_BRANCH&&!['codex/unified-website'].includes(process.env.CF_PAGES_BRANCH)?'/*\n  X-Robots-Tag: noindex, nofollow\n\n':'';

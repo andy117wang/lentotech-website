@@ -4,6 +4,17 @@
   function addOptions(select,attribute,container){const values=[...new Set(cards.map(card=>card.dataset[attribute]).filter(Boolean))].sort();for(const value of values){if(![...select.options].some(option=>option.value===value)){const option=document.createElement('option');option.value=value;option.textContent=value;select.append(option)}}if(container)container.hidden=!values.length}
   addOptions(type,'kind');addOptions(area,'area',document.getElementById('area-filter'));addOptions(stage,'stage',document.getElementById('stage-filter'));
   const controls={q:search,type,area,stage};
+  const casLookup=value=>/^(?:\d{2,7}-\d{2}-\d|\d{5,10})$/.test(value.normalize('NFKC').trim());
+  function addCatalogReferral(event){
+    const link=event.target.closest?.('.catalog-card a[href], #no-results a[href]');if(!link||!casLookup(search.value))return;
+    const target=new URL(link.href,location.href);
+    if(target.origin!==location.origin||!/^\/(?:contact|(?:catalog|product)-[a-z0-9-]+)(?:\.html)?\/?$/.test(target.pathname))return;
+    const referral=target.searchParams.get('source')||new URLSearchParams(location.search).get('source');
+    if(!/^news-[a-z0-9-]{1,100}$/.test(referral||''))target.searchParams.set('source','cas-lookup');
+    link.href=target.pathname+target.search+target.hash;
+  }
+  document.addEventListener('click',addCatalogReferral);
+
   function readLocation(){const params=new URLSearchParams(location.search);for(const [key,control] of Object.entries(controls))control.value=params.get(key)||''}
   function update(writeUrl=false){const q=search.value.trim().toLocaleLowerCase();const digits = /^\d{5,10}$/.test(q) ? q : '';
     let n=0;

@@ -285,3 +285,9 @@ body:has(#primary-links) .contact-assistant-open:focus-visible {outline:3px soli
 #services.offerings .section-heading {margin-bottom:36px;border:none;padding-bottom:0}
 @media(max-width:1140px){#services.offerings .service-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){#services.offerings .service-grid {grid-template-columns:minmax(0,1fr);gap:16px}}
+
+.buyer-first-paths{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;max-width:min(53%,620px)}
+.buyer-home .buyer-first-paths a{min-height:44px;padding:5px 12px;border-radius:8px;border:1px solid #7698a8;background:#f5fafc;color:#17415c;line-height:1.25}
+.buyer-home .buyer-first-paths a:first-child{background:#0d527f;color:#fff;border-color:#0d527f}
+.buyer-home .buyer-first-paths a:focus-visible{outline-offset:2px}
+@media(max-width:700px){.buyer-first-paths{max-width:100%;gap:6px;margin-bottom:13px}.buyer-home .buyer-first-paths a{font-size:.85rem;padding-inline:9px}}

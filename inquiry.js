@@ -6,13 +6,15 @@
   const note=document.querySelector('#form-note'),button=form.querySelector('button[type=submit]');let enabled=false,widget,fallback;
   const tr=(key,fallback)=>typeof window.lentoTranslate==='function'?window.lentoTranslate(key,fallback):fallback;
   const say=text=>{if(note)note.textContent=text};
+  const pending=document.getElementById?.('lt-intake-pending');
+  if(pending)pending.hidden=false;
   fetch('/api/feedback?config=1',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(config=>{
     if(!config?.available||!config.siteKey)return;
     const box=document.createElement('div');box.id='turnstile-widget';form.insertBefore(box,button);
     const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;script.defer=true;
     script.onload=()=>{widget=window.turnstile.render(box,{sitekey:config.siteKey});enabled=true;const update=()=>{button.querySelector('span').textContent=tr('sendInquiry','Send inquiry');say(tr('sendNote','Your message will be sent privately to the LentoTech team.'))};update();document.addEventListener?.('lento:language',update)};
     script.onerror=()=>say('Online submission is unavailable. You can still prepare an email.');document.head.append(script);
-  }).catch(()=>{});
+  }).catch(()=>{}).finally(()=>{if(pending)pending.hidden=true});
   form.addEventListener('submit',async event=>{
     event.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);
     const name=String(data.get('name')||'').trim(),email=String(data.get('email')||'').trim(),type=String(data.get('type')||''),stage=String(data.get('stage')||'').trim(),market=String(data.get('market')||'').trim(),requirements=String(data.get('requirement')||'').trim();const reference=fromWorkbench?'Inquiry source: Technology Transfer Workbench':/^news-[a-z0-9-]{1,100}$/.test(source)?'Article reference: '+source:'';const tradeCode=params.get('trade_code')||'';const selectedProduct=data.get('product');const originalProduct=product?.slice(0,180).trim();const retainsOriginal=selectedProduct==null||!originalProduct||String(selectedProduct).trim()===originalProduct;const productReference=/^PRO-[a-f0-9]{12}$/.test(tradeCode)&&retainsOriginal?'Product code: '+tradeCode:'';const brief=[['Company','company'],['Product','product'],['Quantity / unit','quantity'],['Specification','specification'],['Requested documents','documents']].map(([label,key])=>{const v=String(data.get(key)||'').trim();return v&&!(key==='product'&&requirements.split('\n')[0]==='Product: '+v)?label+': '+v:''});const message=[reference,productReference,...brief,stage?'Project stage: '+stage:'',market?'Target markets: '+market:'',requirements].filter(Boolean).join('\n');if(message.length>1200){say(tr('limitInquiry','Please shorten the request to 1,200 characters including optional fields.'));return}

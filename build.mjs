@@ -8,7 +8,7 @@ const root=fileURLToPath(new URL('.',import.meta.url)),dist=join(root,'dist');
 await rm(dist,{recursive:true,force:true});
 await mkdir(dist,{recursive:true});
 for(const item of await readdir(root,{withFileTypes:true})){
-  if(item.isFile()&&/\.(html|css|js|json|jpe?g|png|svg|xml|txt)$/i.test(item.name)&&!['package-lock.json'].includes(item.name))await copyFile(join(root,item.name),join(dist,item.name));
+  if(item.isFile()&&/\.(html|css|js|json|jpe?g|png|webp|svg|xml|txt)$/i.test(item.name)&&!['package-lock.json'].includes(item.name))await copyFile(join(root,item.name),join(dist,item.name));
   if(item.isDirectory()&&item.name==='uploads')await cp(join(root,'uploads'),join(dist,'uploads'),{recursive:true});
 }
 const content=JSON.parse(await readFile(join(root,'content.json'),'utf8'));
@@ -198,7 +198,7 @@ for(const file of ['index.html','news.html','products.html','services.html']){
     const site=content.site||{},heroTitle=String(site.heroTitle||'').trim(),heroLead=String(site.heroLead||'').trim(),heroImage=site.heroImage?url(site.heroImage):'';
     if(heroTitle)html=html.replace(/(<h1 id="portal-title" data-i18n="editorialTitle")>[^]*?<\/h1>/,(_,open)=>open+' data-managed-english="'+esc(heroTitle)+'">'+esc(heroTitle)+'</h1>');
     if(heroLead)html=html.replace(/(<p data-i18n="editorialLead")>[^]*?<\/p>/,(_,open)=>open+' data-managed-english="'+esc(heroLead)+'">'+esc(heroLead)+'</p>');
-    if(heroImage)html=html.replace(/(<img data-hero-image src=")[^"]*(")/,(_,open,close)=>open+esc(heroImage)+close);
+    if(heroImage)html=html.replace(/(<img data-hero-image src=")[^"]*(")/,(_,open,close)=>open+esc(heroImage)+close).replace(/(<picture class="buyer-hero-picture">)<source[^>]*>/,'$1');
     html=html.replace('<script type="application/json" id="sourcing-index">[]</script>',()=>'<script type="application/json" id="sourcing-index">'+sourcingJSON+'</script>');
   }
   await writeFile(join(dist,file),html);

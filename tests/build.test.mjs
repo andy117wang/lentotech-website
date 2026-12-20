@@ -114,3 +114,21 @@ test('news search preserves source titles, anchor destinations and inquiry attri
   assert.ok(!issue.includes(title));
   assert.ok(list.includes('news-capsule.jpg'));
 });
+
+test('the default hero ships responsive WebP files and JPEG fallback without shadowing a managed hero',async()=>{
+  const dir=await mkdtemp(join(tmpdir(),'lento-hero-'));
+  for(const file of ['build.mjs','news-content.js','index.html','news.html','products.html','services.html','manage.html','sourcing-vials.jpg','sourcing-vials-960.webp','sourcing-vials-1536.webp'])await copyFile(new URL('../'+file,import.meta.url),join(dir,file));
+  const build=async(site={})=>{
+    await writeFile(join(dir,'content.json'),JSON.stringify({site,products:[],news:[]}));
+    await promisify(execFile)(process.execPath,[join(dir,'build.mjs')]);
+    return readFile(join(dir,'dist/index.html'),'utf8');
+  };
+  const home=await build();
+  assert.match(home,/<source type="image\/webp" srcset="sourcing-vials-960\.webp 960w, sourcing-vials-1536\.webp 1536w"/);
+  assert.match(home,/<img data-hero-image src="sourcing-vials\.jpg"[^>]*fetchpriority="high"/);
+  const baseline=(await readFile(join(dir,'dist/sourcing-vials.jpg'))).length;
+  for(const width of [960,1536]) assert((await readFile(join(dir,`dist/sourcing-vials-${width}.webp`))).length<baseline/2);
+  const custom=await build({heroImage:'/uploads/approved-hero.png'});
+  assert.match(custom,/<img data-hero-image src="\/uploads\/approved-hero\.png"/);
+  assert.doesNotMatch(custom,/srcset="sourcing-vials-/);
+});

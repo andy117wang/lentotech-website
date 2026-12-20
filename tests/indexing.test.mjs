@@ -33,3 +33,17 @@ test('a missing page retains its 404 status and explicit noindex',async()=>{
   assert.equal(response.status,404);
   assert.equal(response.headers.get('x-robots-tag'),'noindex, nofollow');
 });
+
+test('technology transfer has indexable evidence guidance and coherent discovery metadata',async()=>{
+  const root=new URL('../',import.meta.url);
+  const work=await readFile(new URL('tech-transfer-workbench.html',root),'utf8');
+  const services=await readFile(new URL('services.html',root),'utf8');
+  const llms=await readFile(new URL('llms.txt',root),'utf8');
+  assert.match(work,/<h1>Pharmaceutical technology transfer<\/h1>/);
+  assert.match(work,/<h3>API manufacturing process<\/h3>/);
+  assert.match(work,/<h3>Analytical method<\/h3>/);
+  assert.match(work,/An evidence check is not quality approval/);
+  assert.match(work,/href="services.html"/);
+  assert.match(services,/href="tech-transfer-workbench.html">See the API process and analytical method transfer checklist and demo/);
+  assert.match(llms,/\(https:\/\/lentotech\.com\/tech-transfer-workbench\)/);
+});

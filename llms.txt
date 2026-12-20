@@ -15,6 +15,7 @@ Product listings are informational and do not establish current inventory, manuf
 - [LentoTech homepage](https://lentotech.com/): Company overview, product quick search and links to the main sections.
 - [Product catalog](https://lentotech.com/products): Search pharmaceutical APIs, intermediates and other listed products by name, listed synonym or CAS number, and by molecular formula when one is recorded.
 - [Sourcing, trade and CDMO services](https://lentotech.com/services): Pharmaceutical product sourcing, international trade, formulation, process development and manufacturing partner discussions.
+- [China API second-source assessment](https://lentotech.com/api-second-source): Buyer brief covering exact material, specifications, quality evidence, target markets and sample qualification. No supplier approval or availability guarantee.
 - [Pharmaceutical technology transfer workbench](https://lentotech.com/tech-transfer-workbench): Receiving-site checklist for API processes and analytical methods, plus a simulated planning and evidence-review demo. It does not grant quality approval.
 - [CDMO and API manufacturing guide](https://lentotech.com/cdmo-guide): Manufacturing partner evaluation, process knowledge, quality systems, scale-up and technology transfer considerations.
 - [Pharmaceutical news and insights](https://lentotech.com/news): Industry developments, regulatory updates, commercial analysis and technical perspectives.

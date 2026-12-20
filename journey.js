@@ -15,14 +15,17 @@ if (location.hash === '#featured') {
   if (featured) featured.open = true;
 }
 
-/* Carry the public article identifier through the product and inquiry journey. */
+/* Carry a known public referral through related product and inquiry links. */
 (()=>{
   const source=new URLSearchParams(location.search).get('source')||'';
-  if(!/^news-[a-z0-9-]{1,100}$/.test(source))return;
+  const news=/^news-[a-z0-9-]{1,100}$/.test(source);
+  const productPage=/^\/(?:catalog|product)-[a-z0-9-]+(?:\.html)?\/?$/.test(location.pathname);
+  if(!news&&!(source==='cas-lookup'&&productPage))return;
   document.addEventListener('click',event=>{
     const link=event.target.closest('a[href]');if(!link)return;
     const target=new URL(link.href,location.href);
     if(target.origin!==location.origin||!/^\/(products|catalog-[a-z0-9-]+|product-[a-z0-9-]+|contact)(?:\.html)?\/?$/.test(target.pathname))return;
+    if(!news&&(!/^\/contact(?:\.html)?\/?$/.test(target.pathname)||!target.searchParams.has('product')))return;
     target.searchParams.set('source',source);link.href=target.pathname+target.search+target.hash;
   });
 })();

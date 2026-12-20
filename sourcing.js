@@ -19,6 +19,8 @@
       return {item,score,reason};
     }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.item.name.localeCompare(b.item.name,'en'));
   }
+  const casQuery=query=>/^(?:\d{2,7}-\d{2}-\d|\d{5,10})$/.test(String(query||'').normalize('NFKC').trim());
+  const withCAS=(href,query)=>casQuery(query)?href+(href.includes('?')?'&':'?')+'source=cas-lookup':href;
   const requestURL=query=>'/contact?'+new URLSearchParams({product:String(query||'').trim().slice(0,180),topic:'Supplier search'}).toString();
   root.LentoSourcing={rankProducts,requestURL};
   if(typeof document==='undefined')return;
@@ -33,16 +35,16 @@
     const query=input.value.trim(),key=compact(query);panel.replaceChildren();
     if(key.length<2){const row=el('div','matcher-idle');row.append(el('span','matcher-idle-mark','◎'),el('span','',tr('matcherIdle','Search the published catalog. No external AI or live supplier availability is implied.')));panel.append(row);return}
     const matches=rankProducts(index,query);const status=el('div','matcher-status');status.append(el('strong','',String(matches.length)),el('span','',matches.length===1 ? tr('matcherSingle','catalog match') : tr('matcherResults','catalog matches')));panel.append(status);
-    if(!matches.length){const empty=el('div','matcher-empty');empty.append(el('p','',tr('matcherNoMatch','No catalog match found. We can review your requirement without claiming supply.')),link(tr('matcherRequest','Send a sourcing request ↗'),requestURL(query),'matcher-request'));panel.append(empty);return}
+    if(!matches.length){const empty=el('div','matcher-empty');empty.append(el('p','',tr('matcherNoMatch','No catalog match found. We can review your requirement without claiming supply.')),link(tr('matcherRequest','Send a sourcing request ↗'),withCAS(requestURL(query),query),'matcher-request'));panel.append(empty);return}
     const grid=el('div','matcher-results-list');
     for(const {item,reason} of matches.slice(0,3)){
       const row=el('article','matcher-result');const main=el('div','matcher-result-main');const label=el('span','matcher-match-label',tr(reason,({matchCAS:'Exact CAS',matchName:'Exact product name',matchAlias:'Exact synonym',matchFormula:'Exact formula',matchPartial:'Name / synonym match'})[reason]));
-      main.append(label,link(item.name,validDetail(item),'matcher-product'),el('span','matcher-result-meta',[item.category,item.cas?'CAS '+item.cas:''].filter(Boolean).join(' · ')));
+      main.append(label,link(item.name,withCAS(validDetail(item),query),'matcher-product'),el('span','matcher-result-meta',[item.category,item.cas?'CAS '+item.cas:''].filter(Boolean).join(' · ')));
       const evidence=el('div','matcher-result-evidence');evidence.append(el('span',item.specification?'ev-present':'ev-request',item.specification?tr('specListed','Specification listed'):tr('specRequest','Specification on request')),el('span',item.documentation?'ev-present':'ev-request',item.documentation?tr('docsListed','Documentation listed'):tr('docsRequest','Documentation on request')));
-      const actions=el('div','matcher-result-actions');actions.append(link(tr('matcherDetails','Details ↗'),validDetail(item),'matcher-detail'),link(tr('matcherInquiry','Request info ↗'),validInquiry(item),'matcher-request'));
+      const actions=el('div','matcher-result-actions');actions.append(link(tr('matcherDetails','Details ↗'),withCAS(validDetail(item),query),'matcher-detail'),link(tr('matcherInquiry','Request info ↗'),withCAS(validInquiry(item),query),'matcher-request'));
       row.append(main,evidence,actions);grid.append(row);
     }
-    panel.append(grid,link(tr('matcherAll','Full catalog ↗'),'/products?q='+encodeURIComponent(query),'matcher-all-results'));
+    panel.append(grid,link(tr('matcherAll','Full catalog ↗'),withCAS('/products?q='+encodeURIComponent(query),query),'matcher-all-results'));
   }
   const examples=document.querySelector('[data-sourcing-examples]');if(examples){examples.replaceChildren();const first=index[0];if(first){for(const value of [...new Set([first.name,first.cas,index[1]?.name].filter(Boolean))].slice(0,3)){const b=el('button','matcher-example',value);b.type='button';b.addEventListener('click',()=>{input.value=value;render();input.focus()});examples.append(b)}}}
   input.addEventListener('input',render);form.addEventListener('submit',event=>{if(!input.value.trim())return;event.preventDefault();render();panel.scrollIntoView?.({block:'nearest'})});document.addEventListener('lento:language',render);render();

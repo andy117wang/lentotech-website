@@ -215,7 +215,7 @@ const org={'@type':'Organization',contactPoint:{'@type':'ContactPoint',contactTy
 const webSite={'@type':'WebSite','@id':origin+'/#website',name:'LentoTech',url:origin+'/',publisher:{'@id':org['@id']},inLanguage:'en'};
 const productByFile=new Map(activeProducts.map(x=>[productPath(x),x]));
 const newsByFile=new Map(newsItems.map(x=>[newsPath(x),x]));
-const publicPages={'index.html':'Home','products.html':'Products','news.html':'News & insights','services.html':'Services','cdmo-guide.html':'Manufacturing guide','tech-transfer-workbench.html':'Technology Transfer Workbench','contact.html':'Contact','about.html':'About'};
+const publicPages={'index.html':'Home','products.html':'Products','news.html':'News & insights','services.html':'Services','cdmo-guide.html':'Manufacturing guide','api-second-source.html':'China API second-source assessment','tech-transfer-workbench.html':'Technology Transfer Workbench','contact.html':'Contact','about.html':'About'};
 const decodeMeta=v=>String(v||'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
 const metaValue=(html,name)=>decodeMeta(html.match(new RegExp('<meta\\s+name="'+name+'"\\s+content="([^"]*)"','i'))?.[1]||'');
 const jsonScript=value=>JSON.stringify(value).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
@@ -241,7 +241,7 @@ function enhancePublicPage(html,file){
   html=html.replace(/<link\s+rel="canonical"[^>]*>/gi,'').replace('</head>',`<link rel="canonical" href="${esc(pageUrl)}"></head>`);
   const displayName=product?.name||article?.title||publicPages[file]||title;
   const crumbs=[{name:'Home',item:origin+'/'}];
-  if(product)crumbs.push({name:'Products',item:origin+'/products'});else if(article)crumbs.push({name:'News & insights',item:origin+'/news'});else if(file==='tech-transfer-workbench.html')crumbs.push({name:'Sourcing & CDMO',item:origin+'/services'});
+  if(product)crumbs.push({name:'Products',item:origin+'/products'});else if(article)crumbs.push({name:'News & insights',item:origin+'/news'});else if(file==='tech-transfer-workbench.html'||file==='api-second-source.html')crumbs.push({name:'Sourcing & CDMO',item:origin+'/services'});
   if(file!=='index.html')crumbs.push({name:displayName,item:pageUrl});
   const collection=file==='products.html'||file==='news.html';
   const pageType=collection?'CollectionPage':file==='about.html'?'AboutPage':file==='contact.html'?'ContactPage':'WebPage';
@@ -257,7 +257,7 @@ function enhancePublicPage(html,file){
       ...newsItems.filter(article => html.includes('href="' + newsPath(article) + '"')).map(newsPath)]
       .map(path => ({'@id':canonical(path) + '#page'}));
   }
-  if(file==='tech-transfer-workbench.html')page.about={'@id':origin+'/services#service'};
+  if(file==='tech-transfer-workbench.html'||file==='api-second-source.html')page.about={'@id':origin+'/services#service'};
   if (file === 'services.html') {
     page.mainEntity = {'@id':pageUrl + '#service'};
     graph.push({'@type':'Service', '@id':pageUrl + '#service', url:pageUrl,

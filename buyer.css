@@ -49,6 +49,7 @@ body:has(#primary-links) :focus-visible {outline:3px solid var(--buyer-accent);o
 body.buyer-home #main {display:block;width:100%;margin:0;max-width:none;padding:0}
 .buyer-home .buyer-wrap {width:var(--buyer-width);margin-inline:auto;box-sizing:border-box}
 .buyer-home .buyer-hero {background:var(--buyer-soft);isolation:isolate;position:relative;display:block;padding:clamp(68px,6.6vw,112px) 0}
+.buyer-hero-picture {display:contents}
 .buyer-hero img {position:absolute;inset:0 0 0 auto;width:67%;height:100%;object-fit:cover;object-position:68% 48%;z-index:-2}
 .buyer-hero::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--buyer-soft) 33%,#edf6fcf5 40%,#edf6fc00 67%)}
 .buyer-hero .buyer-kicker {display:flex;align-items:center;gap:12px;text-transform:uppercase;font-size:13px;font-weight:650;letter-spacing:.1em;color:var(--buyer-accent);margin:0 0 22px}

@@ -192,10 +192,10 @@ body:has(#primary-links) .contact-assistant-open::before {
 body:has(#primary-links) .contact-assistant-open:focus-visible {outline:3px solid var(--buyer-accent);outline-offset:2px}
 
 /* Reserve a compact header before deferred scripts run. Keep links exposed without JS. */
-@media(max-width:1050px) and (scripting:enabled) {
+@media(max-width:1150px) and (scripting:enabled) {
   body > header .site-menu[hidden] ~ #primary-links {display:none}
 }
-@media(max-width:1050px){
+@media(max-width:1150px){
   :root {--buyer-width:92%;--buyer-edge:4vw}
   body > header:has(#primary-links) {display:flex;flex-wrap:wrap;gap:12px;min-height:70px;padding-block:12px}
   body > header:has(#primary-links) .brand {margin-right:auto}

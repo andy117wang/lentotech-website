@@ -6,6 +6,11 @@ on:
     - cron: '23 1 * * *'
     - cron: '43 8 * * *'
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: Verify the private headline feed without publishing
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -16,24 +21,54 @@ concurrency:
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.check_only)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: codex/unified-website
+      - name: Fetch private headline feed (read only)
+        id: feed
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: andy117wang/lentotech-news-feed
+          ref: main
+          path: .headline-input
+          persist-credentials: false
+          ssh-key: ${{ secrets.NEWS_FEED_READER }}
+      - name: Run import tests
+        run: python3 -B -m unittest discover -s tests -p 'test_collector_feed.py'
       - name: Collect, verify and publish
+        env:
+          CHECK_ONLY: ${{ inputs.check_only || false }}
+          FEED_STATUS: ${{ steps.feed.outcome }}
         run: |
           set -euo pipefail
           edition=$(TZ=Asia/Shanghai date +%F)
-          python3 scripts/update-industry-news.py --date "$edition"
+          options=(--date "$edition")
+          if [[ "$FEED_STATUS" == success ]]; then
+            options+=(--collector .headline-input/headlines.json)
+          else
+            echo "::warning::Private feed unavailable. Using standard sources."
+          fi
+          if [[ "$CHECK_ONLY" == true ]]; then
+            python3 scripts/update-industry-news.py "${options[@]}" --check-collector
+            git diff --exit-code -- industry-news.json
+            exit 0
+          fi
+          [[ "$GITHUB_REF" == refs/heads/main ]]
+          python3 scripts/update-industry-news.py "${options[@]}"
           if [[ -z "$(git status --porcelain -- industry-news.json)" ]]; then
             exit 0
           fi
 
           node --test tests/*.test.mjs
           node build.mjs
+          test ! -e dist/.headline-input
+          test ! -e dist/headlines.json
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- industry-news.json
@@ -46,7 +81,17 @@ jobs:
                curl -fsS --max-time 15 "https://lentotech.com/sitemap.xml" -o "$RUNNER_TEMP/sitemap.xml" &&
                grep -Fq "https://lentotech.com$path" "$RUNNER_TEMP/brief.html" &&
                grep -Fq "<loc>https://lentotech.com$path</loc>" "$RUNNER_TEMP/sitemap.xml"; then
-              exit 0
+              if python3 - "$edition" "$RUNNER_TEMP/brief.html" <<'PY'
+          import json, html, sys
+          from pathlib import Path
+          issue = next(i for i in json.loads(Path('industry-news.json').read_text()) if i['date']==sys.argv[1])
+          page = html.unescape(Path(sys.argv[2]).read_text())
+          sys.exit(0 if all('href="'+s['url']+'"' in page for s in issue['stories']) else 1)
+          PY
+              then
+                echo "Confirmed live edition and all source links."
+                exit 0
+              fi
             fi
             sleep 20
           done

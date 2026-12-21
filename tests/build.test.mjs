@@ -96,8 +96,9 @@ test('news search preserves source titles, anchor destinations and inquiry attri
     await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
   const title='Rare disease $& </script> review';
   const date='2026-12-13';
-  const stories=['FDA','EMA'].map((source,i)=>({source,date,title:i?title:'Approval news',url:'https://example.org/'+i}));
+  const stories=['New & <feed>','EMA'].map((source,i)=>({source,date,title:i?title:'Approval news',url:'https://example.org/'+i}));
   await writeFile(join(dir,'content.json'),JSON.stringify({products:[],news:[]}));
+  stories[1].summary='Study update <test> & context';
   await writeFile(join(dir,'industry-news.json'),JSON.stringify([{date,stories}]));
   await promisify(execFile)(process.execPath,[join(dir,'build.mjs')]);
   const read=f=>readFile(join(dir,'dist',f+'.html'),'utf8');
@@ -112,6 +113,9 @@ test('news search preserves source titles, anchor destinations and inquiry attri
   assert.ok(issue.includes('/products?source='+slug));
   assert.ok(issue.includes('href="https://example.org/1"'));
   assert.ok(!issue.includes(title));
+  assert.ok(issue.includes('<h2>New &amp; &lt;feed&gt;</h2>'));
+  assert.ok(issue.includes('<p>Study update &lt;test&gt; &amp; context</p>'));
+  assert.ok(issue.indexOf('<h2>New &amp;') < issue.indexOf('<h2>EMA</h2>'));
   assert.ok(list.includes('news-capsule.jpg'));
 });
 

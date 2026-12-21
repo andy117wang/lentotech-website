@@ -1,0 +1,25 @@
+name: Responsive UI checks
+on:
+  push:
+    branches: [codex/blue-sourcing-ui, 'codex/ui-*']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node build.mjs
+      - name: Install browser driver for the runner's Chrome
+        run: npm install --prefix "$RUNNER_TEMP/driver" --ignore-scripts --no-audit --no-fund playwright-core@1.58.2
+      - name: Test the local build at five widths in five languages
+        run: NODE_PATH="$RUNNER_TEMP/driver/node_modules" node tests/responsive.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: responsive-preview
+          path: ui-preview/
+          retention-days: 3

@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.check_only)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -59,6 +59,7 @@ jobs:
             git diff --exit-code -- industry-news.json
             exit 0
           fi
+          [[ "$GITHUB_REF" == refs/heads/main ]]
           python3 scripts/update-industry-news.py "${options[@]}"
           if [[ -z "$(git status --porcelain -- industry-news.json)" ]]; then
             exit 0

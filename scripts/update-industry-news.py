@@ -232,10 +232,17 @@ def main():
     if not stories:
         print("No eligible unpublished stories.")
         return
+    now = datetime.now(ZoneInfo('Asia/Shanghai'))
+    stamp = now.isoformat(timespec='seconds') if args.date == now.date() else None
     if current:
         current['stories'].extend(stories)
+        if stamp:
+            current['modifiedAt'] = stamp
     else:
-        archive.append(dict(date=args.date.isoformat(), stories=stories))
+        issue = dict(date=args.date.isoformat(), stories=stories)
+        if stamp:
+            issue['publishedAt'] = stamp
+        archive.append(issue)
     archive.sort(key=lambda issue: issue["date"], reverse=True)
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(archive, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

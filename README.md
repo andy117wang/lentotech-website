@@ -72,3 +72,9 @@ Run `python3 scripts/update-industry-news.py` to prepare the current Asia/Shangh
 The daily workflow on main reads a separate private headlines checkout using NEWS_FEED_READER, restricted to read-only access to that feed. It never receives Drive credentials, the raw collection or a token for the collector. The website validates the edition, source, HTTPS destination and source date, then confirms each headline against a publisher title or H1. Company announcements are linked under their wire service. This check confirms attribution, not the scientific claims in the announcement.
 
 The publisher gives confirmed headlines priority and fills remaining space from its existing sources, up to eight headlines and two per source. Retries can append late collector items without changing previous entries. If the handoff is missing, stale or empty the standard sources remain available. A manual check-only run tests a fresh edition without writing. The schedule is in Asia/Shanghai local time (09:23 and 16:43).
+
+### Search and feed publishing
+
+Every build generates the most recent 30 daily briefs in /news.xml, adds RSS discovery links and lists the latest source anchors in /llms.txt. An edition can include a short headline and intro. Automatic editions use the lead headline when no editorial title is supplied. Original source URLs determine permanent story IDs. Headlines link out to the publisher and the dates link to individual stories within the edition.
+
+The updater records a Shanghai timestamp when adding today's edition and a separate modification time when appending new links. Repeated runs with no changes preserve both timestamps. The general sitemap uses only recorded dates for freshness. A historical day without a recorded timestamp retains the date only. Build the site and run the Node and Python tests before publishing changes.

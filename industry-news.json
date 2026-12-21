@@ -1,5 +1,35 @@
 [
   {
+    "date": "2026-12-22",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "Gland Pharma Ltd. Issues Voluntary Nationwide Recall for Phytonadione Injectable Emulsion, USP 10 mg/mL, Single-Dose Ampul, 1 mL Due To Ampuls Breaking And Shattering Upon Opening",
+        "url": "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/gland-pharma-ltd-issues-voluntary-nationwide-recall-phytonadione-injectable-emulsion-usp-10-mgml",
+        "date": "2026-12-21"
+      },
+      {
+        "source": "FDA",
+        "title": "First Generic Drug Approvals",
+        "url": "https://www.fda.gov/drugs/drug-and-biologic-approval-and-ind-activity-reports/first-generic-drug-approvals",
+        "date": "2026-12-21"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Amgen’s Soufflé pact for siRNA work could rise over $7 billion",
+        "url": "https://www.biospace.com/deals/amgens-souffle-pact-for-sirna-work-could-rise-over-7-billion",
+        "date": "2026-12-21"
+      },
+      {
+        "source": "BioSpace",
+        "title": "FDA rejects Camurus, Hansa approval filings over manufacturing issues",
+        "url": "https://www.biospace.com/drug-delivery/fda-rejects-camurus-hansa-approval-filings-over-manufacturing-issues",
+        "date": "2026-12-21"
+      }
+    ],
+    "publishedAt": "2026-12-22T02:11:26+08:00"
+  },
+  {
     "date": "2026-12-21",
     "stories": [
       {

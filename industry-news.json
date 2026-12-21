@@ -1,5 +1,34 @@
 [
   {
+    "date": "2026-12-21",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "Digital Health Technologies (DHTs) for Drug Development",
+        "url": "https://www.fda.gov/science-research/science-and-research-special-topics/digital-health-technologies-dhts-drug-development",
+        "date": "2026-12-18"
+      },
+      {
+        "source": "FDA",
+        "title": "FDA Expedited Investigational New Drug (IND) Pilot Program",
+        "url": "https://www.fda.gov/industry/fda-actions-accelerate-and-modernize-early-and-late-stage-clinical-development/fda-expedited-investigational-new-drug-ind-pilot-program",
+        "date": "2026-12-18"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Opinion: FDA's rejection of Capricor DMD cell therapy shows a closed mind to new science",
+        "url": "https://www.biospace.com/fda/opinion-fdas-rejection-of-capricor-dmd-cell-therapy-shows-a-closed-mind-to-new-science",
+        "date": "2026-12-21"
+      },
+      {
+        "source": "BioSpace",
+        "title": "5 FDA approvals to remember from 2026",
+        "url": "https://www.biospace.com/fda/5-fda-approvals-to-remember-from-2026",
+        "date": "2026-12-21"
+      }
+    ]
+  },
+  {
     "date": "2026-12-20",
     "stories": [
       {

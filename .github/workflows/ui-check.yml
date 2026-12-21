@@ -13,6 +13,14 @@ jobs:
         with:
           persist-credentials: false
       - run: node build.mjs
+      - name: Enable Chinese and Japanese glyphs in screenshots
+        run: |
+          if ! fc-list :lang=zh | grep . >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq fonts-noto-cjk
+          fi
+          fc-list :lang=zh | grep . >/dev/null
+          fc-list :lang=ja | grep . >/dev/null
       - name: Install browser driver for the runner's Chrome
         run: npm install --prefix "$RUNNER_TEMP/driver" --ignore-scripts --no-audit --no-fund playwright-core@1.58.2
       - name: Test the local build at five widths in five languages

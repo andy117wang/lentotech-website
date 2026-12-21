@@ -35,12 +35,13 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
     });
     check(!result.length,label+' '+result.join(', '));
   };
-  for(const w of [1440,1080,768,390,320]){
+  for(const w of [1440,1151,1080,768,390,320]){
     await go('',w);
     for(const lang of ['en','zh','ja','es','pt']){
       await page.selectOption('#language',lang);
       await layout(w+' '+lang);
       if([1440,390].includes(w)&&['en','zh'].includes(lang))await shot('home-'+w+'-'+lang,lang==='en');
+      if(w===390&&lang==='ja')await shot('japanese');
       if(w===320&&lang==='es')await shot('narrow');
     }
   }
@@ -53,6 +54,13 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
     }
   }
   await go('',1440);
+  check(await page.locator('.lt-home-cta').evaluate(n=>getComputedStyle(n).color!==getComputedStyle(n).backgroundColor),'workbench contrast');
+  check(await page.locator('.buyer-first-paths [role=tab]').count()===3,'role tab count');
+  await page.locator('#api-panel-tab').focus();
+  await page.keyboard.press('ArrowRight');
+  check(await page.locator('#partner-panel').isVisible(),'keyboard CDMO tab');
+  await page.keyboard.press('Home');
+  check(await page.locator('#api-panel').isVisible(),'keyboard return');
   await page.fill('#catalog-query','138112-76-2');
   check(await page.locator('.matcher-product').first().textContent()==='Agomelatine','CAS search');
   await shot('matched');

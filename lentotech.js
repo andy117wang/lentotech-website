@@ -7,6 +7,17 @@
   }
   const paths=document.querySelector('.buyer-first-paths');
   if (!paths) return;
+  const field=document.querySelector('#catalog-query');
+  const mobile=matchMedia('(max-width:560px)');
+  const placeholders={en:'Product, CAS or formula',zh:'产品名、CAS 号或分子式',ja:'製品名・CAS・分子式',es:'Producto, CAS o fórmula',pt:'Produto, CAS ou fórmula'};
+  const hint=()=>{
+    const lang=document.documentElement.lang.split('-')[0];
+    const full=messages[lang]?.matcherPlaceholder||field.labels[0]?.textContent;
+    field.placeholder=mobile.matches ? placeholders[lang]||placeholders.en : full||field.placeholder;
+  };
+  hint();
+  document.addEventListener('lento:language',hint);
+  mobile.addEventListener('change',hint);
   const tabs=[...paths.querySelectorAll('a')];
   const panels=[...document.querySelectorAll('.role-console .role-panel')];
   if (!tabs.length || tabs.length!==panels.length) return;

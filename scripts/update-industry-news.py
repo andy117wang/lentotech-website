@@ -95,31 +95,147 @@ def select(edition, archive, batches):
     return selected
 
 
+# Only these primary publishers can be reached from the private headline queue.
+# Match exact host and path before performing network I/O. Do not follow redirects.
+COLLECTOR = {
+    'EMA': ('www.ema.europa.eu', r'/en/news/'),
+    'MHRA': ('www.gov.uk', r'/(?:government/|guidance/|drug-safety-update/)'),
+    'FDA': ('www.fda.gov', r'/(?:news-events/press-announcements/|safety/|drugs/)'),
+    'PR Newswire': ('www.prnewswire.com', r'/news-releases/'),
+    'GlobeNewswire': ('www.globenewswire.com', r'/news-release/[0-9/]+en/'),
+}
+
+
+def candidates(feed, edition):
+    if not isinstance(feed, dict) or feed.get('edition') != edition.isoformat():
+        return []
+    rows = feed.get('stories')
+    if not isinstance(rows, list) or len(rows) > 60:
+        return []
+    accepted = []
+    for row in rows:
+        if not isinstance(row,dict) or set(row) != {'date','title','source','url'}:
+            continue
+        if not all(isinstance(v,str) for v in row.values()) or row['source'] not in COLLECTOR:
+            continue
+        host, path = COLLECTOR[row['source']]
+        link, title = row['url'], row['title']
+        if not re.fullmatch('https://'+re.escape(host)+path+r'[A-Za-z0-9_./~-]{3,430}',link) or '..' in link:
+            continue
+        if not (14 <= len(title) <= 190 and len(title.split()) <= 25 and title.isprintable()):
+            continue
+        if re.search(r'[<>@]|https?://',title,re.I):
+            continue
+        try:
+            day = date.fromisoformat(row['date'])
+        except ValueError:
+            continue
+        if edition-timedelta(days=3) <= day <= edition and day.isoformat() == row['date']:
+            accepted.append(row)
+    return sorted(accepted, key=lambda s:(s['source'] in ('GlobeNewswire','PR Newswire'),
+                                          -date.fromisoformat(s['date']).toordinal()))
+
+
+def normalized(title):
+    return re.sub(r'[\W_]+', '', title.casefold())
+
+
+def confirm(row):
+    try:
+        page = subprocess.check_output([
+            'curl','-q','-fsS','--proto','=https','--max-time','25','--max-filesize','3000000',
+            '--user-agent','LentoTech-News/1.0 (+https://lentotech.com/news)',
+            '--write-out','\n%{http_code}',row['url']],stderr=subprocess.DEVNULL).decode('utf-8','replace')
+    except (OSError,subprocess.CalledProcessError):
+        return False
+    if not page.endswith('\n200'):
+        return False
+    for _, text in re.findall(r'<(title|h1)\b[^>]*>(.*?)</\1>',page,re.I|re.S):
+        header = normalized(unescape(re.sub('<[^>]+>', ' ',text)))
+        if normalized(row['title']) and normalized(row['title']) in header:
+            return True
+    return False
+
+
+def read_collector(path, edition):
+    if not path:
+        return []
+    try:
+        if path.is_symlink() or path.stat().st_size > 100000:
+            raise ValueError('Invalid input')
+        rows = candidates(json.loads(path.read_text(encoding='utf-8')),edition)
+    except (ValueError,OSError):
+        print('::warning::Collector feed unavailable. Keeping standard sources.')
+        return []
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        checked = [row for row,ok in zip(rows,pool.map(confirm,rows)) if ok]
+    print(f'Daily Pharma News Collector: {len(rows)} eligible, {len(checked)} confirmed at source.')
+    if not checked:
+        print('::warning::No current confirmed collector headlines. Keeping standard sources.')
+    return checked
+
+
+def additions(archive, edition, items):
+    used = {s['url'].rstrip('/') for issue in archive for s in issue['stories']}
+    titles = {normalized(s['title']) for issue in archive for s in issue['stories']}
+    existing = next((i['stories'] for i in archive if i['date']==edition.isoformat()), [])
+    result = []
+    for row in items:
+        if len(existing)+len(result) >= 8:
+            break
+        if sum(s['source']==row['source'] for s in existing+result) >= 2:
+            continue
+        key, label = row['url'].rstrip('/'), normalized(row['title'])
+        if key in used or not label or label in titles:
+            continue
+        used.add(key)
+        titles.add(label)
+        result.append(row)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=date.fromisoformat, default=datetime.now(ZoneInfo("Asia/Shanghai")).date())
+    parser.add_argument('--collector',type=Path)
+    parser.add_argument('--check-collector',action='store_true',help='Require a current verified feed and simulate a fresh edition without writing')
     args = parser.parse_args()
     path = ROOT / "industry-news.json"
     archive = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
-    if any(issue["date"] == args.date.isoformat() for issue in archive):
-        print("The edition already exists.")
+    checked = read_collector(args.collector,args.date)
+    current = next((i for i in archive if i['date']==args.date.isoformat()),None)
+    if args.check_collector:
+        fresh = additions([i for i in archive if i is not current],args.date,checked)
+        if not fresh:
+            sys.exit("No verified collector stories for a fresh edition.")
+        print(f'Dry run: {len(fresh)} verified collector stories for a fresh edition. No files changed.')
+        return
+    # Preserve the existing edition and its deep links on retries.
+    selected = additions(archive,args.date,checked)
+    if current and not selected:
+        print('No new collector stories for the existing edition.')
         return
     batches = {}
-    with ThreadPoolExecutor(max_workers=len(SOURCES)) as pool:
-        pending = {source: pool.submit(collect, source) for source in SOURCES}
-        for source, future in pending.items():
-            try:
-                batches[source] = future.result()
-                print(f"{source}: {len(batches[source])} dated records")
-            except (OSError, ValueError, ET.ParseError, subprocess.CalledProcessError) as exc:
-                print(f"Warning: {source}: {exc}", file=sys.stderr)
-    if not batches:
+    if not current and len(selected) < 8:
+        with ThreadPoolExecutor(max_workers=len(SOURCES)) as pool:
+            pending = {source: pool.submit(collect, source) for source in SOURCES}
+            for source, future in pending.items():
+                try:
+                    batches[source] = future.result()
+                    print(f"{source}: {len(batches[source])} dated records")
+                except (OSError, ValueError, ET.ParseError, subprocess.CalledProcessError) as exc:
+                    print(f"Warning: {source}: {exc}", file=sys.stderr)
+    if not batches and not selected:
         sys.exit("All news sources failed.")
-    stories = select(args.date, archive, batches)
+    stories = additions(archive,args.date,selected+select(args.date,archive,batches))
+    print(f'Adding {len(selected)} collector stories and {len(stories)-len(selected)} standard headlines.')
     if not stories:
         print("No eligible unpublished stories.")
         return
-    archive.append(dict(date=args.date.isoformat(), stories=stories))
+    if current:
+        current['stories'].extend(stories)
+    else:
+        archive.append(dict(date=args.date.isoformat(), stories=stories))
     archive.sort(key=lambda issue: issue["date"], reverse=True)
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(archive, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

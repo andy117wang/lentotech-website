@@ -100,7 +100,9 @@ body main.news-article {width:min(760px,88%)}
 #main.news-article .digest-source li {display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:baseline;margin:0;padding:0 8px;scroll-margin-top:100px}
 #main.news-article .digest-source li:target {background:#e8f4ff;box-shadow:-3px 0 var(--press-blue)}
 .digest-source time {color:var(--press-muted);font:450 14px/1.5 var(--press-font);font-variant-numeric:tabular-nums}
-#main.news-article .digest-source a {color:var(--press-blue);text-decoration:none;line-height:1.45;min-height:44px;padding:10px 0;font-weight:500;overflow-wrap:anywhere}
+#main.news-article .digest-source li > div {min-width:0}
+#main.news-article .digest-source li p {font-size:1rem;line-height:1.55;margin:0 0 18px;color:var(--press-muted)}
+#main.news-article .digest-source a {display:inline-block;color:var(--press-blue);text-decoration:none;line-height:1.45;min-height:44px;padding:10px 0;font-weight:500;overflow-wrap:anywhere}
 #main.news-article .digest-source a::after {content:"\00a0↗";white-space:nowrap}
 #main.news-article .digest-source a:hover {text-decoration:underline}
 #main.news-article .article-next {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;border:0;border-radius:var(--press-radius);background:var(--press-wash);margin:36px 0 0;padding:24px;gap:12px}

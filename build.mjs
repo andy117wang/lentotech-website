@@ -44,7 +44,9 @@ const industrySources={
   FDA:'https://www.fda.gov/news-events/newsroom/press-announcements',
   EMA:'https://www.ema.europa.eu/en/news-events/rss-feeds',
   NMPA:'https://english.nmpa.gov.cn/news.html',
-  BioSpace:'https://www.biospace.com/all-news'
+  BioSpace:'https://www.biospace.com/all-news',
+  MHRA:'https://www.gov.uk/government/organisations/medicines-and-healthcare-products-regulatory-agency',
+  'PR Newswire':'https://www.prnewswire.com/news-releases/health-latest-news/'
 };
 let digestArchive=[];
 try{digestArchive=JSON.parse(await readFile(join(root,'industry-news.json'),'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}
@@ -58,11 +60,13 @@ function newsTime(date){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||!Number.isFinite(Date.parse(date)))return '';
   return `<time datetime="${esc(date)}">${newsDate.format(new Date(date))}</time>`;
 }
-const digestMarkup=stories=>Object.keys(industrySources).map(name=>{
+const digestMarkup=stories=>[...new Set(stories.map(item=>item.source))].map(name=>{
   const items=stories.filter(item=>item.source===name);
-  if(!items.length)return '';
-  return `<section class="digest-source" aria-label="${name}"><h2>${name}</h2><ul>${items.map(item=>
-    `<li id="${storyId(item)}">${newsTime(item.date)}<a href="${esc(url(item.url))}" rel="noopener noreferrer">${esc(item.title)}</a></li>`
+  return `<section class="digest-source" aria-label="${esc(name)}"><h2>${esc(name)}</h2><ul>${items.map(item=>
+    `<li id="${storyId(item)}">${newsTime(item.date)}<div>
+      <a href="${esc(url(item.url))}" rel="noopener noreferrer">${esc(item.title)}</a>
+      ${item.summary ? `<p>${esc(item.summary)}</p>` : ''}
+    </div></li>`
   ).join('')}</ul></section>`;
 }).join('');
 const newsItems=[...(content.news||[]),...digestItems].filter(x=>x.title).sort((a,b)=>(b.pinned==='yes')-(a.pinned==='yes')||String(b.date||'').localeCompare(String(a.date||'')));
@@ -145,7 +149,7 @@ function renderNewsroom(){
     <div class="press-feed">${hero}${analysis}${archive}
     <section id="news-sources"><h2 class="press-section-title">News sources</h2>
     <div class="press-sources">${Object.entries(industrySources).map(([name,href])=>
-      `<a href="${href}" rel="noopener noreferrer"><strong>${name}</strong><span>${{FDA:'US drug regulation',EMA:'EU medicines regulation',NMPA:'China medicines regulation',BioSpace:'Biopharma industry news'}[name]}</span></a>`
+      `<a href="${href}" rel="noopener noreferrer"><strong>${name}</strong><span>${{FDA:'US drug regulation',EMA:'EU medicines regulation',NMPA:'China medicines regulation',BioSpace:'Biopharma industry news',MHRA:'UK medicines regulation','PR Newswire':'Company announcements'}[name]}</span></a>`
     ).join('')}</div></section></div>`;
 }
 function nextReading(item){

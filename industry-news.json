@@ -3,6 +3,41 @@
     "date": "2026-12-21",
     "stories": [
       {
+        "source": "PR Newswire",
+        "title": "Asymchem reports pre-approval inspection at Tianjin 3 API plant",
+        "url": "https://www.prnewswire.com/news-releases/asymchem-successfully-completes-its-first-ema-coordinated-pre-approval-inspection-for-api-manufacturing-at-tianjin-3-site-302971478.html",
+        "date": "2026-12-21",
+        "summary": "Asymchem says the EMA coordinated a review of manufacturing for a new drug’s active ingredient. The company reports that the site received its GMP certificate in November. A separate inspection at Tianjin 2 covered the capsule formulation."
+      },
+      {
+        "source": "MHRA",
+        "title": "UK regulator clarifies fees and responses for clinical trial changes",
+        "url": "https://www.gov.uk/guidance/clinical-trials-for-medicines-modifying-a-clinical-trial-approval",
+        "date": "2026-12-21",
+        "summary": "The MHRA clarified how sponsors should respond to requests for information about trial changes. It also confirmed that the same fee applies to substantial modifications under Route A and Route B."
+      },
+      {
+        "source": "EMA",
+        "title": "EMA looks back at phased review and medicine shortages in 2026",
+        "url": "https://www.ema.europa.eu/en/news/emer-cooke-emas-executive-director-2026-end-year-message",
+        "date": "2026-12-21",
+        "summary": "In her year-end message, EMA Executive Director Emer Cooke highlighted a phased review of a treatment for metastatic pancreatic cancer and outlined preparations for regulatory reform in 2027."
+      },
+      {
+        "source": "PR Newswire",
+        "title": "BioCare joins OptiSource as it expands into generics",
+        "url": "https://www.prnewswire.com/news-releases/biocare-joins-optisource-to-strengthen-specialty-pharmaceutical-sourcing-and-supply-chain-capabilities-302972083.html",
+        "date": "2026-12-21",
+        "summary": "BioCare says membership gives it access to joint purchasing opportunities as it adds generic medicines to its specialty distribution business."
+      },
+      {
+        "source": "PR Newswire",
+        "title": "ReviR completes dosing in Phase 1 study of RTX-117",
+        "url": "https://www.prnewswire.com/news-releases/revir-therapeutics-completes-dosing-in-phase-1-study-of-ai-enabled-drug-candidate-rtx-117-and-plans-phase-2-study-in-charcot-marie-tooth-disease-302972705.html",
+        "date": "2026-12-21",
+        "summary": "ReviR says it has completed dosing and pharmacokinetic analyses in healthy volunteers in China. The study examined single and repeated doses and the effect of food on the oral drug candidate."
+      },
+      {
         "source": "FDA",
         "title": "Digital Health Technologies (DHTs) for Drug Development",
         "url": "https://www.fda.gov/science-research/science-and-research-special-topics/digital-health-technologies-dhts-drug-development",

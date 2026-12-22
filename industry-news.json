@@ -1,5 +1,35 @@
 [
   {
+    "date": "2026-12-23",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "Erectus Plus may be harmful due to hidden drug ingredients",
+        "url": "https://www.fda.gov/drugs/medication-health-fraud-notifications/erectus-plus-may-be-harmful-due-hidden-drug-ingredients",
+        "date": "2026-12-21"
+      },
+      {
+        "source": "FDA",
+        "title": "CDER Small Business & Industry Assistance (SBIA)",
+        "url": "https://www.fda.gov/drugs/development-approval-process-drugs/cder-small-business-industry-assistance-sbia",
+        "date": "2026-12-21"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Lilly counts 15 M&A deals and billions in projected revenue after meteoric 2026",
+        "url": "https://www.biospace.com/business/lilly-counts-15-m-a-deals-and-billions-in-projected-revenue-after-meteoric-2026",
+        "date": "2026-12-22"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Gilead scores ‘unprecedented’ CAR T approval for Zenddmya in multiple myeloma",
+        "url": "https://www.biospace.com/fda/gilead-scores-unprecedented-car-t-approval-for-zenddmya-in-multiple-myeloma",
+        "date": "2026-12-22"
+      }
+    ],
+    "publishedAt": "2026-12-23T00:08:04+08:00"
+  },
+  {
     "date": "2026-12-22",
     "stories": [
       {

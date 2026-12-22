@@ -28,55 +28,88 @@
   </header>
   <main id="main">
     <section class="buyer-hero portal-hero" id="top" aria-labelledby="portal-title">
-      <picture class="buyer-hero-picture"><source type="image/webp" srcset="sourcing-vials-960.webp 960w, sourcing-vials-1536.webp 1536w" sizes="(max-width: 760px) 100vw, 67vw"><img data-hero-image src="sourcing-vials.jpg" alt="" width="1536" height="1024" fetchpriority="high"></picture>
+      <picture class="buyer-hero-picture"><source type="image/webp" srcset="sourcing-vials-960.webp 960w, sourcing-vials-1536.webp 1536w" sizes="(max-width: 850px) 100vw, 76vw"><img data-hero-image src="sourcing-vials.jpg" alt="" width="1536" height="1024" fetchpriority="high"></picture>
       <div class="buyer-wrap">
         <p class="buyer-kicker" data-i18n="landingEyebrow">Pharmaceutical sourcing &amp; CDMO</p>
         <h1 id="portal-title" data-i18n="editorialTitle">Find APIs and intermediates.</h1>
         <p data-i18n="editorialLead">Compare pharmaceutical ingredients, request quality documents and get a quote for your target market.</p>
+        <div class="role-console">
         <nav class="buyer-first-paths" aria-label="Find a sourcing or transfer path" data-i18n-aria="buyerPathLabel">
-          <a href="#catalog-query" data-i18n="buyerPathAPI">Source an API</a>
-          <a href="/services" data-i18n="buyerPathCDMO">Find a CDMO partner</a>
-          <a href="/tech-transfer-workbench" data-i18n="buyerPathTransfer">Assess a tech transfer</a>
+          <a href="#catalog-query" data-medical-icon="vial"><span data-i18n="buyerPathAPI">Source an API</span></a>
+          <a href="/services" data-medical-icon="flask"><span data-i18n="buyerPathCDMO">Find a CDMO partner</span></a>
+          <a href="/tech-transfer-workbench" data-medical-icon="transfer"><span data-i18n="buyerPathTransfer">Assess a tech transfer</span></a>
         </nav>
-        <div class="buyer-search">
-      <form class="hero-search-form" action="products.html" method="get"><label for="catalog-query" data-i18n="matcherLabel">Product name, CAS number or molecular formula</label><div class="hero-search-controls"><input id="catalog-query" type="search" name="q" placeholder="e.g. Agomelatine or 138112-76-2" autocomplete="off" maxlength="180" data-i18n-placeholder="matcherPlaceholder"><button type="submit" data-i18n="matcherSubmit">Find matches</button></div></form>
+        <div class="buyer-search role-panel" id="api-panel">
+      <form class="hero-search-form" action="products.html" method="get"><label for="catalog-query" data-i18n="matcherLabel">Product name, CAS number or molecular formula</label><div class="hero-search-controls"><input id="catalog-query" type="search" name="q" placeholder="e.g. Agomelatine or 138112-76-2" autocomplete="off" maxlength="180" data-i18n-placeholder="matcherPlaceholder"><button type="submit"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><span data-i18n="matcherSubmit">Search</span></button></div></form>
       <div class="buyer-examples"><span data-i18n="trySearch">Try</span><div data-sourcing-examples></div></div>
       <div id="sourcing-results" class="sourcing-results" aria-live="polite" aria-atomic="false"></div>
         </div>
+        <div class="role-panel project-path" id="partner-panel" hidden>
+          <p data-i18n="partnerPrompt">Share your development stage, dosage form and target scale.</p>
+          <a class="path-main" href="/contact?topic=CDMO%20project" data-i18n="partnerBrief">Start a CDMO inquiry</a>
+          <a href="/services#cdmo" data-i18n="partnerScope">Explore capabilities</a>
+        </div>
+        <div class="role-panel project-path" id="transfer-panel" hidden>
+          <p data-i18n="transferPrompt">Review the process, methods and documents needed by the receiving site.</p>
+          <a class="path-main" href="/tech-transfer-workbench" data-i18n="openWorkbench">Try the workbench</a>
+          <a href="/tech-transfer-workbench#transfer-checklist" data-i18n="showList">View checklist</a>
+        </div>
+        </div>
       </div>
     </section>
-    <nav class="route-band" aria-label="Sourcing options">
+    <div class="route-band">
       <div class="buyer-wrap">
-        <a href="/products"><span data-medical-icon="vial"></span><span data-i18n="routeCatalog">Browse the catalog</span></a>
-        <a href="/contact?topic=Supplier%20search"><span data-medical-icon="notebook"></span><span data-i18n="routeSearch">Source an unlisted product</span></a>
-        <a href="/services"><span data-medical-icon="flask"></span><span data-i18n="routeCdmo">Find a CDMO partner</span></a>
+        <a href="/products" data-medical-icon="molecule"><strong data-entry-total></strong><span data-i18n="metricCatalog">Catalog entries</span></a>
+        <a href="/products#product-search" data-medical-icon="notebook"><strong data-cas-share></strong><span data-i18n="casCoverage">CAS coverage</span></a>
+        <button type="button" data-language-focus data-medical-icon="globe"><strong>5</strong><span data-i18n="languageCount">Interface languages</span></button>
       </div>
-    </nav>
+    </div>
     <section class="buyer-wrap buyer-section topic-products">
       <div class="buyer-heading"><h2 data-i18n="buyerCatalog">Featured products</h2><a href="/products"><span data-product-count></span> <span data-i18n="buyerAll">catalog entries →</span></a></div>
       <div class="buyer-list" data-buyer-list></div>
       <p class="buyer-note" data-i18n="landingBoundary">Catalog entries are a starting point. We confirm availability and documentation for each project.</p>
       <a class="buyer-link" href="/contact?topic=Supplier%20search" data-i18n="buyerMissing">Can't find a molecule? Request a supplier search →</a>
     </section>
+    <section class="buyer-section topic-insights"><div class="buyer-wrap">
+      <div class="buyer-heading"><h2 data-i18n="newsNav">News &amp; insights</h2><a href="/news" data-i18n="allNews">All news →</a></div>
+      <div class="buyer-list lt-editorial-masonry" data-buyer-news></div>
+    </div></section>
     <section class="buyer-proof topic-services">
       <div class="buyer-wrap">
-        <div><h2 data-i18n="buyerCheck">What should I include in an inquiry?</h2>
-        <a class="buyer-link" href="/cdmo-guide" data-i18n="buyerGuide">Read the CDMO evaluation guide →</a><br><a class="buyer-link" href="/tech-transfer-workbench#transfer-checklist" data-i18n="buyerTransferProof">See the receiving-site checklist →</a></div>
+        <div class="buyer-heading"><h2 data-i18n="buyerCheck">What should I include in an inquiry?</h2>
+          <a class="buyer-primary" href="/contact" data-i18n="buyerQuote">Request a quote</a></div>
         <div class="buyer-answers">
-          <details open><summary data-i18n="buyerSpec">Product and quantity</summary><p data-i18n="buyerSpecText">Include the name or CAS number, grade, quantity with units and destination market. You can group up to five products in one request.</p></details>
-          <details><summary data-i18n="buyerDocs">Quality and regulatory documents</summary><p data-i18n="buyerDocsText">Specify which documents you need, such as a COA, GMP certificate, DMF or CEP. Availability depends on the supplier, product and market.</p></details>
-          <details><summary data-i18n="buyerProject">CDMO and technology transfer</summary><p data-i18n="buyerProjectText">Share the development stage, intended scale and timeline. Keep confidential process details out of the initial inquiry.</p></details>
-          <a class="buyer-primary" href="/contact" data-i18n="buyerQuote">Request a quote ↗</a>
+          <article>
+            <div data-medical-icon="vial"></div>
+            <h3 data-i18n="buyerSpec">Product and quantity</h3>
+            <p data-i18n="buyerSpecText">Include the name or CAS number, grade, quantity with units and target market.</p>
+            <a href="/products" data-i18n="routeCatalog">Browse the catalog</a>
+          </article>
+          <article>
+            <div data-medical-icon="notebook"></div>
+            <h3 data-i18n="buyerDocs">Quality and regulatory documents</h3>
+            <p data-i18n="buyerDocsText">Specify which documents you need. Availability depends on the supplier, product and market.</p>
+            <div class="doc-tags"><span>COA</span><span>GMP</span><span>DMF</span><span>CEP</span></div>
+          </article>
+          <article>
+            <div data-medical-icon="transfer"></div>
+            <h3 data-i18n="buyerProject">CDMO and technology transfer</h3>
+            <p data-i18n="buyerProjectText">Share the development stage, intended scale and timeline. Keep confidential process details out of the initial inquiry.</p>
+            <a href="/cdmo-guide" data-i18n="buyerGuide">Read the CDMO evaluation guide</a>
+          </article>
         </div>
       </div>
     </section>
-    <section class="buyer-wrap buyer-section topic-insights">
-      <div class="buyer-heading"><h2 data-i18n="newsNav">News &amp; insights</h2><a href="/news" data-i18n="allNews">All news →</a></div>
-      <div class="buyer-list lt-editorial-masonry" data-buyer-news></div>
+    <section class="buyer-wrap lt-service-card lt-home-workbench" aria-labelledby="lt-demo-title">
+      <div>
+        <p class="lt-kicker" data-i18n="demoLabel">Interactive demo</p>
+        <h2 id="lt-demo-title" data-i18n="demoTitle">Technology transfer workbench</h2>
+        <p data-i18n="demoDescription">Walk through a sample API or analytical method transfer, from the initial brief to the receiving site’s review.</p>
+      </div>
+      <a class="lt-home-cta" href="tech-transfer-workbench.html" data-i18n="openWorkbench">Try the workbench</a>
     </section>
-<section class="buyer-wrap lt-service-card lt-home-workbench" aria-labelledby="lt-demo-title"><div><p class="lt-kicker">INTERACTIVE DEMO · TECHNOLOGY TRANSFER</p><h2 id="lt-demo-title">From project brief to review-ready evidence.</h2><p>Try a sample API handoff or analytical method transfer. Assign roles, see how a wrong revision is returned, and prepare a package for human review.</p></div><a class="lt-home-cta" href="tech-transfer-workbench.html">Try the workbench <span aria-hidden="true">↗</span></a></section>
   </main>
-  <footer class="portal-footer"><a href="mailto:info@lentotech.com">info@lentotech.com</a><span>© <span id="year"></span> LentoTech</span><span data-i18n="footerNote">Information is for business discussion and does not constitute regulatory or medical advice.</span></footer>
+  <footer class="portal-footer"><a class="brand" href="/" aria-label="LentoTech home">LentoTech</a><a href="mailto:info@lentotech.com">info@lentotech.com</a><span>© <span id="year"></span> LentoTech</span><span data-i18n="footerNote">Information is for business discussion and does not constitute regulatory or medical advice.</span></footer>
   <script type="application/json" id="sourcing-index">[]</script>
 </body>
 </html>

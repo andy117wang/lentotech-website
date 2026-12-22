@@ -153,6 +153,16 @@ const buyerPathCopy={
 for(const [lang,[buyerPathLabel,buyerPathAPI,buyerPathCDMO,buyerPathTransfer,buyerTransferProof]] of Object.entries(buyerPathCopy))Object.assign(messages[lang],{buyerPathLabel,buyerPathAPI,buyerPathCDMO,buyerPathTransfer,buyerTransferProof});
 const catalogCountLabels={en:['product','products'],zh:['个产品','个产品'],ja:['件の製品','件の製品'],es:['producto','productos'],pt:['produto','produtos']};for(const [lang,[one,many]] of Object.entries(catalogCountLabels))Object.assign(messages[lang],{catalogCountOne:one,catalogCountMany:many});
 const fallbackNotes={en:'Online sending is unavailable. Review and send the prepared email; this is not yet an online submission.',zh:'在线发送不可用，请检查并发送已准备的邮件；此时尚未在线提交。',ja:'オンライン送信は利用できません。準備されたメールを確認して送信してください。まだオンライン送信されていません。',es:'El envío en línea no está disponible. Revise y envíe el correo preparado; aún no se ha enviado la consulta en línea.',pt:'O envio on-line está indisponível. Revise e envie o e-mail preparado; a consulta ainda não foi enviada on-line.'};for(const [lang,label] of Object.entries(fallbackNotes))messages[lang].mailFallbackNote=label;
+const sourcingUi={
+ en:['Entries with CAS numbers','Interface languages','Share your development stage, dosage form and target scale.','Start a CDMO inquiry','Explore capabilities','Review the process, methods and documents needed by the receiving site.','Try the workbench','View checklist','Interactive demo','Technology transfer workbench','Walk through a sample API or analytical method transfer, from the initial brief to the receiving site’s review.','Product name, CAS number or formula'],
+ zh:['条目含 CAS 号','种界面语言','请说明项目所处阶段、剂型和目标生产规模。','发起 CDMO 询盘','查看服务能力','梳理接收方需要评估的工艺、分析方法与文件。','体验工作台','查看核对清单','交互演示','技术转移工作台','通过原料药或分析方法转移示例，了解从项目委托到接收方评估的各个环节。','输入产品名称、CAS 号或分子式'],
+ ja:['CAS 番号の記載率','対応言語数','開発段階、剤形、目標生産規模をお知らせください。','CDMO について相談','サービスを見る','受入施設で必要な工程、分析法、文書をご確認ください。','デモを試す','チェックリストを見る','体験デモ','技術移管ワークベンチ','原薬または分析法の移管事例を通じて、依頼から受入施設の評価までを体験できます。','製品名、CAS 番号または分子式'],
+ es:['Registros con número CAS','Idiomas disponibles','Indique la fase de desarrollo, la forma farmacéutica y la escala prevista.','Consultar sobre CDMO','Ver servicios','Revise los procesos, métodos y documentos que necesita la planta receptora.','Probar la demo','Ver lista de control','Demo interactiva','Transferencia tecnológica','Siga un ejemplo de transferencia de un API o método analítico, desde la solicitud hasta la revisión de la planta receptora.','Producto, número CAS o fórmula'],
+ pt:['Itens com número CAS','Idiomas disponíveis','Informe a etapa de desenvolvimento, a forma farmacêutica e a escala prevista.','Consultar sobre CDMO','Ver serviços','Confira os processos, métodos e documentos necessários para a unidade receptora.','Testar a ferramenta','Ver lista de verificação','Demonstração interativa','Transferência de tecnologia','Acompanhe a transferência de um IFA ou método analítico, da solicitação inicial até a avaliação pela unidade receptora.','Produto, número CAS ou fórmula']
+};
+for(const [lang,[casCoverage,languageCount,partnerPrompt,partnerBrief,partnerScope,transferPrompt,openWorkbench,showList,demoLabel,demoTitle,demoDescription,matcherPlaceholder]] of Object.entries(sourcingUi)){
+  Object.assign(messages[lang],{casCoverage,languageCount,partnerPrompt,partnerBrief,partnerScope,transferPrompt,openWorkbench,showList,demoLabel,demoTitle,demoDescription,matcherPlaceholder});
+}
 const languageSelect=document.querySelector('#language');
 const languageStorage={get(key){try{return window.localStorage.getItem(key)}catch{return null}},set(key,value){try{window.localStorage.setItem(key,value)}catch{/* storage blocked: choice is not persisted */}}};
 const LANGUAGE_ALIASES={'zh-cn':'zh','zh-hans':'zh','zh-hant':'zh','zh-tw':'zh','pt-br':'pt','pt-pt':'pt','es-419':'es','es-es':'es','ja-jp':'ja','en-us':'en','en-gb':'en'};
@@ -169,7 +179,7 @@ const yearElement=document.querySelector('#year');if(yearElement)yearElement.tex
 const menuButton = document.querySelector('.site-menu');
 if (menuButton) {
   const links = document.getElementById('primary-links');
-  const compact = window.matchMedia('(max-width: 1050px)');
+  const compact = window.matchMedia('(max-width: 1150px)');
   function setOpen(open) {
     menuButton.hidden = !compact.matches;
     menuButton.setAttribute('aria-expanded', String(open));

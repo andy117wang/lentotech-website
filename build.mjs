@@ -212,15 +212,23 @@ for(const file of ['index.html','news.html','products.html','services.html']){
   }
   if(file==='index.html'){
     const rows = featuredProducts.map(product => `
-      <div>
-        <a href="${esc(productPath(product))}">${esc(product.name)}</a>
-        <span>${esc([product.category, product.cas && 'CAS ' + product.cas].filter(Boolean).join(' · '))}</span>
-        <a href="${esc(inquiryHref(product))}" data-i18n="buyerQuote">Request a quote ↗</a>
-      </div>`).join('');
+      <article class="featured-molecule">
+        <div class="molecule-label"><span data-medical-icon="molecule"></span>${esc(product.category||'Product')}</div>
+        <h3><a href="${esc(productPath(product))}">${esc(product.name)}</a></h3>
+        <div class="molecule-bottom">
+          ${product.cas?`<span class="cas-tag">CAS ${esc(product.cas)}</span>`:''}
+          <a class="card-quote" href="${esc(inquiryHref(product))}"><span data-i18n="buyerQuote">Request a quote</span></a>
+        </div>
+      </article>`).join('');
     const recent = [...newsItems].sort((a,b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0,3);
-    const headlines = recent.map(article => `
-      <div><time>${esc(article.date || '')}</time><a href="${esc(newsPath(article))}">${esc(article.stories?.[0] ? article.stories[0].source + ' · ' + article.stories[0].title : article.title)}</a></div>`).join('');
+    const headlines = recent.map((article,i) => `
+      <article><a href="${esc(newsPath(article))}"><div class="home-news-image"><img src="${esc([coverOf(article),'news-cell.jpg','news-architecture.jpg'][i])}" width="720" height="430" loading="lazy" alt=""></div>
+      <div class="news-text"><time datetime="${esc(article.date||'')}">${esc(article.date || '')}</time>
+      <h3>${esc(article.stories?.[0] ? article.stories[0].source + ' · ' + article.stories[0].title : article.title)}</h3></div></a></article>`).join('');
+    const withCas=activeProducts.filter(p=>String(p.cas||'').trim()).length;
     html = html.replace('data-product-count></span>', 'data-product-count>' + activeProducts.length + '</span>')
+      .replace('data-entry-total></strong>', 'data-entry-total>'+activeProducts.length+'</strong>')
+      .replace('data-cas-share></strong>', 'data-cas-share>'+(activeProducts.length?Math.floor(withCas*100/activeProducts.length):0)+'%</strong>')
       .replace('data-buyer-list></div>', () => 'data-buyer-list>' + rows + '</div>')
       .replace('data-buyer-news></div>', () => 'data-buyer-news>' + headlines + '</div>');
     const site=content.site||{},heroTitle=String(site.heroTitle||'').trim(),heroLead=String(site.heroLead||'').trim(),heroImage=site.heroImage?url(site.heroImage):'';
@@ -343,7 +351,7 @@ function enhancePublicPage(html,file){
   const attribution = article ? '?source=' + encodeURIComponent(file.replace(/\.html$/,'')) : file==='news.html' ? '?source=news-room' : '';
   const navItems=[['products.html'+attribution,'navProducts','Products'],['services.html','navCapabilities','Sourcing &amp; CDMO'],['news.html','newsNav','News &amp; insights'],['about.html','aboutNav','About'],['contact.html'+attribution,'navQuote','Request a quote']];
   html=html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,header=>{
-    const nav='<nav aria-label="Primary navigation" data-i18n-aria="navPrimaryLabel">'+navItems.map(([href,k,label])=>`<a href="${href}" data-i18n="${k}"${current===href?' aria-current="page"':''}>${label}</a>`).join('')+'</nav>';
+    const nav='<nav aria-label="Primary navigation" data-i18n-aria="navPrimaryLabel">'+navItems.map(([href,k,label])=>`<a href="${href}" data-i18n="${k}"${current===href.split('?')[0]?' aria-current="page"':''}>${label}</a>`).join('')+'</nav>';
     const brand = '<a class="brand" href="index.html" aria-label="LentoTech home"><span class="brand-mark">L</span><span>Lento<span class="brand-light">Tech</span></span></a>';
     let out=header.replace(/<a class="brand"[^>]*>.*?<\/a>/s, brand).replace(/<nav\b[^>]*>[\s\S]*?<\/nav>/i,nav);
     if(!out.includes('id="language"'))out=out.replace('</header>','<div class="site-language"><label class="sr-only" for="language" data-i18n="languageLabel">Choose language</label><select id="language" aria-label="Choose language"><option value="en">English</option><option value="zh">简体中文</option><option value="ja">日本語</option><option value="es">Español</option><option value="pt">Português</option></select></div></header>');
@@ -364,7 +372,10 @@ for(const item of await readdir(dist,{withFileTypes:true})){
   html=html.replace('<html lang="en">','<html lang="en" data-site-theme="'+theme+'">');
   if(!html.includes('site-refresh.css')&&isPublicPage(item.name))html=html.replace('</head>','<link rel="stylesheet" href="site-refresh.css"><script defer src="journey.js"></script></head>');
   if(isPublicPage(item.name))html=html.replace('</head>','<link rel="stylesheet" href="assistant-widget.css"><script defer src="assistant-widget.js"></script><script defer src="action-icons.js"></script></head>');
-  if(isPublicPage(item.name))html=enhancePublicPage(html,item.name);
+  if(isPublicPage(item.name)){
+    html=enhancePublicPage(html,item.name);
+    html=html.replace('</head>','<link rel="stylesheet" href="lentotech.css"><script defer src="lentotech.js"></script></head>');
+  }
   for(const asset of new Set([...html.matchAll(/(?:href|src)="([a-z0-9-]+\.(?:css|js))"/g)].map(x=>x[1]))){
     const version=await readFile(join(root,asset)).then(bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,12)).catch(()=>null);
     if(version)html=html.replaceAll('="'+asset+'"','="'+asset+'?v='+version+'"');

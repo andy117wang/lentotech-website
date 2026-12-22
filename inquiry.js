@@ -1,7 +1,7 @@
 (()=>{
   const form=document.querySelector('#inquiry-form');if(!form)return;
   const params=new URLSearchParams(location.search),source=params.get('source')||'',fromWorkbench=source==='tech-transfer-workbench';const product=params.get('product'),topic=params.get('topic'),focus=(params.get('focus')||'').slice(0,100);const topics=['Chemical synthesis','Bioprocessing','Scale-up','Formulation','Company profile'];if(product||topics.includes(topic)){const requested=form.querySelector('[name=product]');if(requested&&product){requested.value=product.slice(0,180);requested.closest?.('details')?.setAttribute('open','')}const requirement=form.querySelector('[name=requirement]');if(requirement){if(!product)requirement.value='Topic: '+topic+(focus?' — '+focus:'')+'\n';else if(!requested)requirement.value='Product: '+product.slice(0,180)+'\n'}if(!product&&topic!=='Company profile'){const inquiryType=form.querySelector('[name=type]');if(inquiryType)inquiryType.value='CDMO project'}}
-  if(topic==='Supplier search'){const inquiryType=form.querySelector('[name=type]');if(inquiryType)inquiryType.value='Supplier search'}
+  if(topic==='Supplier search'||(!product && topic==='CDMO project')){const inquiryType=form.querySelector('[name=type]');if(inquiryType)inquiryType.value=topic}
   if(fromWorkbench&&!product&&!topic){const type=form.querySelector('[name=type]');if(type)type.value='CDMO project'}
   const note=document.querySelector('#form-note'),button=form.querySelector('button[type=submit]');let enabled=false,widget,fallback;
   const tr=(key,fallback)=>typeof window.lentoTranslate==='function'?window.lentoTranslate(key,fallback):fallback;

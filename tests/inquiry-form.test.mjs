@@ -56,3 +56,14 @@ test('an unrecognized source is not added to the inquiry',async()=>{
   vm.runInNewContext(script,context);await submit({preventDefault(){}});
   assert.doesNotMatch(new URL(context.location.href).searchParams.get('body'),/Inquiry source|extra/);
 });
+
+test('home CDMO and supplier links preselect only the intended inquiry type',async()=>{
+  const script=await readFile(new URL('../inquiry.js',import.meta.url),'utf8');
+  for(const [query,expected] of [['CDMO%20project','CDMO project'],['Supplier%20search','Supplier search'],['CDMO%20project&product=Agomelatine','Product sourcing'],['unrecognized','Product sourcing']]){
+    const type={value:'Product sourcing'};
+    const form={querySelector:s=>s==='[name=type]'?type:{},addEventListener(){}};
+    const context={document:{querySelector:()=>form},location:{search:'?topic='+query},URLSearchParams,window:{},fetch:async()=>({ok:false})};
+    vm.runInNewContext(script,context);
+    assert.equal(type.value,expected);
+  }
+});

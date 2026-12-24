@@ -1,5 +1,41 @@
 [
   {
+    "date": "2026-12-24",
+    "stories": [
+      {
+        "source": "PR Newswire",
+        "title": "Ribo beantragt EU-Genehmigung für Phase-2-Studie zu FXI-siRNA RBD1119 zur Sekundärprävention von Schlaganfällen (ORBIT-XI-Stroke)",
+        "url": "https://www.prnewswire.com/news-releases/ribo-beantragt-eu-genehmigung-fur-phase-2-studie-zu-fxi-sirna-rbd1119-zur-sekundarpravention-von-schlaganfallen-orbit-xi-stroke-302974608.html",
+        "date": "2026-12-23"
+      },
+      {
+        "source": "FDA",
+        "title": "Guidance Recap Podcast | Pharmacokinetics in Patients with Impaired Hepatic Function: Study Design, Data Analysis, and Impact on Dosage",
+        "url": "https://www.fda.gov/drugs/guidances-drugs/guidance-recap-podcast-pharmacokinetics-patients-impaired-hepatic-function-study-design-data",
+        "date": "2026-12-22"
+      },
+      {
+        "source": "FDA",
+        "title": "Ongoing | Cancer Accelerated Approvals",
+        "url": "https://www.fda.gov/drugs/cancer-approvals/ongoing-cancer-accelerated-approvals",
+        "date": "2026-12-22"
+      },
+      {
+        "source": "BioSpace",
+        "title": "FDA accepts Merck-Moderna’s cancer vaccine, Compass psilocybin treatment",
+        "url": "https://www.biospace.com/fda/fda-accepts-merck-modernas-cancer-vaccine-compass-psilocybin-treatment",
+        "date": "2026-12-23"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Obesity pills, layoffs, hair loss and FDA top BioSpace’s stories of 2026",
+        "url": "https://www.biospace.com/business/obesity-pills-layoffs-hair-loss-and-fda-top-biospaces-stories-of-2026",
+        "date": "2026-12-23"
+      }
+    ],
+    "publishedAt": "2026-12-24T15:31:09+08:00"
+  },
+  {
     "date": "2026-12-23",
     "stories": [
       {

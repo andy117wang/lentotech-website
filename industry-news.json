@@ -1,5 +1,35 @@
 [
   {
+    "date": "2026-12-25",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "Prescription Drug User Fee Amendments",
+        "url": "https://www.fda.gov/industry/fda-user-fee-programs/prescription-drug-user-fee-amendments",
+        "date": "2026-12-22"
+      },
+      {
+        "source": "FDA",
+        "title": "S.S.S. Company - 738500 - International",
+        "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/sss-company-738500-international",
+        "date": "2026-12-22"
+      },
+      {
+        "source": "BioSpace",
+        "title": "2026 in review: Markets rebound, China rises, Lilly soars, FDA wobbles, rare disease",
+        "url": "https://www.biospace.com/business/2026-in-review-markets-rebound-china-rises-lilly-soars-fda-wobbles-rare-disease",
+        "date": "2026-12-23"
+      },
+      {
+        "source": "BioSpace",
+        "title": "Pfizer crafts $250M molecular glue partnership with China’s HitGen",
+        "url": "https://www.biospace.com/business/pfizer-crafts-250m-molecular-glue-partnership-with-chinas-hitgen",
+        "date": "2026-12-23"
+      }
+    ],
+    "publishedAt": "2026-12-25T15:44:55+08:00"
+  },
+  {
     "date": "2026-12-24",
     "stories": [
       {

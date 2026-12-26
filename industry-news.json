@@ -1,5 +1,35 @@
 [
   {
+    "date": "2026-12-26",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "Vietnamus.store - 741102 - 12/15/2026",
+        "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/vietnamusstore-741102-12152026",
+        "date": "2026-12-22"
+      },
+      {
+        "source": "FDA",
+        "title": "USA Pain Relief Store / www.usapainreliefstore.com - 741632 - 12/11/2026",
+        "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/usa-pain-relief-store-wwwusapainreliefstorecom-741632-12112026",
+        "date": "2026-12-22"
+      },
+      {
+        "source": "BioSpace",
+        "title": "2026: Rebounding markets, revolutionary treatments and rare disease controversy",
+        "url": "https://www.biospace.com/business/2026-rebounding-markets-revolutionary-treatments-and-rare-disease-controversy",
+        "date": "2026-12-23"
+      },
+      {
+        "source": "BioSpace",
+        "title": "AstraZeneca scraps volrustomig—once billed as a $5B opportunity—after Phase 3 setbacks",
+        "url": "https://www.biospace.com/drug-development/astrazeneca-scraps-volrustomig-once-billed-as-a-5b-opportunity-after-phase-3-setbacks",
+        "date": "2026-12-22"
+      }
+    ],
+    "publishedAt": "2026-12-26T15:24:03+08:00"
+  },
+  {
     "date": "2026-12-25",
     "stories": [
       {

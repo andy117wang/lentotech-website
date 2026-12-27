@@ -1,6 +1,13 @@
 export async function onRequest(context){
   const url=new URL(context.request.url);
   const method=context.request.method;
+  // The technology-transfer demo has been retired from public access. Preserve old inbound URLs.
+  if((method==='GET'||method==='HEAD')&&/^\/tech-transfer-workbench(?:\.html)?\/?$/.test(url.pathname)){
+    url.pathname='/procurement-demand';
+    url.hash='';
+    if(url.hostname==='www.lentotech.com')url.hostname='lentotech.com';
+    return Response.redirect(url,301);
+  }
   // Preserve the path and query, including inquiry and catalog context.
   if(url.hostname==='www.lentotech.com'&&(method==='GET'||method==='HEAD')){
     url.hostname='lentotech.com';

@@ -34,18 +34,21 @@ test('a missing page retains its 404 status and explicit noindex',async()=>{
   assert.equal(response.headers.get('x-robots-tag'),'noindex, nofollow');
 });
 
-test('technology transfer has indexable evidence guidance and coherent discovery metadata',async()=>{
+test('retired technology-transfer demo retains the source but is no longer a public discovery route',async()=>{
   const root=new URL('../',import.meta.url);
-  const work=await readFile(new URL('tech-transfer-workbench.html',root),'utf8');
-  const services=await readFile(new URL('services.html',root),'utf8');
-  const llms=await readFile(new URL('llms.txt',root),'utf8');
+  const read=name=>readFile(new URL(name,root),'utf8');
+  const [work,services,llms,home,build,middleware]=await Promise.all(['tech-transfer-workbench.html','services.html','llms.txt','index.html','build.mjs','functions/_middleware.js'].map(read));
   assert.match(work,/<h1>Pharmaceutical technology transfer<\/h1>/);
-  assert.match(work,/<h3>API manufacturing process<\/h3>/);
-  assert.match(work,/<h3>Analytical method<\/h3>/);
-  assert.match(work,/An evidence check is not quality approval/);
-  assert.match(work,/href="services.html"/);
-  assert.match(services,/href="tech-transfer-workbench.html">See the API process and analytical method transfer checklist and demo/);
-  assert.match(llms,/\(https:\/\/lentotech\.com\/tech-transfer-workbench\)/);
+  assert.doesNotMatch(services,/href="tech-transfer-workbench.html"/);
+  assert.doesNotMatch(home,/href="\/tech-transfer-workbench/);
+  assert.doesNotMatch(llms,/https:\/\/lentotech.com\/tech-transfer-workbench/);
+  assert.match(services,/href="procurement-demand.html"/);
+  assert.match(build,/'tech-transfer-workbench.html','transfer-workbench.js'/);
+  const {onRequest}=await import(new URL('functions/_middleware.js',root));
+  for(const suffix of ['', '.html', '/']){
+    const response=await onRequest({request:new Request('https://lentotech.com/tech-transfer-workbench'+suffix),next:()=>{throw Error('obsolete route served')}});
+    assert.equal(response.status,301);assert.equal(response.headers.get('location'),'https://lentotech.com/procurement-demand');
+  }
 });
 
 test('API second-source assessment is findable and connects to the native intake',async()=>{

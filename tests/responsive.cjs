@@ -46,13 +46,27 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
     }
   }
   await page.selectOption('#language','en');
-  for(const route of ['products','services','about','tech-transfer-workbench','news','contact','product-agomelatine']){
+  for(const route of ['products','services','about','procurement-demand','news','contact','product-agomelatine']){
     for(const width of [1440,390]){
       await go(route,width);
       await layout(route+' '+width);
       await shot(route+'-'+width);
     }
   }
+  await go('procurement-demand',390);
+  await page.selectOption('#language','zh');
+  check((await page.locator('h1').textContent()).includes('采购需求'),'Chinese procurement title');
+  await page.fill('#demand-query','Pneumocandin B0');
+  check(await page.locator('.demand-card:visible').count()===1,'fermentation-family filter');
+  await page.locator('.demand-card:visible a[href*="role=supply"]').click();
+  check(await page.locator('#inquiry-form [name=type]').inputValue()==='Other','supplier offer path');
+  check((await page.locator('#inquiry-form [name=product]').inputValue()).includes('Echinocandins'),'supplier product family');
+  await go('procurement-demand',390);
+  await page.fill('#demand-query','7-ACA');
+  check(await page.locator('.demand-card:visible').count()===1,'intermediate filter');
+  await page.locator('.demand-card:visible a[href*="role=buy"]').click();
+  check(await page.locator('#inquiry-form [name=type]').inputValue()==='Product sourcing','buyer requirement path');
+  await page.selectOption('#language','en');
   await go('',1440);
   check(await page.locator('.lt-home-cta').evaluate(n=>getComputedStyle(n).color!==getComputedStyle(n).backgroundColor),'workbench contrast');
   check(await page.locator('.buyer-first-paths [role=tab]').count()===3,'role tab count');
@@ -79,6 +93,7 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
   check(await page.locator('body>header').evaluate(n=>n.getBoundingClientRect().height<=66),'compact header');
   await page.locator('#partner-panel-tab').click();
   await page.locator('#partner-panel .path-main').click();
+  await page.waitForFunction(()=>document.querySelector('#inquiry-form [name=type]')?.value==='CDMO project');
   check(await page.locator('#inquiry-form [name=type]').inputValue()==='CDMO project','CDMO project inquiry type');
   await go('',390);
   await page.click('.site-menu');

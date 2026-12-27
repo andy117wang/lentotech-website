@@ -8,7 +8,7 @@ const root=fileURLToPath(new URL('.',import.meta.url)),dist=join(root,'dist');
 await rm(dist,{recursive:true,force:true});
 await mkdir(dist,{recursive:true});
 for(const item of await readdir(root,{withFileTypes:true})){
-  if(item.isFile()&&/\.(html|css|js|json|jpe?g|png|webp|svg|xml|txt)$/i.test(item.name)&&!['package-lock.json'].includes(item.name))await copyFile(join(root,item.name),join(dist,item.name));
+  if(item.isFile()&&/\.(html|css|js|json|jpe?g|png|webp|svg|xml|txt)$/i.test(item.name)&&!['package-lock.json','tech-transfer-workbench.html','transfer-workbench.js'].includes(item.name))await copyFile(join(root,item.name),join(dist,item.name));
   if(item.isDirectory()&&item.name==='uploads')await cp(join(root,'uploads'),join(dist,'uploads'),{recursive:true});
 }
 const content=JSON.parse(await readFile(join(root,'content.json'),'utf8'));
@@ -172,7 +172,7 @@ function briefContext(item){
   if(!note && /\b(?:API manufacturing|drug substance|GMP|manufacturing site|outsourcing facilit\w*|generic drug facilit\w*)\b/i.test(subjects)){
     guide='<p class="source-guide">Assessing a manufacturing site? <a href="/api-second-source">Review the API supplier qualification checklist</a>.</p>';
   }else if(!note && /\b(?:technology transfer|analytical method|process validation|stability considerations)\b/i.test(subjects)){
-    guide='<p class="source-guide">Preparing a site transfer? <a href="/tech-transfer-workbench">Review the process and analytical method transfer checklist</a>.</p>';
+    guide='<p class="source-guide">Preparing a site transfer? <a href="/cdmo-guide">Review the manufacturing partner evaluation guide</a>.</p>';
   }
   return note+guide+`<p class="source-guide">Dates beside headlines refer to the original publications. Select a date to link to that story in this brief. <a href="/news#news-sources">How we list sources</a></p>`;
 }
@@ -251,7 +251,7 @@ const org={'@type':'Organization',contactPoint:{'@type':'ContactPoint',contactTy
 const webSite={'@type':'WebSite','@id':origin+'/#website',name:'LentoTech',url:origin+'/',publisher:{'@id':org['@id']},inLanguage:'en'};
 const productByFile=new Map(activeProducts.map(x=>[productPath(x),x]));
 const newsByFile=new Map(newsItems.map(x=>[newsPath(x),x]));
-const publicPages={'index.html':'Home','products.html':'Products','news.html':'News & insights','services.html':'Services','cdmo-guide.html':'Manufacturing guide','api-second-source.html':'China API second-source assessment','tech-transfer-workbench.html':'Technology Transfer Workbench','contact.html':'Contact','about.html':'About'};
+const publicPages={'index.html':'Home','products.html':'Products','news.html':'News & insights','services.html':'Services','cdmo-guide.html':'Manufacturing guide','api-second-source.html':'China API second-source assessment','procurement-demand.html':'Fermentation sourcing requirements','contact.html':'Contact','about.html':'About'};
 const decodeMeta=v=>String(v||'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
 const metaValue=(html,name)=>decodeMeta(html.match(new RegExp('<meta\\s+name="'+name+'"\\s+content="([^"]*)"','i'))?.[1]||'');
 const jsonScript=value=>JSON.stringify(value).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
@@ -278,7 +278,7 @@ function enhancePublicPage(html,file){
   html=html.replace(/<link\s+rel="canonical"[^>]*>/gi,'').replace('</head>',`<link rel="canonical" href="${esc(pageUrl)}"></head>`);
   const displayName=product?.name||article?.title||publicPages[file]||title;
   const crumbs=[{name:'Home',item:origin+'/'}];
-  if(product)crumbs.push({name:'Products',item:origin+'/products'});else if(article)crumbs.push({name:'News & insights',item:origin+'/news'});else if(file==='tech-transfer-workbench.html'||file==='api-second-source.html')crumbs.push({name:'Sourcing & CDMO',item:origin+'/services'});
+  if(product)crumbs.push({name:'Products',item:origin+'/products'});else if(article)crumbs.push({name:'News & insights',item:origin+'/news'});else if(file==='api-second-source.html')crumbs.push({name:'Sourcing & CDMO',item:origin+'/services'});
   if(file!=='index.html')crumbs.push({name:displayName,item:pageUrl});
   const collection=file==='products.html'||file==='news.html';
   const pageType=collection?'CollectionPage':file==='about.html'?'AboutPage':file==='contact.html'?'ContactPage':'WebPage';
@@ -294,7 +294,7 @@ function enhancePublicPage(html,file){
       ...newsItems.filter(article => html.includes('href="' + newsPath(article) + '"')).map(newsPath)]
       .map(path => ({'@id':canonical(path) + '#page'}));
   }
-  if(file==='tech-transfer-workbench.html'||file==='api-second-source.html')page.about={'@id':origin+'/services#service'};
+  if(file==='api-second-source.html')page.about={'@id':origin+'/services#service'};
   if (file === 'services.html') {
     page.mainEntity = {'@id':pageUrl + '#service'};
     graph.push({'@type':'Service', '@id':pageUrl + '#service', url:pageUrl,
@@ -349,7 +349,7 @@ function enhancePublicPage(html,file){
   if(file==='news.html'||article)html=html.replace('</head>','<link rel="stylesheet" href="newsroom.css"><script defer src="newsroom.js"></script></head>');
   const current=product?'products.html':article?'news.html':file;
   const attribution = article ? '?source=' + encodeURIComponent(file.replace(/\.html$/,'')) : file==='news.html' ? '?source=news-room' : '';
-  const navItems=[['products.html'+attribution,'navProducts','Products'],['services.html','navCapabilities','Sourcing &amp; CDMO'],['news.html','newsNav','News &amp; insights'],['about.html','aboutNav','About'],['contact.html'+attribution,'navQuote','Request a quote']];
+  const navItems=[['products.html'+attribution,'navProducts','Products'],['services.html','navCapabilities','Sourcing &amp; CDMO'],['procurement-demand.html','demandNav','Sourcing demands'],['news.html','newsNav','News &amp; insights'],['about.html','aboutNav','About'],['contact.html'+attribution,'navQuote','Request a quote']];
   html=html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,header=>{
     const nav='<nav aria-label="Primary navigation" data-i18n-aria="navPrimaryLabel">'+navItems.map(([href,k,label])=>`<a href="${href}" data-i18n="${k}"${current===href.split('?')[0]?' aria-current="page"':''}>${label}</a>`).join('')+'</nav>';
     const brand = '<a class="brand" href="index.html" aria-label="LentoTech home"><span class="brand-mark">L</span><span>Lento<span class="brand-light">Tech</span></span></a>';
@@ -427,6 +427,7 @@ ${feedItems.join('\n')}
   </channel>
 </rss>
 `);
+await writeFile(join(dist,'_redirects'),'/tech-transfer-workbench /procurement-demand 301\n/tech-transfer-workbench.html /procurement-demand 301\n');
 const robotsPath=join(dist,'robots.txt');try{const robots=await readFile(robotsPath,'utf8');await writeFile(robotsPath,robots.replaceAll('https://www.lentotech.com/','https://lentotech.com/'))}catch(e){if(e.code!=='ENOENT')throw e}
 // Supplemental GEO discovery index; search engines still rely on crawlable pages, links and sitemap.
 let llms='';try{llms=await readFile(join(root,'llms.txt'),'utf8')}catch(e){if(e.code!=='ENOENT')throw e}

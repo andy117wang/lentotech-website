@@ -37,7 +37,7 @@
         <nav class="buyer-first-paths" aria-label="Find a sourcing or transfer path" data-i18n-aria="buyerPathLabel">
           <a href="#catalog-query" data-medical-icon="vial"><span data-i18n="buyerPathAPI">Source an API</span></a>
           <a href="/services" data-medical-icon="flask"><span data-i18n="buyerPathCDMO">Find a CDMO partner</span></a>
-          <a href="/tech-transfer-workbench" data-medical-icon="transfer"><span data-i18n="buyerPathTransfer">Assess a tech transfer</span></a>
+          <a href="/procurement-demand" data-medical-icon="transfer"><span data-i18n="demandNav">Sourcing demands</span></a>
         </nav>
         <div class="buyer-search role-panel" id="api-panel">
       <form class="hero-search-form" action="products.html" method="get"><label for="catalog-query" data-i18n="matcherLabel">Product name, CAS number or molecular formula</label><div class="hero-search-controls"><input id="catalog-query" type="search" name="q" placeholder="e.g. Agomelatine or 138112-76-2" autocomplete="off" maxlength="180" data-i18n-placeholder="matcherPlaceholder"><button type="submit"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><span data-i18n="matcherSubmit">Search</span></button></div></form>
@@ -50,9 +50,9 @@
           <a href="/services#cdmo" data-i18n="partnerScope">Explore capabilities</a>
         </div>
         <div class="role-panel project-path" id="transfer-panel" hidden>
-          <p data-i18n="transferPrompt">Review the process, methods and documents needed by the receiving site.</p>
-          <a class="path-main" href="/tech-transfer-workbench" data-i18n="openWorkbench">Try the workbench</a>
-          <a href="/tech-transfer-workbench#transfer-checklist" data-i18n="showList">View checklist</a>
+          <p data-i18n="demandHomeText">Explore API and intermediate sourcing interests. Manufacturers can offer supply, and buyers can submit requirements.</p>
+          <a class="path-main" href="/procurement-demand" data-i18n="demandOpen">Explore sourcing requirements</a>
+          <a href="/contact?source=procurement-demand&amp;role=supply" data-i18n="demandSupply">Offer supply</a>
         </div>
         </div>
       </div>
@@ -64,6 +64,14 @@
         <button type="button" data-language-focus data-medical-icon="globe"><strong>5</strong><span data-i18n="languageCount">Interface languages</span></button>
       </div>
     </div>
+    <section class="buyer-wrap lt-service-card lt-home-workbench" aria-labelledby="lt-demand-title">
+      <div>
+        <p class="lt-kicker" data-i18n="demandKicker">ONGOING SOURCING INTERESTS</p>
+        <h2 id="lt-demand-title" data-i18n="demandHomeTitle">Fermentation &amp; semi-synthetic procurement</h2>
+        <p data-i18n="demandHomeText">Explore API and intermediate sourcing interests. Manufacturers can offer supply, and buyers can submit requirements.</p>
+      </div>
+      <a class="lt-home-cta" href="/procurement-demand" data-i18n="demandOpen">Explore sourcing requirements</a>
+    </section>
     <section class="buyer-wrap buyer-section topic-products">
       <div class="buyer-heading"><h2 data-i18n="buyerCatalog">Featured products</h2><a href="/products"><span data-product-count></span> <span data-i18n="buyerAll">catalog entries →</span></a></div>
       <div class="buyer-list" data-buyer-list></div>
@@ -100,14 +108,7 @@
         </div>
       </div>
     </section>
-    <section class="buyer-wrap lt-service-card lt-home-workbench" aria-labelledby="lt-demo-title">
-      <div>
-        <p class="lt-kicker" data-i18n="demoLabel">Interactive demo</p>
-        <h2 id="lt-demo-title" data-i18n="demoTitle">Technology transfer workbench</h2>
-        <p data-i18n="demoDescription">Walk through a sample API or analytical method transfer, from the initial brief to the receiving site’s review.</p>
-      </div>
-      <a class="lt-home-cta" href="tech-transfer-workbench.html" data-i18n="openWorkbench">Try the workbench</a>
-    </section>
+
   </main>
   <footer class="portal-footer"><a class="brand" href="/" aria-label="LentoTech home">LentoTech</a><a href="mailto:info@lentotech.com">info@lentotech.com</a><span>© <span id="year"></span> LentoTech</span><span data-i18n="footerNote">Information is for business discussion and does not constitute regulatory or medical advice.</span></footer>
   <script type="application/json" id="sourcing-index">[]</script>

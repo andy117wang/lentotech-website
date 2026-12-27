@@ -17,7 +17,8 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
     const u=new URL(route.request().url());
     if(u.hostname!=='lentotech.com'||route.request().method()!=='GET')return route.abort();
     let file=path.join(root,u.pathname==='/'?'index.html':u.pathname);
-    if(!path.extname(file))file+='.html';
+    if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');
+    else if(!path.extname(file))file+='.html';
     return file.startsWith(root+'/')&&fs.existsSync(file)? route.fulfill({path:file}):route.fulfill({status:404,body:''});
   });
   const shot=async(name,fullPage=false)=>page.screenshot({path:dir+'/'+name+'.jpg',quality:83,fullPage});
@@ -34,7 +35,7 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
       return bad;
     });
     check(!result.length,label+' '+result.join(', '));
-    if(await page.locator('#catalog-query').count()){const size=await page.locator('.hero-search-form button[type=submit]').boundingBox();check(size&&size.height>=44&&size.width>=44,label+' usable search button');check(!!await page.locator('.hero-search-form button[type=submit]').getAttribute('aria-label'),label+' accessible search label');}
+    if(await page.locator('#catalog-query').count()){const size=await page.locator('.hero-search-form button[type=submit]').boundingBox();check(size&&size.height>=44&&size.width>=44,label+' usable search button');check(!!await page.locator('.hero-search-form button[type=submit]').getAttribute('aria-label'),label+' accessible search label');check(await page.locator('.hero-search-form button[type=submit]').evaluate(n=>[...n.querySelectorAll('svg,.action-label,[data-i18n]')].some(a=>{const r=a.getBoundingClientRect();return r.width>8&&r.height>8&&getComputedStyle(a).clipPath==='none'&&getComputedStyle(a).visibility==='visible'})),label+' visible search label or icon');}
   };
   for(const w of [1440,1151,1080,768,390,320]){
     await go('',w);
@@ -126,6 +127,33 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
   await page.locator('[data-buyer-list] a[href*="contact"]').first().click();
   check(new URL(page.url()).searchParams.get('product')==='Agomelatine','quote link');
   check(await page.locator('#inquiry-form').count()===1,'native inquiry form');
+  // All nested specialty landing pages at desktop and narrow mobile widths.
+  for(const lang of ['', 'zh/'])for(const slug of ['', 'cdmo/','fermentation-apis/','inhalation-apis/','cephalosporin-apis/','pharmaceutical-intermediates/']){
+    const route='sourcing/'+lang+slug;
+    for(const width of [1440,390,320]){
+      await go(route,width);
+      check(await page.locator('h1').count()===1,route+' heading');
+      check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' no overflow '+width);
+      check((await page.locator('link[rel=canonical]').getAttribute('href'))==='https://lentotech.com/'+route,route+' canonical');
+      check(await page.locator('.sp-primary').first().getAttribute('href').then(v=>v.startsWith('/contact?source=sourcing-')),route+' direct intake');
+      if([1440,390].includes(width)&&['','inhalation-apis/'].includes(slug))await shot('specialty-'+(lang?'zh':'en')+'-'+(slug?'inhalation':'hub')+'-'+width);
+    }
+  }
+  await go('sourcing/zh/inhalation-apis/',390);
+  await page.locator('.sp-rows article').filter({hasText:'布地奈德'}).locator('a[href*="intent=documents"]').click();
+  await page.waitForFunction(()=>document.querySelector('#inquiry-form [name=product]')?.value==='Budesonide');
+  check(await page.locator('#inquiry-form [name=product]').inputValue()==='Budesonide','specialty documents prefilled');
+  check(new URL(page.url()).searchParams.get('source')==='sourcing-inhalation-apis','specialty source retained');
+  check(await page.locator('#inquiry-form details').first().evaluate(d=>d.open),'specialty brief open');
+  await go('sourcing/cdmo/',1440);
+  await page.locator('.sp-primary').first().click();
+  check(await page.locator('#inquiry-form [name=type]').inputValue()==='CDMO project','specialty CDMO direct type');
+  await go('',390);
+  await page.selectOption('#language','zh');
+  check((await page.locator('[data-specialty="inhalation-apis"]').getAttribute('href')).includes('/sourcing/zh/'),'home language-specific specialty path');
+  await page.fill('#catalog-query','吸入用原料药');
+  check(await page.locator('#sourcing-results a[href="/sourcing/zh/inhalation-apis/"]').count()===1,'home specialty intent result');
+
  }finally{
    await browser.close();
    fs.writeFileSync(dir+'/checks.json',JSON.stringify(failures,null,2));

@@ -60,11 +60,12 @@
   const copy=()=>labels[document.documentElement?.lang?.split('-')[0]]||labels.en;
   const intentLink=(name,kind,base)=>{const url=base||(name?'/contact?'+new URLSearchParams({product:name}):'/contact');return kind==='documents'?url+(url.includes('?')?'&':'?')+'intent=documents':url};
   function renderIntent(query){
-    const parsed=intentQuery(query),t=copy();
+    const parsed=intentQuery(query),t=copy(),zh=document.documentElement.lang.split('-')[0]==='zh';
+    const specialties=(intent.specialties||[]).filter(x=>{try{return new RegExp(x.pattern,'i').test(query)}catch{return false}}).slice(0,2).map(x=>({label:zh?x.zh:x.name,href:zh?'/sourcing/zh/'+x.slug+'/':x.path}));
     const action=(message,label,href)=>{const group=el('div','intent-action');if(message)group.append(el('p','',message));group.append(link(label,href));panel.append(group)};
     const group=(title,rows)=>{if(!rows.length)return;const box=el('section','intent-result-group');box.append(el('h3','',title));for(const row of rows){const r=el('div','intent-result-row');r.append(link(row.label,row.href),el('span','',row.meta||''));box.append(r)}panel.append(box)};
     if(parsed.kind==='supplier'){const possible=intentMatches(intent.scope||[],parsed.term,query);const exact=possible.length===1?possible[0].item:null;action(exact?.name||'',t[6],'/supplier-partners'+(exact?'?product='+encodeURIComponent(exact.name):''));return}
-    if(parsed.kind==='cdmo'){action('',t[5],'/contact?topic=CDMO%20project');group(t[1],[{label:tr('buyerGuide','Manufacturing and qualification guide'),href:'/cdmo-guide'},{label:tr('partnerScope','Explore capabilities'),href:'/services'}]);return}
+    if(parsed.kind==='cdmo'){action('',t[5],'/contact?topic=CDMO%20project');group(t[1],[{label:tr('buyerGuide','Manufacturing and qualification guide'),href:'/cdmo-guide'},{label:tr('partnerScope','Explore capabilities'),href:'/services'}]);group(tr('spHeading','Explore by specialty'),specialties);return}
     const scope=intentMatches(Array.isArray(intent.scope)?intent.scope:[],parsed.term,query);
     const catalog=intentMatches(index,parsed.term,query);
     const candidates=[...scope,...catalog];const exact=candidates.filter(x=>x.score>=90),distinct=rows=>[...new Map(rows.map(x=>[normalize(x.item.name),x.item])).values()];const selected=distinct(exact).length===1?distinct(exact)[0]:distinct(candidates).length===1?distinct(candidates)[0]:null;
@@ -75,12 +76,13 @@
       group(t[0],scope.slice(0,5).map(({item})=>({label:item.name,href:item.path,meta:[item.cas?'CAS '+item.cas:'',item.category].filter(Boolean).join(' · ')})));
       group(tr('buyerCatalog','Catalog entries'),catalog.slice(0,4).map(({item,reason})=>({label:item.name,href:withCAS(validDetail(item),query),meta:[tr(reason,reason==='matchCAS'?'Exact CAS':'Catalog match'),item.cas?'CAS '+item.cas:''].filter(Boolean).join(' · ')})));
     }
+    group(tr('spHeading','Explore by specialty'),specialties);
     const term=normalize(parsed.term);
     const recent=(Array.isArray(intent.news)?intent.news:[]).filter(n=>!term&&parsed.kind==='news'||term.length>=3&&normalize(n.title+' '+n.terms).includes(term));
     group(t[1],recent.slice(0,4).map(n=>({label:n.title,href:n.path,meta:n.date})));
     if(parsed.kind==='news')action('',t[8],'/news');
-    else if(!scope.length&&!catalog.length&&!recent.length&&parsed.kind==='discover'){action(t[7],t[3],'/contact?topic=Supplier%20search')}
-    else if(parsed.kind==='discover'){if(selected)action(t[10],t[3],intentLink(selected.name,'quote',selected.inquiry));else action('',t[8],'/news')}
+    else if(!scope.length&&!catalog.length&&!recent.length&&!specialties.length&&parsed.kind==='discover'){action(t[7],t[3],'/contact?topic=Supplier%20search')}
+    else if(parsed.kind==='discover'){if(selected)action(t[10],t[3],intentLink(selected.name,'quote',selected.inquiry));else if(!specialties.length)action('',t[8],'/news')}
   }
   function render(){
     const query=input.value.trim(),key=compact(query);panel.replaceChildren();

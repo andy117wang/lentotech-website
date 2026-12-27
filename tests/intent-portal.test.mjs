@@ -24,10 +24,11 @@ test('material pages, canonical and GEO discovery derive from approved public sc
  const {execFile}=await import('node:child_process');const {promisify}=await import('node:util');
  const dir=await mkdtemp(join(tmpdir(),'lento-intent-'));
  try{
-  for(const file of ['build.mjs','news-content.js','404.html','index.html','news.html','products.html','services.html','about.html','manage.html','sitemap.xml','contact.html','procurement-demand.html','supplier-partners.html','llms.txt','robots.txt'])await copyFile(new URL('../'+file,import.meta.url),join(dir,file));
+  for(const file of ['build.mjs','news-content.js','specialties.mjs','404.html','index.html','news.html','products.html','services.html','about.html','manage.html','sitemap.xml','contact.html','procurement-demand.html','supplier-partners.html','llms.txt','robots.txt'])await copyFile(new URL('../'+file,import.meta.url),join(dir,file));
   await writeFile(join(dir,'content.json'),JSON.stringify({products:[{id:'product-test',name:'Public example',cas:'123-45-6'},{id:'hidden',name:'PRIVATE-TEST',publication:'offline'}],news:[{id:'test',title:'Pneumocandin B0 research',date:'2026-12-26',url:'https://example.invalid/article'}]}));
   await promisify(execFile)(process.execPath,[join(dir,'build.mjs')],{env:{...process.env,CF_PAGES_BRANCH:'codex/unified-website'}});
   const read=f=>readFile(join(dir,'dist',f),'utf8'),home=await read('index.html'),index=JSON.parse(home.match(/id="intent-index">([^<]+)/)[1]),map=await read('sitemap.xml'),llms=await read('llms.txt');
+  assert.equal(index.specialties.length,5);for(const topic of index.specialties){for(const path of [topic.path,topic.path.replace('/sourcing/','/sourcing/zh/')]){assert.ok(map.includes('<loc>https://lentotech.com'+path+'</loc>'));assert.ok(llms.includes('https://lentotech.com'+path));assert.ok((await read(path.slice(1)+'index.html')).includes('rel="canonical" href="https://lentotech.com'+path+'"'))}}
   assert.equal(index.scope.length,158);assert.equal(index.scope.filter(x=>x.cas).length,6);
   for(const item of index.scope.filter(x=>x.cas)){
    const page=await read(item.path.slice(1)+'.html');assert.ok(page.includes('rel="canonical" href="https://lentotech.com'+item.path+'"'));assert.ok(page.includes(item.cas));assert.match(page,/pubchem\.ncbi\.nlm\.nih\.gov\/compound\//);assert.ok(map.includes('<loc>https://lentotech.com'+item.path+'</loc>'));assert.ok(llms.includes('https://lentotech.com'+item.path));assert.doesNotMatch(page,/role=supply|PRIVATE-TEST/);

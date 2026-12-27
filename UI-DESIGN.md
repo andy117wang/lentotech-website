@@ -91,3 +91,7 @@
 ## Unified intent portal — 2026-12-27
 The homepage uses a pale scientific canvas, a controlled pharmaceutical illustration, navy typography, one primary search, short intent links and editorial sections. No role tabs, floating assistant on the home page or dashboard metrics. Public material and insight pages keep stable independent URLs; supplier intake uses a dedicated route with the same editorial language and no exposed buyer data.
 Dry-run gates: actual browser dimensions for search controls, readable document action, six viewport widths/five interface languages, real public scope/CAS matches, exact known product prefill, separate buyer/supplier roles, mock RFQ reconciliation, canonical sitemap/llms inclusion, and rollback via prior production commit.
+
+## V4 specialty-first update
+
+Use the crystal illustration as a non-literal scientific accent, not a manufacturing-site or product photo; preserve the original logo. Five specialty links are a single compact editorial row, stacked on mobile. The home intent search remains the only main search and routes category terms to the relevant public specialty; exact molecule/CAS, quality documents, news and supplier intentions retain the existing paths. New topics use restrained navy/cyan, original brand mark, single H1, short regulatory guidance, per-material quote/document links and a private contact path. Do not present supplier and buyer information together. The specialty views have actual EN/ZH canonical versions; the original home still supports five UI languages.

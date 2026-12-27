@@ -27,7 +27,7 @@ test('trade product code is retained in the inquiry email and invalid codes are 
 
 test('allowlisted referrals retain the right inquiry type and mark either delivery route',async()=>{
   const script=await readFile(new URL('../inquiry.js',import.meta.url),'utf8');
-  for(const online of [false,true])for(const [referral,expected,label] of [['tech-transfer-workbench','CDMO project','Technology Transfer Workbench'],['cas-lookup','Product sourcing','CAS catalog lookup'],['api-second-source','Product sourcing','China API Second-Source Assessment']]){
+  for(const online of [false,true])for(const [referral,expected,label] of [['tech-transfer-workbench','CDMO project','Technology Transfer Workbench'],['cas-lookup','Product sourcing','CAS catalog lookup'],['api-second-source','Product sourcing','China API Second-Source Assessment'],['sourcing-inhalation-apis','Product sourcing','sourcing-inhalation-apis']]){
     let submit,post;
     const requirement={value:''},type={value:'Product sourcing'},button={querySelector:()=>({})};
     const form={querySelector:s=>({'[name=requirement]':requirement,'[name=type]':type}[s]??button),addEventListener:(k,fn)=>{if(k==='submit')submit=fn},reportValidity:()=>true,insertBefore(){},reset(){}};

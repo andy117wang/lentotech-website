@@ -55,17 +55,24 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
   }
   await go('procurement-demand',390);
   await page.selectOption('#language','zh');
-  check((await page.locator('h1').textContent()).includes('采购需求'),'Chinese procurement title');
+  check((await page.locator('h1').textContent()).includes('LentoTech'),'Chinese procurement title');
   await page.fill('#demand-query','Pneumocandin B0');
   check(await page.locator('.demand-card:visible').count()===1,'fermentation-family filter');
-  await page.locator('.demand-card:visible a[href*="role=supply"]').click();
-  check(await page.locator('#inquiry-form [name=type]').inputValue()==='Other','supplier offer path');
-  check((await page.locator('#inquiry-form [name=product]').inputValue()).includes('Echinocandins'),'supplier product family');
-  await go('procurement-demand',390);
-  await page.fill('#demand-query','7-ACA');
-  check(await page.locator('.demand-card:visible').count()===1,'intermediate filter');
-  await page.locator('.demand-card:visible a[href*="role=buy"]').click();
+  check(await page.locator('.demand-card:visible details').evaluate(n=>n.open),'matching group expands');
+  check(await page.locator('a[href*="role=supply"]').count()===0,'no supplier offer on buyer page');
+  await page.locator('.demand-card:visible a[href*="product=Pneumocandin%20B0"]').click();
+  await page.waitForFunction(()=>document.querySelector('#inquiry-form [name=product]')?.value==='Pneumocandin B0');
   check(await page.locator('#inquiry-form [name=type]').inputValue()==='Product sourcing','buyer requirement path');
+  check(await page.locator('#inquiry-form [name=product]').inputValue()==='Pneumocandin B0','exact product prefilled');
+  for(const width of [1440,390,320]){
+    await go('supplier-partners?ref=LT-RFQ-ABC123&product=7-ACA',width);
+    check(await page.locator('#inquiry-form [name=type]').inputValue()==='Supplier offer','supplier-only form');
+    check(await page.locator('#supplier-reference').inputValue()==='LT-RFQ-ABC123','RFQ reference preserved');
+    check(await page.locator('#supplier-product').inputValue()==='7-ACA','supplier product prefill');
+    check(await page.locator('#primary-links,.contact-assistant').count()===0,'supplier no buyer navigation');
+    check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'supplier no horizontal overflow '+width);
+    await shot('supplier-partners-'+width);
+  }
   await page.selectOption('#language','en');
   await go('',1440);
   check(await page.locator('.lt-home-cta').evaluate(n=>getComputedStyle(n).color!==getComputedStyle(n).backgroundColor),'workbench contrast');

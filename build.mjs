@@ -245,7 +245,7 @@ const admin=await readFile(adminPath,'utf8');
 await writeFile(adminPath,admin.replace('</head>',`<meta name="content-branch" content="${esc(process.env.CF_PAGES_BRANCH||'codex/unified-website')}"></head>`));
 // Public metadata is derived only from the existing public catalog/content. No invented prices, ratings or approvals.
 const origin='https://lentotech.com';
-const isPublicPage=file=>file.endsWith('.html')&&file!=='404.html'&&!file.startsWith('manage');
+const isPublicPage=file=>file.endsWith('.html')&&file!=='404.html'&&file!=='supplier-partners.html'&&!file.startsWith('manage');
 const canonical=file=>origin+(file==='index.html'?'/':'/'+file.replace(/\.html$/,''));
 const org={'@type':'Organization',contactPoint:{'@type':'ContactPoint',contactType:'sales',email:'info@lentotech.com',url:origin+'/contact'},'@id':origin+'/#organization',name:'LentoTech',url:origin+'/',email:'info@lentotech.com',description:'Pharmaceutical product sourcing, industry intelligence and CDMO opportunity matching.'};
 const webSite={'@type':'WebSite','@id':origin+'/#website',name:'LentoTech',url:origin+'/',publisher:{'@id':org['@id']},inLanguage:'en'};
@@ -285,7 +285,7 @@ function enhancePublicPage(html,file){
   const page={'@type':pageType,'@id':pageUrl+'#page',url:pageUrl,name:title,description,isPartOf:{'@id':webSite['@id']},inLanguage:'en'};
   const entity=product?'product':article?'article':collection?'list':null;
   if(entity)page.mainEntity={'@id':pageUrl+'#'+entity};
-  if(file==='index.html'||file==='about.html'||file==='contact.html')page.about={'@id':org['@id']};
+  if(file==='index.html'||file==='about.html'||file==='contact.html'||file==='procurement-demand.html')page.about={'@id':org['@id']};
   if(crumbs.length>1)page.breadcrumb={'@id':pageUrl+'#breadcrumbs'};
   const graph=[org,webSite,page];
   if (file === 'index.html') {
@@ -295,6 +295,7 @@ function enhancePublicPage(html,file){
       .map(path => ({'@id':canonical(path) + '#page'}));
   }
   if(file==='api-second-source.html')page.about={'@id':origin+'/services#service'};
+  if(file==='procurement-demand.html'){page.mainEntity={'@id':pageUrl+'#service'};graph.push({'@type':'Service','@id':pageUrl+'#service',url:pageUrl,name:'Fermentation-derived API and intermediate sourcing',description,provider:{'@id':org['@id']},serviceType:'Pharmaceutical buyer sourcing and technical support'});}
   if (file === 'services.html') {
     page.mainEntity = {'@id':pageUrl + '#service'};
     graph.push({'@type':'Service', '@id':pageUrl + '#service', url:pageUrl,
@@ -360,7 +361,7 @@ function enhancePublicPage(html,file){
   });
   if(!html.includes('src="app.js"'))html=html.replace('</head>','<script defer src="app.js"></script></head>');
   if(!html.includes('</footer>'))html=html.replace('</body>','<footer><a class="brand" href="index.html">LentoTech</a><span>Business inquiries: <a href="mailto:info@lentotech.com">info@lentotech.com</a></span></footer></body>');
-  if(file!=='index.html'&&html.includes('</footer>'))html=html.replace('</footer>','<nav class="site-footer-links" aria-label="Footer navigation"><a href="products.html">Product catalog</a><a href="services.html">Sourcing &amp; CDMO</a><a href="news.html">Industry insights</a><a href="about.html" data-i18n="aboutNav">About</a><a href="contact.html">Business inquiries</a></nav></footer>');
+  if(file!=='index.html'&&html.includes('</footer>'))html=html.replace('</footer>','<nav class="site-footer-links" aria-label="Footer navigation"><a href="products.html">Product catalog</a><a href="services.html">Sourcing &amp; CDMO</a><a href="news.html">Industry insights</a><a href="about.html" data-i18n="aboutNav">About</a><a href="contact.html">Business inquiries</a><a href="supplier-partners.html" data-i18n="supplierNav">Supplier procurement</a></nav></footer>');
   return html;
 }
 // Pages serves clean URLs and redirects *.html. Point links and canonical metadata
@@ -387,7 +388,7 @@ for(const item of await readdir(dist,{withFileTypes:true})){
   await writeFile(file,html);
 }
 const sitemapPath=join(dist,'sitemap.xml');
-const publicFiles=(await readdir(dist,{withFileTypes:true})).filter(x=>x.isFile()&&isPublicPage(x.name)).map(x=>x.name);
+const publicFiles=(await readdir(dist,{withFileTypes:true})).filter(x=>x.isFile()&&(isPublicPage(x.name)||x.name==='supplier-partners.html')).map(x=>x.name);
 const sitemapUrls=[...new Set(publicFiles.map(canonical))].sort();
 // Only recorded publication events belong in freshness metadata. An unrelated
 // rebuild must not make past editions appear newly published.

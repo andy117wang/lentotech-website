@@ -288,3 +288,11 @@ body.lt-workbench-page #main.lt-workbench {--lt-accent:var(--color-primary-hover
   body:has(#primary-links) *,body:has(#primary-links) *::before {transition:none!important;animation:none!important;scroll-behavior:auto!important}
   #main :is(.buyer-list,.buyer-answers)>article:hover,.catalog-main .catalog-grid .catalog-card:hover,#main [data-buyer-news] a:hover img {transform:none}
 }
+
+/* Buyer-facing priority scope, spaced independently from the legacy catalogue. */
+#main .lt-home-workbench {margin:clamp(18px,2.5vw,32px) auto 0}
+#main .home-focus-links{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px}
+#main .lt-home-workbench .home-focus-links a{display:inline-flex;min-height:32px;align-items:center;padding:4px 10px;border:1px solid #81adca;background:#ffffff12;color:white;font-size:.79rem;line-height:1.3;border-radius:5px;text-decoration:none}
+#main .lt-home-workbench .home-focus-links a:hover{background:#fff;color:#043156}
+#main .lt-home-workbench .home-focus-links a:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-width:700px){#main .lt-home-workbench .home-focus-links a{min-height:44px}}

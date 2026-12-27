@@ -1,0 +1,36 @@
+.supplier-page{background:#f4f8fb;color:#123b59}
+.supplier-header{display:flex;align-items:center;justify-content:space-between;padding:16px max(20px,calc((100% - 1120px)/2));background:white;border-bottom:1px solid #dbe5ed;gap:15px}
+.supplier-header .brand{display:flex;align-items:center;gap:10px;color:#043156;font-size:1.25rem;font-weight:700;white-space:nowrap}
+.supplier-header select{width:auto;min-height:40px;background:#fff;border:1px solid #b3c4d2;border-radius:6px;padding:6px 8px;color:#043156}
+.supplier-main{width:min(1120px,calc(100% - 40px));margin:0 auto;display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.2fr);gap:clamp(24px,4vw,48px);align-items:start;padding:clamp(32px,6vw,72px) 0}
+.supplier-intro h1{font-size:clamp(2rem,4vw,3.3rem);letter-spacing:-.035em;line-height:1.13;color:#043156;margin:0 0 18px}
+.supplier-intro>p{color:#425b70;line-height:1.6}
+.supplier-intro .demand-eyebrow{color:#075983;font-weight:700}
+.supplier-steps{padding:0 0 0 20px;display:grid;gap:12px;line-height:1.5;margin:24px 0;color:#254c6a}
+.supplier-notice{padding:15px;border-radius:8px;background:#e6f4fa;font-size:.9rem}
+.supplier-form-shell{background:white;border:1px solid #dbe5ed;border-radius:14px;padding:clamp(20px,3vw,34px);min-width:0}
+.supplier-form-shell h2{font-size:1.4rem;line-height:1.35;margin:0 0 22px;color:#043156}
+.supplier-form-shell #inquiry-form{display:block;margin:0;padding:0;box-shadow:none;border:0;max-width:none}
+.supplier-form-shell label:not(.consent){display:block;font-size:.88rem;font-weight:600;line-height:1.4;margin:12px 0 5px;color:#123b59}
+.supplier-form-shell input:not([type=checkbox]),.supplier-form-shell textarea{width:100%;min-height:44px;border:1px solid #a0b7c8;border-radius:7px;padding:9px 11px;font:inherit;background:white;color:#123b59}
+.supplier-form-shell .form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.supplier-form-shell .consent{display:flex;gap:9px;align-items:flex-start;margin:15px 0}
+.supplier-form-shell .button{background:#0b6697;color:#fff;min-height:44px}
+.supplier-footer{display:flex;justify-content:space-between;gap:12px;padding:22px max(20px,calc((100% - 1120px)/2));background:white;border-top:1px solid #dbe5ed;font-size:.9rem;color:#425b70}
+@media(max-width:760px){.supplier-main{grid-template-columns:1fr;width:calc(100% - 32px);padding:25px 0 40px}.supplier-form-shell .form-row{grid-template-columns:1fr;gap:0}.supplier-footer{flex-wrap:wrap}}
+.supplier-focus-link{display:inline-flex;align-items:center;min-height:44px;color:#075983;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.supplier-scope{grid-column:1/-1;border-top:1px solid #dbe5ed;padding-top:28px;scroll-margin-top:20px}
+.supplier-scope-top{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:18px;flex-wrap:wrap}
+.supplier-scope-top>div:first-child{flex:1 1 500px}
+.supplier-scope h2{font-size:clamp(1.4rem,3vw,2rem);line-height:1.3;margin:0 0 10px}
+.supplier-scope p{line-height:1.6;color:#425b70;margin:0 0 14px}
+.supplier-family-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.supplier-family{border:1px solid #dbe5ed;background:white;border-radius:9px;padding:12px 16px}
+.supplier-family[hidden],#supplier-empty[hidden]{display:none!important}
+.supplier-family summary{cursor:pointer;min-height:44px;font-size:1rem;line-height:1.5;font-weight:650;color:#123b59;padding:9px 0}
+.supplier-family summary span{display:block;color:#425b70;font-size:.8rem;font-weight:400}
+.supplier-family ul{list-style:none;margin:0;padding:0;border-top:1px solid #e2eaf0}
+.supplier-family li a{display:block;padding:8px 0;min-height:36px;color:#075983;text-decoration:underline;text-underline-offset:3px;font-size:.92rem}
+@media(max-width:700px){.supplier-family-grid{grid-template-columns:1fr}.supplier-scope-top>div:first-child{flex-basis:100%}}
+
+.supplier-form-shell input::placeholder,.supplier-form-shell textarea::placeholder,.supplier-scope input::placeholder{color:#526a7d;opacity:1}

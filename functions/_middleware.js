@@ -1,6 +1,14 @@
 export async function onRequest(context){
   const url=new URL(context.request.url);
   const method=context.request.method;
+  // Old supplier-offer links must not open the buyer intake. Only preserve the public material field.
+  if((method==='GET'||method==='HEAD')&&/^\/contact(?:\.html)?\/?$/.test(url.pathname)&&url.searchParams.get('source')==='procurement-demand'&&url.searchParams.get('role')==='supply'){
+    const product=url.searchParams.get('product');
+    url.pathname='/supplier-partners';url.search='';
+    if(product)url.searchParams.set('product',product.slice(0,180));
+    if(url.hostname==='www.lentotech.com')url.hostname='lentotech.com';
+    return Response.redirect(url,301);
+  }
   // The technology-transfer demo has been retired from public access. Preserve old inbound URLs.
   if((method==='GET'||method==='HEAD')&&/^\/tech-transfer-workbench(?:\.html)?\/?$/.test(url.pathname)){
     url.pathname='/procurement-demand';
@@ -16,7 +24,7 @@ export async function onRequest(context){
   }
   const response=await context.next();
   const headers=new Headers(response.headers);
-  if(url.hostname.endsWith('.pages.dev')||url.pathname.startsWith('/manage')||response.status===404){
+  if(url.hostname.endsWith('.pages.dev')||url.pathname.startsWith('/manage')||(/^\/supplier-partners(?:\.html)?\/?$/.test(url.pathname)&&url.searchParams.has('ref'))||response.status===404){
     headers.set('X-Robots-Tag','noindex, nofollow');
   }else if(url.hostname==='lentotech.com'||url.hostname==='www.lentotech.com'){
     // Cloudflare may supply the preview-wide header before this middleware.

@@ -82,3 +82,9 @@ The updater records a Shanghai timestamp when adding today's edition and a separ
 ## Fermentation procurement demand center (2026-12-27)
 
 The public /procurement-demand page lists ongoing sourcing interests in fermentation-derived and semi-synthetic pharmaceutical products, not actual purchase orders or supply commitments. Buyer and supplier CTAs route to the existing private inquiry form with an allowlisted role attribution. Never publish private COAs, prices, buyers, suppliers, purchase orders or unapproved RFQs. The former technology-transfer demo is retained in source for rollback but excluded from the production build and redirected to the procurement demand center.
+
+## Buyer-first intermediary flow (2026-12-27)
+
+The public website and /procurement-demand are buyer-only. Every inquiry is received privately by LentoTech; the independent, indexed /supplier-partners portal is intended for procurement outreach and supplier qualification and shows no actual buyer data or confirmed procurement orders; only the approved public sourcing scope. The existing authorized inbox can prepare a supplier RFQ draft from operator-entered fields; no buyer contact, raw message or automatic external communication is included. Staff review the draft and send it from their own authorized LentoTech mailbox, then reconcile responses by the RFQ reference. The prior supplier link redirects to the independent form.
+
+Browser regression: with Playwright Core installed, run \`node tests/rfq-browser.cjs\` after \`node build.mjs\`. The test uses synthetic inbox and content responses; it does not contact external services or send RFQs.

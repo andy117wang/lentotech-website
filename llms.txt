@@ -12,7 +12,9 @@ Product listings are informational and do not establish current inventory, manuf
 
 ## Core pages
 
-- [Fermentation and semi-synthetic sourcing requirements](https://lentotech.com/procurement-demand): Ongoing product-sourcing interests for qualified manufacturers and buyers, not confirmed purchase orders; submit requirements or offers privately.
+- [LentoTech supplier procurement partnership](https://lentotech.com/supplier-partners): Separate manufacturer-facing sourcing focus and qualification response. Public product scope does not establish purchase orders; actual RFQs, COAs and quotations are handled privately by LentoTech.
+
+- [Fermentation and semi-synthetic sourcing requirements](https://lentotech.com/procurement-demand): Buyer-facing sourcing scope for fermentation-derived APIs and intermediates; submit a private requirement directly to LentoTech for coordinated sourcing.
 
 - [LentoTech homepage](https://lentotech.com/): Company overview, product quick search and links to the main sections.
 - [Product catalog](https://lentotech.com/products): Search pharmaceutical APIs, intermediates and other listed products by name, listed synonym or CAS number, and by molecular formula when one is recorded.

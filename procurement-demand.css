@@ -39,3 +39,27 @@
 .demand-foot .button,.demand-foot .demand-secondary {margin-top:16px}
 @media(max-width:700px){.demand-intake,.demand-grid{grid-template-columns:1fr}.demand-wrap{width:calc(100% - 32px)}.demand-search{flex-basis:100%}.demand-card{padding:18px}}
 @media(max-width:370px){.demand-materials{grid-template-columns:1fr;gap:18px}.demand-hero-actions,.demand-card-actions{align-items:stretch;flex-direction:column}.demand-secondary{justify-content:center}}
+/* Buyer-first flow: one primary action, compact navigation and scannable groups. */
+.demand-hero {padding:clamp(32px,4.7vw,62px) 0}
+.demand-hero h1 {font-size:clamp(2rem,4.5vw,3.5rem);max-width:800px}
+.demand-process {list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:white;border:1px solid #dbe5ed;border-radius:12px;padding:0;margin:0 0 34px}
+.demand-process li {display:flex;gap:13px;padding:22px;align-items:start;min-width:0}
+.demand-process li+li {border-left:1px solid #dbe5ed}
+.demand-process li>span {color:#075983;font-weight:700;font-variant-numeric:tabular-nums;padding-top:3px;font-size:.9rem}
+.demand-process h2 {font-size:1.05rem;margin:0 0 7px;line-height:1.4}
+.demand-process p {font-size:.89rem;color:#425b70;line-height:1.5;margin:0}
+.demand-card {padding:20px;align-self:start}
+.demand-card-head {margin:0 0 10px;padding-bottom:12px}
+.demand-details {flex:1}
+.demand-details summary {cursor:pointer;padding:10px 0;min-height:44px;display:list-item;color:#075983;font-weight:600;line-height:1.45;font-size:.91rem}
+.demand-details[open] summary {margin-bottom:9px}
+.demand-materials a {color:#254c6a;text-decoration:underline;text-decoration-color:#a6bccb;text-underline-offset:3px;display:inline-block;padding:3px 0}
+.demand-materials a:hover {color:#075983;text-decoration-color:currentColor}
+.demand-card-actions {margin-top:8px;padding-top:13px}
+.demand-card-actions .button {background:#0b6697;color:#fff}
+.demand-grid {align-items:start}
+.demand-heading {scroll-margin-top:100px}
+@media(max-width:700px){.demand-process{grid-template-columns:1fr}.demand-process li{padding:17px}.demand-process li+li{border-left:0;border-top:1px solid #dbe5ed}.demand-card{padding:17px}}
+
+.demand-search input::placeholder{color:#526a7d;opacity:1}
+@media(max-width:700px){.demand-materials a{padding-block:9px;min-height:44px;display:flex;align-items:center}}

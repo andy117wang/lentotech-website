@@ -1,0 +1,86 @@
+/* Public editorial portal: one input, content rather than a dashboard.
+   Scientific navy, neutral white, restrained cyan and high-contrast text. */
+:root{--portal-ink:#092c48;--portal-muted:#4a6274;--portal-line:#dce7ed;--portal-canvas:#f4f8fa;--portal-accent:#006d99}
+body.intent-portal #main #top{position:relative;isolation:isolate;min-height:0;display:block;padding:clamp(48px,6.5vw,94px) 0 clamp(45px,6vw,80px);background:#f3f8fa;overflow:hidden;border-bottom:1px solid var(--portal-line)}
+body.intent-portal #main #top::before{display:none}
+body.intent-portal #top .buyer-hero-picture{position:absolute;inset:0 0 0 auto;width:46%;z-index:-1;overflow:hidden}
+body.intent-portal #top .buyer-hero-picture img{width:100%;height:100%;inset:0;object-fit:cover;object-position:50% 50%;mask-image:linear-gradient(90deg,transparent 0%,#000 30%);filter:saturate(.86)}
+body.intent-portal #top .buyer-wrap{position:relative;display:block}
+body.intent-portal #top .buyer-kicker{color:var(--portal-accent);text-transform:none;letter-spacing:.015em;font-size:15px;margin-bottom:18px}
+body.intent-portal #top .buyer-kicker::before{background:var(--portal-accent)}
+body.intent-portal #main #portal-title{color:var(--portal-ink);font-size:clamp(42px,4.95vw,73px);line-height:1.04;max-width:710px;letter-spacing:-.047em;font-weight:650}
+body.intent-portal #top #portal-title+p{color:var(--portal-muted);font-size:clamp(16px,1.65vw,21px);max-width:650px;line-height:1.55;margin:20px 0 30px}
+body.intent-portal #top .intent-search{width:min(760px,100%);max-width:100%;position:relative}
+body.intent-portal #top .hero-search-controls{height:64px;border:1px solid #a9c5d6;border-radius:7px;box-shadow:0 8px 28px #07375410;background:#fff}
+body.intent-portal #top .hero-search-form button[type=submit]{background:var(--portal-accent);font-size:16px;border-radius:0 6px 6px 0;padding:0 23px}
+body.intent-portal #top .hero-search-form input{min-width:0;background:white}
+body.intent-portal #top :is(a,button,input):focus-visible{outline-color:#005b86}
+.intent-quick{display:flex;gap:5px 20px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.intent-quick a{color:var(--portal-ink);font-size:14px;font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
+.intent-quick a:hover{color:var(--portal-accent)}
+body.intent-portal #top #sourcing-results:has(.matcher-idle){display:none}
+body.intent-portal #top #sourcing-results:not(:empty){box-shadow:0 12px 25px #103c5014}
+.intent-result-group{margin:12px 0 0;padding:8px 0;border-top:1px solid var(--portal-line)}
+.intent-result-group h3{font-size:14px!important;color:var(--portal-muted)!important;margin:0 0 8px!important;font-weight:650!important}
+.intent-result-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--portal-line)}
+.intent-result-row a{color:var(--portal-accent);font-weight:650;overflow-wrap:anywhere;text-decoration:none}
+.intent-result-row a:hover{text-decoration:underline}.intent-result-row span{font-size:13px;color:var(--portal-muted);text-align:right}
+.intent-action{padding:12px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 15px}
+.intent-action p{flex:1 1 240px;margin:0!important;color:var(--portal-muted)}
+.intent-action a{background:var(--portal-accent);color:white;padding:10px 14px;border-radius:5px;text-decoration:none;font-weight:650;min-height:44px;display:inline-flex;align-items:center}
+body.intent-portal #main .intent-focus{margin:0 auto;padding:clamp(36px,5vw,68px) 0;border:none;border-bottom:1px solid var(--portal-line);border-radius:0;background:none;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:20px}
+body.intent-portal #main .intent-focus .lt-kicker{color:var(--portal-accent);text-transform:none;letter-spacing:0;margin:0 0 8px}
+body.intent-portal #main .intent-focus h2{color:var(--portal-ink);font-size:clamp(28px,3vw,44px);margin:0 0 12px}
+body.intent-portal #main .intent-focus p{color:var(--portal-muted);margin:0 0 15px}
+body.intent-portal #main .intent-focus .home-focus-links{display:flex;flex-wrap:wrap;gap:6px 17px}
+body.intent-portal #main .intent-focus .home-focus-links a{color:var(--portal-accent);border:0;background:none;padding:7px 0;min-height:44px;border-radius:0;text-decoration:underline;text-underline-offset:5px}
+body.intent-portal #main .intent-focus .lt-home-cta{color:var(--portal-accent);background:transparent;border:1px solid var(--portal-accent);border-radius:5px;text-decoration:none;box-shadow:none}
+body.intent-portal #main .topic-products{padding-block:44px 55px}
+body.intent-portal #main .topic-products .featured-molecule{box-shadow:none;border-radius:0;border-width:0 0 1px;padding:18px 0;background:none;min-height:0}
+body.intent-portal #main .topic-products .buyer-list{gap:12px 28px}
+body.intent-portal #main .topic-insights{background:#f3f8fa;border-block:1px solid var(--portal-line)}
+body.intent-portal #main .topic-insights .buyer-list article{box-shadow:none;border-radius:0;background:none;border:0}
+body.intent-portal #main .buyer-proof{background:#fff;border:0}
+body.intent-portal #main .buyer-answers article{border:0;border-top:1px solid var(--portal-line);border-radius:0;background:none;box-shadow:none;padding-inline:0}
+body.intent-portal .contact-assistant{display:none!important}
+.material-topic{max-width:1160px;margin:auto;padding:36px 28px 68px;color:var(--portal-ink)}
+.material-topic h1{font-size:clamp(38px,5vw,65px);line-height:1.12;letter-spacing:-.038em;margin:22px 0 12px}
+.material-topic .material-lead{font-size:20px;max-width:72ch;color:var(--portal-muted);line-height:1.6}
+.material-topic .material-actions{display:flex;gap:14px;flex-wrap:wrap;margin:24px 0 38px}
+.material-topic .material-actions a{display:inline-flex;align-items:center;min-height:48px;padding:12px 18px;border:1px solid var(--portal-accent);border-radius:5px;color:var(--portal-accent);font-weight:600;text-decoration:none}
+.material-topic .material-actions a:first-child{color:#fff;background:var(--portal-accent)}
+.material-topic .material-sections{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:36px;border-top:1px solid var(--portal-line);padding-top:26px}
+.material-topic h2{color:var(--portal-ink);font-size:25px;line-height:1.25;margin:0 0 16px}
+.material-topic li{margin:0 0 11px;line-height:1.55}
+.material-topic .material-related a{display:block;font-weight:600;padding:10px 0;border-bottom:1px solid var(--portal-line);color:var(--portal-accent)}
+.material-topic .material-note{font-size:14px;color:var(--portal-muted);border-top:1px solid var(--portal-line);margin:30px 0 0;padding-top:20px}
+.material-insights{margin:36px 0;border-top:1px solid var(--portal-line);padding-top:24px}
+.material-insights a{color:var(--portal-accent);text-decoration:underline;display:block;margin:8px 0}
+@media(max-width:780px){body.intent-portal #top .buyer-hero-picture{width:100%;opacity:.16}body.intent-portal #top .buyer-hero-picture img{mask-image:linear-gradient(90deg,transparent,#000);object-position:right}body.intent-portal #main #portal-title{font-size:clamp(34px,8vw,48px)}body.intent-portal #top .hero-search-controls{height:58px}body.intent-portal #main .intent-focus{grid-template-columns:minmax(0,1fr)}.material-topic .material-sections{grid-template-columns:minmax(0,1fr)}.intent-result-row{align-items:start}.material-topic{padding:28px 20px 48px}}
+@media(max-width:420px){body.intent-portal #top .hero-search-form button[type=submit]{padding:0 12px;font-size:14px}body.intent-portal #top .hero-search-form #catalog-query{font-size:14px;padding-inline:10px}.intent-quick{gap:0 12px}.intent-quick a{font-size:12.5px}.intent-result-row{display:block}.intent-result-row span{display:block;text-align:left}}
+/* Related public surfaces keep the same editorial logic and typography. */
+.demand-page .demand-content{background:#fff}
+.demand-page .demand-grid{gap:0 40px;align-items:start}
+.demand-page .demand-card{background:transparent;border:0;border-bottom:1px solid #dce7ed;border-radius:0;padding:18px 0}
+.demand-page .demand-card-head{border:0;padding-bottom:0;margin-bottom:12px}
+.demand-page .demand-number{background:none;color:#526b7c;padding:4px 0;border-radius:0}
+.demand-page .demand-intake article,.demand-page .demand-foot{border:0;border-top:1px solid #dce7ed;border-radius:0;background:transparent;padding-inline:0}
+.demand-page .demand-card-actions{border-top:0;padding-top:0}
+.demand-page .demand-card-actions .button{background:transparent!important;color:#006d99!important;border:1px solid #006d99;border-radius:5px}
+.demand-page .demand-heading h2{color:#092c48;letter-spacing:-.025em}
+body:has(.material-topic) .contact-assistant{display:none!important}
+/* Explicitly reset legacy mobile search stacking, confirmed in visual dry run. */
+body.intent-portal #top .buyer-hero-picture{display:block}
+body.intent-portal #top .hero-search-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);align-items:stretch;overflow:visible}
+body.intent-portal #top .hero-search-form #catalog-query{width:100%;height:100%;min-height:0;border:0;border-radius:6px 0 0 6px}
+body.intent-portal #top .hero-search-form button[type=submit]{width:auto;min-width:84px;min-height:44px;margin:0;align-self:stretch;color:#fff}
+body.intent-portal #top .intent-quick a{color:#075477;text-decoration:underline;text-underline-offset:3px}
+body.intent-portal #top #sourcing-results .intent-action a{color:#fff;background:#006d99;border:1px solid #006d99}
+body.intent-portal #top #sourcing-results .intent-action a:hover{color:#fff;background:#00577a}
+body.intent-portal #top #sourcing-results .intent-result-row a{color:#075477}
+body.intent-portal #top #sourcing-results .matcher-request{color:white}
+@media(max-width:780px){body.intent-portal #top .buyer-hero-picture{width:100%;opacity:.11}body.intent-portal #top .buyer-hero-picture img{object-position:right;mask-image:linear-gradient(90deg,transparent,#000)}}
+@media(max-width:420px){body.intent-portal #top .hero-search-form button[type=submit]{padding:0 8px;min-width:70px;font-size:13px;gap:4px}body.intent-portal #top .hero-search-form button[type=submit] svg{width:16px;height:16px}}
+.material-topic .material-identifiers{display:flex;flex-wrap:wrap;gap:8px 24px;color:#4a6274;font-size:15px;line-height:1.5;margin:18px 0 0}
+.material-topic .material-identifiers strong{color:#092c48;margin-right:6px}
+.material-topic .material-identifiers a,.catalog-scope-link a{color:#006d99;font-weight:600;text-decoration:underline;text-underline-offset:3px}

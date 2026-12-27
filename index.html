@@ -19,7 +19,7 @@
   <script defer src="sourcing.js"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"LentoTech","url":"https://www.lentotech.com/","email":"info@lentotech.com","description":"Pharmaceutical intelligence, product sourcing and CDMO opportunity matching."}</script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="transfer-workbench.css"></head>
-<body class="buyer-home">
+<body class="buyer-home intent-portal">
   <a class="skip-link" href="#main" data-i18n="skipToContent">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="LentoTech home"><span class="brand-mark">L</span><span>Lento<span class="brand-light">Tech</span></span></a>
@@ -31,45 +31,26 @@
       <picture class="buyer-hero-picture"><source type="image/webp" srcset="sourcing-vials-960.webp 960w, sourcing-vials-1536.webp 1536w" sizes="(max-width: 850px) 100vw, 76vw"><img data-hero-image src="sourcing-vials.jpg" alt="" width="1536" height="1024" fetchpriority="high"></picture>
       <div class="buyer-wrap">
         <p class="buyer-kicker" data-i18n="landingEyebrow">Pharmaceutical sourcing &amp; CDMO</p>
-        <h1 id="portal-title" data-i18n="editorialTitle">Your pharmaceutical sourcing partner.</h1>
-        <p data-i18n="editorialLead">Tell LentoTech your product requirements. We coordinate sourcing, technical support and commercial proposals.</p>
-        <div class="role-console">
-        <nav class="buyer-first-paths" aria-label="Choose a sourcing service" data-i18n-aria="buyerPathLabel">
-          <a href="#catalog-query" data-medical-icon="vial"><span data-i18n="buyerPathAPI">Source an API</span></a>
-          <a href="/services" data-medical-icon="flask"><span data-i18n="buyerPathCDMO">Find a CDMO partner</span></a>
-          <a href="/procurement-demand" data-medical-icon="transfer"><span data-i18n="demandNav">Sourcing demands</span></a>
-        </nav>
-        <div class="buyer-search role-panel" id="api-panel">
-      <form class="hero-search-form" action="products.html" method="get"><label for="catalog-query" data-i18n="matcherLabel">Product name, CAS number or molecular formula</label><div class="hero-search-controls"><input id="catalog-query" type="search" name="q" placeholder="e.g. Agomelatine or 138112-76-2" autocomplete="off" maxlength="180" data-i18n-placeholder="matcherPlaceholder"><button type="submit"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><span data-i18n="matcherSubmit">Search</span></button></div></form>
-      <div class="buyer-examples"><span data-i18n="trySearch">Try</span><div data-sourcing-examples></div></div>
-      <div id="sourcing-results" class="sourcing-results" aria-live="polite" aria-atomic="false"></div>
-        </div>
-        <div class="role-panel project-path" id="partner-panel" hidden>
-          <p data-i18n="partnerPrompt">Share your development stage, dosage form and target scale.</p>
-          <a class="path-main" href="/contact?topic=CDMO%20project" data-i18n="partnerBrief">Start a CDMO inquiry</a>
-          <a href="/services#cdmo" data-i18n="partnerScope">Explore capabilities</a>
-        </div>
-        <div class="role-panel project-path" id="transfer-panel" hidden>
-          <p data-i18n="demandHomeText">Submit API or intermediate requirements to LentoTech. We coordinate sourcing, technical documentation and quotations.</p>
-          <a class="path-main" href="/procurement-demand" data-i18n="demandOpen">Explore sourcing requirements</a>
-          <a href="/contact?source=procurement-demand&amp;role=buy" data-i18n="demandBuy">Request a sourcing quote</a>
-        </div>
+        <h1 id="portal-title" data-i18n="editorialTitle">Find the right pharmaceutical materials.</h1>
+        <p data-i18n="editorialLead">From fermentation-derived APIs and intermediates to quality documentation and CDMO projects. One point of contact: LentoTech.</p>
+        <div class="intent-search" id="api-panel">
+          <form class="hero-search-form" action="products.html" method="get">
+            <label for="catalog-query" data-i18n="intentLabel">What are you looking for?</label>
+            <div class="hero-search-controls"><input id="catalog-query" type="search" name="q" placeholder="Product, CAS, COA, CDMO or industry topic" autocomplete="off" maxlength="180" data-i18n-placeholder="intentPlaceholder"><button type="submit"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><span data-i18n="matcherSubmit">Search</span></button></div>
+          </form>
+          <div class="intent-quick" aria-label="Sourcing and information pathways">
+            <a href="/procurement-demand" data-i18n="intentSource">Explore API &amp; intermediates</a><a href="/contact?intent=documents" data-i18n="quickDocs">Request documents</a><a href="/contact?topic=CDMO%20project" data-i18n="partnerBrief">Start a CDMO inquiry</a><a href="/news" data-i18n="newsNav">News &amp; insights</a>
+          </div>
+          <div id="sourcing-results" class="sourcing-results" aria-live="polite" aria-atomic="false"></div>
         </div>
       </div>
     </section>
-    <div class="route-band">
-      <div class="buyer-wrap">
-        <a href="/products" data-medical-icon="molecule"><strong data-entry-total></strong><span data-i18n="metricCatalog">Catalog entries</span></a>
-        <a href="/products#product-search" data-medical-icon="notebook"><strong data-cas-share></strong><span data-i18n="casCoverage">CAS coverage</span></a>
-        <button type="button" data-language-focus data-medical-icon="globe"><strong>5</strong><span data-i18n="languageCount">Interface languages</span></button>
-      </div>
-    </div>
-    <section class="buyer-wrap lt-service-card lt-home-workbench" aria-labelledby="lt-demand-title">
+    <section class="buyer-wrap lt-service-card lt-home-workbench intent-focus" aria-labelledby="lt-demand-title">
       <div>
-        <p class="lt-kicker" data-i18n="demandKicker">ONGOING SOURCING INTERESTS</p>
-        <h2 id="lt-demand-title" data-i18n="demandHomeTitle">Fermentation &amp; semi-synthetic procurement</h2>
-        <p data-i18n="demandHomeText">Submit API or intermediate requirements to LentoTech. We coordinate sourcing, technical documentation and quotations.</p>
-        <div class="home-focus-links" aria-label="Priority fermentation sourcing materials"><a href="/contact?source=procurement-demand&amp;role=buy&amp;product=Caspofungin%20acetate">Caspofungin acetate</a><a href="/contact?source=procurement-demand&amp;role=buy&amp;product=Micafungin%20sodium">Micafungin sodium</a><a href="/contact?source=procurement-demand&amp;role=buy&amp;product=Amphotericin%20B">Amphotericin B</a><a href="/contact?source=procurement-demand&amp;role=buy&amp;product=Nystatin">Nystatin</a><a href="/contact?source=procurement-demand&amp;role=buy&amp;product=Pneumocandin%20B0">Pneumocandin B0</a><a href="/contact?source=procurement-demand&amp;role=buy&amp;product=FR901379">FR901379</a></div>
+        <p class="lt-kicker" data-i18n="demandKicker">Fermentation &amp; semi-synthesis</p>
+        <h2 id="lt-demand-title" data-i18n="demandHomeTitle">From fermentation to pharmaceutical supply</h2>
+        <p data-i18n="demandHomeText">Explore key materials, their quality requirements and related sourcing routes.</p>
+        <div class="home-focus-links" aria-label="Priority fermentation sourcing materials"><a href="/material-caspofungin-acetate">Caspofungin acetate</a><a href="/material-micafungin-sodium">Micafungin sodium</a><a href="/material-amphotericin-b">Amphotericin B</a><a href="/material-nystatin">Nystatin</a><a href="/material-pneumocandin-b0">Pneumocandin B0</a><a href="/material-fr901379">FR901379</a></div>
       </div>
       <a class="lt-home-cta" href="/procurement-demand" data-i18n="demandOpen">Explore sourcing requirements</a>
     </section>
@@ -113,5 +94,6 @@
   </main>
   <footer class="portal-footer"><a class="brand" href="/" aria-label="LentoTech home">LentoTech</a><a href="mailto:info@lentotech.com">info@lentotech.com</a><a class="supplier-footer-link" href="/supplier-partners" data-i18n="supplierNav">Supplier procurement</a><span>© <span id="year"></span> LentoTech</span><span data-i18n="footerNote">Information is for business discussion and does not constitute regulatory or medical advice.</span></footer>
   <script type="application/json" id="sourcing-index">[]</script>
+  <script type="application/json" id="intent-index">[]</script>
 </body>
 </html>

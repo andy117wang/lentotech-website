@@ -34,6 +34,7 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
       return bad;
     });
     check(!result.length,label+' '+result.join(', '));
+    if(await page.locator('#catalog-query').count()){const size=await page.locator('.hero-search-form button[type=submit]').boundingBox();check(size&&size.height>=44&&size.width>=44,label+' usable search button');}
   };
   for(const w of [1440,1151,1080,768,390,320]){
     await go('',w);
@@ -46,7 +47,7 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
     }
   }
   await page.selectOption('#language','en');
-  for(const route of ['products','services','about','procurement-demand','news','contact','product-agomelatine']){
+  for(const route of ['products','services','about','procurement-demand','news','contact','product-agomelatine','material-pneumocandin-b0','material-micafungin-sodium']){
     for(const width of [1440,390]){
       await go(route,width);
       await layout(route+' '+width);
@@ -76,30 +77,45 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
   await page.selectOption('#language','en');
   await go('',1440);
   check(await page.locator('.lt-home-cta').evaluate(n=>getComputedStyle(n).color!==getComputedStyle(n).backgroundColor),'workbench contrast');
-  check(await page.locator('.buyer-first-paths [role=tab]').count()===3,'role tab count');
-  await page.locator('#api-panel-tab').focus();
-  await page.keyboard.press('ArrowRight');
-  check(await page.locator('#partner-panel').isVisible(),'keyboard CDMO tab');
-  await page.keyboard.press('Home');
-  check(await page.locator('#api-panel').isVisible(),'keyboard return');
+  check(await page.locator('.buyer-first-paths [role=tab]').count()===0,'traditional workbench tabs removed');
+  check(await page.locator('#catalog-query').count()===1,'unified search');
   await page.fill('#catalog-query','138112-76-2');
   check(await page.locator('.matcher-product').first().textContent()==='Agomelatine','CAS search');
   await shot('matched');
+  await page.fill('#catalog-query','135575-42-7');
+  check(await page.locator('#sourcing-results a[href="/material-pneumocandin-b0"]').count()===1,'scope material discovery');
+  await page.locator('#sourcing-results a[href="/material-pneumocandin-b0"]').click();
+  check(await page.locator('h1').textContent()==='Pneumocandin B0','material detail');
+  await shot('material-pneumocandin-desktop');
+  await page.locator('.material-actions a').nth(1).click();
+  await page.waitForFunction(()=>document.querySelector('#inquiry-form [name=product]')?.value==='Pneumocandin B0');
+  check(new URL(page.url()).searchParams.get('intent')==='documents','documents intent');
+  await go('',390);
+  await page.fill('#catalog-query','卡泊芬净 COA');
+  check(await page.locator('#sourcing-results a[href*="intent=documents"]').count()===1,'Chinese documents intent');
+  check((await page.locator('#sourcing-results a[href*="intent=documents"]').getAttribute('href')).includes('Caspofungin%20acetate'),'exact product document prefill');
+  check(await page.locator('#sourcing-results .intent-action a').evaluate(a=>getComputedStyle(a).color==='rgb(255, 255, 255)'),'document action contrast');
+  await shot('intent-mobile');
+  await page.fill('#catalog-query','7-ACA');
+  await page.locator('#sourcing-results a[href^="/procurement-demand?q="]').first().click();
+  check(await page.locator('#demand-query').inputValue()==='7-ACA','scope search prefilled');
+  check(await page.locator('.demand-card:visible').count()===1,'scope family result');
+  await go('',1440);
+  await page.fill('#catalog-query','We manufacture FR901379');
+  check(await page.locator('#sourcing-results a[href^="/supplier-partners"]').count()===1,'explicit supplier intent');
+  check(await page.locator('#sourcing-results a[href*="role=buy"]').count()===0,'supplier isolated');
+  await page.locator('#sourcing-results a[href^="/supplier-partners"]').click();
+  check(await page.locator('#inquiry-form [name=type]').inputValue()==='Supplier offer','supplier intent enters isolated intake');
+  check(await page.locator('#supplier-product').inputValue()==='FR901379','supplier known product prefill');
+  await go('',1440);
+  await page.fill('#catalog-query','latest news');
+  check(await page.locator('#sourcing-results .intent-result-row').count()>0,'related news searchable');
   await page.fill('#catalog-query','');
-  if(await page.locator('.buyer-first-paths [role=tab]').count()){
-    for(const i of [1,2,0]){
-      const tab=page.locator('.buyer-first-paths [role=tab]').nth(i);
-      await tab.click();
-      check(await tab.getAttribute('aria-selected')==='true','role tab '+i);
-      check(await page.locator('[role=tabpanel]:visible').count()===1,'single role panel '+i);
-      if(i===1)await shot('cdmo');
-    }
-  }
   await page.evaluate(()=>window.scrollTo(0,780));
   await page.waitForTimeout(180);
   check(await page.locator('body>header').evaluate(n=>n.getBoundingClientRect().height<=66),'compact header');
-  await page.locator('#partner-panel-tab').click();
-  await page.locator('#partner-panel .path-main').click();
+  await page.fill('#catalog-query','CDMO process development');
+  await page.locator('#sourcing-results a[href*="topic=CDMO"]').click();
   await page.waitForFunction(()=>document.querySelector('#inquiry-form [name=type]')?.value==='CDMO project');
   check(await page.locator('#inquiry-form [name=type]').inputValue()==='CDMO project','CDMO project inquiry type');
   await go('',390);

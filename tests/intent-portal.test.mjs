@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFile} from 'node:fs/promises';
+const source=f=>readFile(new URL('../'+f,import.meta.url),'utf8');
+test('trade intents preserve buyer and supplier separation, localized terms, and exact CAS',async()=>{
+ const root={};vm.runInNewContext(await source('sourcing.js'),{window:root,URLSearchParams});
+ const {intentQuery,intentMatches}=root.LentoSourcing;
+ for(const [query,kind,term] of [['卡泊芬净 COA','documents','Caspofungin'],['Pneumocandin B0 quote','quote','pneumocandin b0'],['We manufacture FR901379','supplier','we manufacture fr901379'],['CDMO process development','cdmo','cdmo process development'],['latest news','news',''],['need CAS 138112-76-2','quote','138112-76-2']]){
+   const q=intentQuery(query);assert.equal(q.kind,kind);assert.equal(q.term,term);
+ }
+ assert.notEqual(intentQuery('find a supplier for Pneumocandin B0').kind,'supplier');
+ const result=intentMatches([{name:'Pneumocandin B0'},{name:'FR901379'}],'10 kg pneumocandin b0','need 10 kg Pneumocandin B0');
+ assert.equal(result[0].item.name,'Pneumocandin B0');
+});
+test('landing source has single intent search and accessible independent supplier portal, no traditional role panels',async()=>{
+ const html=await source('index.html');assert.equal((html.match(/id="catalog-query"/g)||[]).length,1);assert.doesNotMatch(html,/role-console|buyer-first-paths|role-panel|role=supply/);
+ assert.match(html,/id="intent-index"/);assert.match(html,/href="\/supplier-partners"/);assert.match(html,/action="products.html"/);
+ for(const slug of ['pneumocandin-b0','fr901379','caspofungin-acetate','micafungin-sodium','amphotericin-b','nystatin'])assert.match(html,new RegExp('/material-'+slug));
+});
+test('material pages, canonical and GEO discovery derive from approved public scope',async()=>{
+ const {mkdtemp,copyFile,writeFile,rm}=await import('node:fs/promises');
+ const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const {execFile}=await import('node:child_process');const {promisify}=await import('node:util');
+ const dir=await mkdtemp(join(tmpdir(),'lento-intent-'));
+ try{
+  for(const file of ['build.mjs','news-content.js','404.html','index.html','news.html','products.html','services.html','about.html','manage.html','sitemap.xml','contact.html','procurement-demand.html','supplier-partners.html','llms.txt','robots.txt'])await copyFile(new URL('../'+file,import.meta.url),join(dir,file));
+  await writeFile(join(dir,'content.json'),JSON.stringify({products:[{id:'product-test',name:'Public example',cas:'123-45-6'},{id:'hidden',name:'PRIVATE-TEST',publication:'offline'}],news:[{id:'test',title:'Pneumocandin B0 research',date:'2026-12-26',url:'https://example.invalid/article'}]}));
+  await promisify(execFile)(process.execPath,[join(dir,'build.mjs')],{env:{...process.env,CF_PAGES_BRANCH:'codex/unified-website'}});
+  const read=f=>readFile(join(dir,'dist',f),'utf8'),home=await read('index.html'),index=JSON.parse(home.match(/id="intent-index">([^<]+)/)[1]),map=await read('sitemap.xml'),llms=await read('llms.txt');
+  assert.equal(index.scope.length,158);assert.equal(index.scope.filter(x=>x.cas).length,6);
+  for(const item of index.scope.filter(x=>x.cas)){
+   const page=await read(item.path.slice(1)+'.html');assert.ok(page.includes('rel="canonical" href="https://lentotech.com'+item.path+'"'));assert.ok(page.includes(item.cas));assert.match(page,/pubchem\.ncbi\.nlm\.nih\.gov\/compound\//);assert.ok(map.includes('<loc>https://lentotech.com'+item.path+'</loc>'));assert.ok(llms.includes('https://lentotech.com'+item.path));assert.doesNotMatch(page,/role=supply|PRIVATE-TEST/);
+  }
+  assert.match(await read('material-pneumocandin-b0.html'),/Pneumocandin B0 research/);
+ }finally{await rm(dir,{recursive:true,force:true})}
+});

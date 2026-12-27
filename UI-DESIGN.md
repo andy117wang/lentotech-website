@@ -87,3 +87,7 @@
 - 检查文本、控件和焦点的对比度，确认窄屏无整页横向溢出。宽表格如由后续内容引入，应验收局部滚动和可辨识提示。
 - 对比压缩后样式体积及网络请求数。用相同设备和网络条件检查 LCP 与 CLS，记录现场性能数据。
 - 合并后确认 Cloudflare 生产发布，并验证正式域名首页、目录、产品和联系入口返回新样式。实际询盘验证使用隔离测试。
+
+## Unified intent portal — 2026-12-27
+The homepage uses a pale scientific canvas, a controlled pharmaceutical illustration, navy typography, one primary search, short intent links and editorial sections. No role tabs, floating assistant on the home page or dashboard metrics. Public material and insight pages keep stable independent URLs; supplier intake uses a dedicated route with the same editorial language and no exposed buyer data.
+Dry-run gates: actual browser dimensions for search controls, readable document action, six viewport widths/five interface languages, real public scope/CAS matches, exact known product prefill, separate buyer/supplier roles, mock RFQ reconciliation, canonical sitemap/llms inclusion, and rollback via prior production commit.

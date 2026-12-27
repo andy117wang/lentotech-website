@@ -34,7 +34,7 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
       return bad;
     });
     check(!result.length,label+' '+result.join(', '));
-    if(await page.locator('#catalog-query').count()){const size=await page.locator('.hero-search-form button[type=submit]').boundingBox();check(size&&size.height>=44&&size.width>=44,label+' usable search button');}
+    if(await page.locator('#catalog-query').count()){const size=await page.locator('.hero-search-form button[type=submit]').boundingBox();check(size&&size.height>=44&&size.width>=44,label+' usable search button');check(!!await page.locator('.hero-search-form button[type=submit]').getAttribute('aria-label'),label+' accessible search label');}
   };
   for(const w of [1440,1151,1080,768,390,320]){
     await go('',w);

@@ -58,7 +58,7 @@
     pt:['Materiais de interesse','Informações do setor','Explorar material','Solicitar cotação','Solicitar documentos','Consultar projeto CDMO','Enviar capacidade de fornecimento em privado','Material não encontrado. Consulte a LentoTech.','Ver notícias','Escopo de fornecimento','Não implica disponibilidade confirmada.']
   };
   const copy=()=>labels[document.documentElement?.lang?.split('-')[0]]||labels.en;
-  const intentLink=(name,kind,base)=>{const url=base||'/contact?'+new URLSearchParams(name?{product:name}:{topic:'Supplier search'});return kind==='documents'?url+(url.includes('?')?'&':'?')+'intent=documents':url};
+  const intentLink=(name,kind,base)=>{const url=base||(name?'/contact?'+new URLSearchParams({product:name}):'/contact');return kind==='documents'?url+(url.includes('?')?'&':'?')+'intent=documents':url};
   function renderIntent(query){
     const parsed=intentQuery(query),t=copy();
     const action=(message,label,href)=>{const group=el('div','intent-action');if(message)group.append(el('p','',message));group.append(link(label,href));panel.append(group)};
@@ -69,7 +69,7 @@
     const catalog=intentMatches(index,parsed.term,query);
     const candidates=[...scope,...catalog];const exact=candidates.filter(x=>x.score>=90),distinct=rows=>[...new Map(rows.map(x=>[normalize(x.item.name),x.item])).values()];const selected=distinct(exact).length===1?distinct(exact)[0]:distinct(candidates).length===1?distinct(candidates)[0]:null;
     if(parsed.kind==='documents'||parsed.kind==='quote'){
-      action(selected?selected.name:t[7],parsed.kind==='documents'?t[4]:t[3],intentLink(selected?.name,parsed.kind,selected?.inquiry));
+      action(selected?selected.name:candidates.length?'':t[7],parsed.kind==='documents'?t[4]:t[3],intentLink(selected?.name,parsed.kind,selected?.inquiry));
     }
     if(parsed.kind!=='news'){
       group(t[0],scope.slice(0,5).map(({item})=>({label:item.name,href:item.path,meta:[item.cas?'CAS '+item.cas:'',item.category].filter(Boolean).join(' · ')})));

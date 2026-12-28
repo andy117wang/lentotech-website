@@ -44,3 +44,10 @@ CREATE TRIGGER IF NOT EXISTS muse_sandbox_guard_update BEFORE UPDATE ON muse_san
  OR NEW.quantity_band<>OLD.quantity_band OR NEW.requested_docs<>OLD.requested_docs OR NEW.due_date<>OLD.due_date
  OR NEW.coa_available<>OLD.coa_available OR NEW.created_at<>OLD.created_at
  BEGIN SELECT RAISE(ABORT,'invalid sandbox mutation'); END;
+
+-- Two fixed counters, no IPs, credentials, raw requests or personal records.
+CREATE TABLE IF NOT EXISTS muse_sandbox_rate (
+ actor TEXT PRIMARY KEY CHECK(actor IN ('muse','reviewer')),
+ minute INTEGER NOT NULL,
+ requests INTEGER NOT NULL CHECK(requests BETWEEN 1 AND 30)
+) STRICT;

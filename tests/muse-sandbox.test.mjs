@@ -29,14 +29,14 @@ function context(){
  const db=openSqlite();db.exec(schema);
  // SQLite executes the exact D1 queries and transaction triggers. No production DB or network.
  const d1={prepare(sql){return{bind(...params){const st=db.prepare(sql);return{async first(){return st.get(...params)||null},async all(){return {results:st.all(...params)}},async run(){return {meta:{changes:Number(st.run(...params).changes)}}}}}}}};
- const env={MUSE_QUEUE_MODE:'synthetic-v1',MUSE_SANDBOX_DB:d1,MUSE_SANDBOX_AGENT_TOKEN:agent,MUSE_SANDBOX_REVIEWER_TOKEN:reviewer};
+ const env={MUSE_QUEUE_MODE:'synthetic-v1',MUSE_SANDBOX_EXPIRES_AT:new Date(Date.now()+3600000).toISOString(),MUSE_SANDBOX_DB:d1,MUSE_SANDBOX_AGENT_TOKEN:agent,MUSE_SANDBOX_REVIEWER_TOKEN:reviewer};
  return{db,env,async request({role='reviewer',lane='buyer',body,query='',headers={},override={}}={}){const t=role==='agent'?agent:role==='reviewer'?reviewer:role;const request=new Request('https://example.test/api/muse-sandbox?lane='+lane+query,{method:body===undefined?'GET':'POST',headers:{...(t?{Authorization:'Bearer '+t}:{}),'Content-Type':'application/json',...headers},...(body===undefined?{}:{body:JSON.stringify(body)})});const r=await onRequest({request,env:{...env,...override}});return{status:r.status,body:await r.json(),headers:r.headers}}};
 }
 const seed=(c,fixture,lane='buyer')=>c.request({lane,body:{action:'seed',fixture}});
 const change=(c,action,task,role='agent',lane=task.lane)=>c.request({role,lane,body:{action,id:task.id,version:task.version}});
 const transition=async(c,task,action,role='agent')=>{const r=await change(c,action,task,role);assert.equal(r.status,200,JSON.stringify(r.body));return{...task,...r.body}};
 test('sandbox is fail-closed, separate from feedback, with distinct reviewer/agent roles',async()=>{const c=context();try{
- for(const override of [{MUSE_QUEUE_MODE:undefined},{MUSE_QUEUE_MODE:'production'},{MUSE_SANDBOX_DB:undefined},{MUSE_SANDBOX_REVIEWER_TOKEN:agent},{FEEDBACK_DB:c.env.MUSE_SANDBOX_DB}])assert.equal((await c.request({override})).status,404);
+ for(const override of [{MUSE_QUEUE_MODE:undefined},{MUSE_QUEUE_MODE:'production'},{MUSE_SANDBOX_EXPIRES_AT:undefined},{MUSE_SANDBOX_EXPIRES_AT:'2000-01-01T00:00:00Z'},{MUSE_SANDBOX_EXPIRES_AT:new Date(Date.now()+8*86400000).toISOString()},{MUSE_SANDBOX_DB:undefined},{MUSE_SANDBOX_REVIEWER_TOKEN:agent},{FEEDBACK_DB:c.env.MUSE_SANDBOX_DB}])assert.equal((await c.request({override})).status,404);
  for(const role of ['','wrong_token', 'x'.repeat(36)])assert.equal((await c.request({role})).status,401);
  assert.equal((await c.request({role:'agent',body:{action:'seed',fixture:'RFQ_COMPLETE'}})).status,403);
  assert.equal((await c.request({body:{action:'seed',fixture:'RFQ_COMPLETE',email:'PII-SYNTHETIC'}})).status,400);
@@ -78,4 +78,16 @@ test('supplier-only lane never returns buyer records; cross-lane lookup/transiti
  assert.equal((await c.request({role:'agent',lane:'supplier',body:{action:'submit',id:s.id,version:s.version,price:'SYNTHETIC'}})).status,400);
  assert.equal((await c.request({lane:'supplier',body:{action:'seed',fixture:'X'.repeat(2100)}})).status,400);
  assert.equal((await c.request({lane:'supplier',body:{action:'seed',fixture:'SUPPLIER_ONLY'},headers:{'Content-Type':'text/plain'}})).status,400);
+ }finally{c.db.close()}});
+
+ test('credentials rotate, expire and enforce bounded per-role rate counters without unauthenticated DB writes',async t=>{const fixed=Date.now();t.mock.method(Date,'now',()=>fixed);const c=context();try{
+ const rotated='rotated-test-agent-token-00000000000000000000';
+ assert.equal((await c.request({role:'agent',override:{MUSE_SANDBOX_AGENT_TOKEN:rotated}})).status,401);
+ assert.equal(c.db.prepare('SELECT COUNT(*) AS n FROM muse_sandbox_rate').get().n,0);
+ assert.equal((await c.request({role:rotated,override:{MUSE_SANDBOX_AGENT_TOKEN:rotated}})).status,200);
+ const statuses=await Promise.all(Array.from({length:30},()=>c.request({role:'agent'})));
+ assert.equal(statuses.filter(x=>x.status===200).length,29);assert.equal(statuses.filter(x=>x.status===429).length,1);
+ const limited=statuses.find(x=>x.status===429);assert.ok(Number(limited.headers.get('retry-after'))>0);
+ assert.equal((await c.request({role:'reviewer'})).status,200);
+ assert.equal(c.db.prepare('SELECT COUNT(*) AS n FROM muse_sandbox_rate').get().n,2);
  }finally{c.db.close()}});

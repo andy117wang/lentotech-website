@@ -10,6 +10,10 @@ const tokenFormat=/^[A-Za-z0-9_-]{32,128}$/;
 const idFormat=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const laneFormat=/^(buyer|supplier)$/;
 const noData=()=>json({error:'Not found'},404);
+const activeExpiry=value=>{const stamp=Date.parse(value||'');const remaining=stamp-Date.now();return Number.isFinite(stamp)&&remaining>0&&remaining<=7*86400000};
+const reserveRate=(db,actor,minute)=>db.prepare(`INSERT INTO muse_sandbox_rate(actor,minute,requests) VALUES(?,?,1)
+ ON CONFLICT(actor) DO UPDATE SET minute=excluded.minute,requests=CASE WHEN muse_sandbox_rate.minute=excluded.minute THEN muse_sandbox_rate.requests+1 ELSE 1 END
+ WHERE muse_sandbox_rate.minute<>excluded.minute OR muse_sandbox_rate.requests<30 RETURNING requests`).bind(actor,minute).first();
 const roleFor=async(request,env)=>{
  const m=/^Bearer ([A-Za-z0-9_-]{32,128})$/.exec(request.headers.get('Authorization')||'');if(!m)return null;
  const digest=async t=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)));
@@ -25,11 +29,14 @@ const expectedResult=t=>!t.coa_available?'missing_coa':t.lane==='supplier'?'supp
 export async function handleMuseSandbox({request,env}){
  // Explicitly distinct binding and secrets; fail closed even for a repository writer.
  const db=env.MUSE_SANDBOX_DB;
- if(env.MUSE_QUEUE_MODE!=='synthetic-v1'||!db||db===env.FEEDBACK_DB||typeof env.MUSE_SANDBOX_AGENT_TOKEN!=='string'||typeof env.MUSE_SANDBOX_REVIEWER_TOKEN!=='string'||!tokenFormat.test(env.MUSE_SANDBOX_AGENT_TOKEN)||!tokenFormat.test(env.MUSE_SANDBOX_REVIEWER_TOKEN)||env.MUSE_SANDBOX_AGENT_TOKEN===env.MUSE_SANDBOX_REVIEWER_TOKEN)return noData();
+ if(env.MUSE_QUEUE_MODE!=='synthetic-v1'||!activeExpiry(env.MUSE_SANDBOX_EXPIRES_AT)||!db||db===env.FEEDBACK_DB||typeof env.MUSE_SANDBOX_AGENT_TOKEN!=='string'||typeof env.MUSE_SANDBOX_REVIEWER_TOKEN!=='string'||!tokenFormat.test(env.MUSE_SANDBOX_AGENT_TOKEN)||!tokenFormat.test(env.MUSE_SANDBOX_REVIEWER_TOKEN)||env.MUSE_SANDBOX_AGENT_TOKEN===env.MUSE_SANDBOX_REVIEWER_TOKEN)return noData();
  const role=await roleFor(request,env);if(!role)return json({error:'Unauthorized'},401);
  const url=new URL(request.url);const lane=url.searchParams.get('lane');
  if(!laneFormat.test(lane||'')||[...url.searchParams.keys()].some(k=>k!=='lane'&&k!=='audit')||url.searchParams.getAll('lane').length!==1||url.searchParams.getAll('audit').length>1)return json({error:'Invalid lane'},400);
  try{
+  // Authenticated role only; unauthenticated requests never query the isolated DB.
+  const minute=Math.floor(Date.now()/60000);const budget=await reserveRate(db,role,minute);
+  if(!budget)return Response.json({error:'Rate limit; retry later'},{status:429,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow','Retry-After':String(Math.max(1,60-Math.floor(Date.now()/1000)%60))}});
   if(request.method==='GET'){
    if(url.searchParams.has('audit')){if(role!=='reviewer')return json({error:'Forbidden'},403);const id=url.searchParams.get('audit');if(!idFormat.test(id||'')||!await selectTask(db,id,lane))return noData();const rows=await db.prepare('SELECT previous_status,next_status,task_version,actor,occurred_at FROM muse_sandbox_audit WHERE task_id=? ORDER BY task_version LIMIT 100').bind(id).all();return json({mode:'synthetic-only',audit:rows.results})}
    const records=await db.prepare(`SELECT ${columns} FROM muse_sandbox_task WHERE lane=? ORDER BY created_at DESC,id LIMIT 50`).bind(lane).all();return json({mode:'synthetic-only',lane,items:records.results});

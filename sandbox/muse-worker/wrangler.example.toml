@@ -1,0 +1,13 @@
+# Local template only; fill in separate sandbox account/DB IDs in an untracked deployment config.
+name = "lentotech-muse-sandbox"
+main = "worker.mjs"
+compatibility_date = "2026-12-28"
+workers_dev = true
+preview_urls = false
+[vars]
+MUSE_QUEUE_MODE = "synthetic-v1"
+# Set MUSE_SANDBOX_EXPIRES_AT to a UTC timestamp within seven days at provisioning.
+[[d1_databases]]
+binding = "MUSE_SANDBOX_DB"
+database_name = "lentotech-muse-sandbox"
+database_id = "REPLACE_WITH_ISOLATED_TEST_DATABASE_ID"

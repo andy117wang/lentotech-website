@@ -17,7 +17,7 @@
     function restore() {
       try {
         const items=JSON.parse(sessionStorage.getItem(storageKey));
-        if(Array.isArray(items))for(const pair of items.slice(0,5)){if(Array.isArray(pair)&&typeof pair[0]==='string'&&/^(?:cas:[0-9-]+|[/](?:catalog-|product-|material-|sourcing[/]))/.test(pair[0])&&typeof pair[1]==='string'&&pair[1].length<=200)chosen.set(pair[0],pair[1]);}
+        if(Array.isArray(items))for(const pair of items.slice(0,5)){if(Array.isArray(pair)&&typeof pair[0]==='string'&&/^(?:cas:[0-9-]+|[/](?:catalog-|product-|products[/]|material-|sourcing[/]))/.test(pair[0])&&typeof pair[1]==='string'&&pair[1].length<=200)chosen.set(pair[0],pair[1]);}
       }catch{}
       render();
     }

@@ -490,5 +490,25 @@
     "title": "Norfloxacin",
     "source": "https://pubchem.ncbi.nlm.nih.gov/compound/4539",
     "verified": "2026-12-28"
+  },
+  "66985-17-9": {
+    "cid": 16738693,
+    "title": "Ipratropium bromide",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/16738693",
+    "verified": "2026-12-28"
+  },
+  "name:ensifentrine": {
+    "cid": 9934746,
+    "title": "N-[2-[6,7-Dihydro-9,10-dimethoxy-4-oxo-2-[(2,4,6-trimethylphenyl)imino]-2H-pyrimido[6,1-a]isoquinolin-3(4H)-yl]ethyl]urea",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/9934746",
+    "verified": "2026-12-28",
+    "identity": "name-reference-only"
+  },
+  "name:asundexian": {
+    "cid": 135206011,
+    "title": "Asundexian",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/135206011",
+    "verified": "2026-12-28",
+    "identity": "name-reference-only"
   }
 }

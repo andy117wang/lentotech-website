@@ -1,7 +1,7 @@
 /* Small enhancements, independent of the native inquiry gateway. */
 (()=>{
   const search=document.querySelector('#catalog-query,#product-search');
-  if(search)document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search.focus();search.select();search.scrollIntoView({block:'center',behavior:'instant'})}});
+  if(search&&!document.querySelector('#global-spotlight'))document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search.focus();search.select();search.scrollIntoView({block:'center',behavior:'instant'})}});
   if(search&&search.id==='product-search'){
     const list=document.createElement('datalist');list.id='precision-catalog-suggestions';search.setAttribute('list',list.id);search.after(list);
     let scope=[];try{scope=JSON.parse(document.querySelector('#scope-search-index')?.textContent||'[]')}catch{}

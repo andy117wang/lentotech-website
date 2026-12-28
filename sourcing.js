@@ -48,7 +48,7 @@
   const tr=(key,fallback)=>typeof root.lentoTranslate==='function'?root.lentoTranslate(key,fallback):fallback;
   const el=(tag,cls,txt)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(txt!==undefined)node.textContent=txt;return node};
   const link=(label,href,cls)=>{const a=el('a',cls,label);a.href=href;return a};
-  const validDetail=item=>/^\/(catalog|product)-[a-z0-9-]+$/.test(item.path||'')?item.path:'/products';
+  const validDetail=item=>/^\/(?:catalog-|product-|products\/)[a-z0-9-]+$/.test(item.path||'')?item.path:'/products';
   const validInquiry=item=>String(item.inquiry||'').startsWith('/contact?')?item.inquiry:requestURL(item.name);
   const labels={
     en:['Sourcing materials','Related industry intelligence','Explore material','Request a quote','Request documents','Discuss a CDMO project','Submit supply capability privately','No matching material. Tell LentoTech what you need.','Open industry news','Material sourcing scope','No confirmed availability is implied.'],
@@ -73,7 +73,7 @@
       action(selected?selected.name:candidates.length?'':t[7],parsed.kind==='documents'?t[4]:t[3],intentLink(selected?.name,parsed.kind,selected?.inquiry));
     }
     if(parsed.kind!=='news'){
-      group(t[0],scope.slice(0,5).map(({item})=>({label:zh&&item.zh?item.zh:item.name,href:zh&&item.zhPath?item.zhPath:item.path,meta:[item.cas?'CAS '+item.cas:'',item.category].filter(Boolean).join(' · ')})));
+      group(t[0],scope.slice(0,5).map(({item})=>({label:zh&&item.zh?item.zh:item.name,href:zh&&item.zhPath?item.zhPath:item.path,meta:[item.cas?'CAS '+item.cas:'',(zh?String(item.category||'').split(' / ')[1]||String(item.category||'').split(' / ')[0]:String(item.category||'').split(' / ')[0])].filter(Boolean).join(' · ')})));
       group(tr('buyerCatalog','Catalog entries'),catalog.slice(0,4).map(({item,reason})=>({label:item.name,href:withCAS(validDetail(item),query),meta:[tr(reason,reason==='matchCAS'?'Exact CAS':'Catalog match'),item.cas?'CAS '+item.cas:''].filter(Boolean).join(' · ')})));
     }
     group(tr('spHeading','Explore by specialty'),specialties);

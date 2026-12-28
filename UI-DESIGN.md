@@ -1,5 +1,10 @@
 # LentoTech 公开网站视觉规范
 
+## 2026-12-28 Editorial Bento / Apple-inspired
+
+采用 #FFFFFF / #F5F5F7 / #1D1D1F / #6E6E73 / #111318 / #0071E3；editorial.css 统一公共导航、页脚、Spotlight、胶囊CTA、无框展台和双栏产品详情。全局检索只使用 public-search.json 内的已公开产品、寻源物料与CDMO专题。product-url-map.json 固化72个产品语义路径，旧地址在 _redirects 中逐一301，原产品ID、管理数据、询单、382项寻源保持不变；旧生成文件留作兼容诊断。分子图仅通过已核实的PubChem名称/CAS/CID，未确认使用标注通用图标；无CAS品种仅标记名称参考结构。
+
+
 ## 2026-12-28 Precision Life-Science 升级
 
 以 precision.css 为最终公共设计层，采用 #0B1F3A / #1D5FA7 / #F8FAFC / #0F172A / #475569 / #E2E8F0，数值使用等宽字体。首页以搜索和五类合作能力、100 t/mo 发酵参考值为主；保留原管理数据、产品 ID、382 项寻源范围、旧网址及询单双队列，不将询单规模视为真实可交付产能。公开分子图由 PubChem CAS 与名称同义词及唯一 CID 核验后，用 RDKit.js 离线渲染为 SVG；molecule-index.json 保留 CID、来源、核验日期；未确认身份、混合物或冲突 CAS 不绘制。新闻编辑展示聚焦生产、API、GMP、CDMO 和供应链，原始历史存档保留。SEO 路径保留；/sourcing/fermentation/ 永久跳转。新增隐私信息及使用说明，实际法律主体和监管资格按项目核实。

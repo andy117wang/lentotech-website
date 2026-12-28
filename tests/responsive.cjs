@@ -17,7 +17,8 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
     const u=new URL(route.request().url());
     if(u.hostname!=='lentotech.com'||route.request().method()!=='GET')return route.abort();
     let file=path.join(root,u.pathname==='/'?'index.html':u.pathname);
-    if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');
+    if(!path.extname(file)&&fs.existsSync(file+'.html'))file+='.html';
+    else if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');
     else if(!path.extname(file))file+='.html';
     return file.startsWith(root+'/')&&fs.existsSync(file)? route.fulfill({path:file}):route.fulfill({status:404,body:''});
   });
@@ -48,11 +49,11 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
     }
   }
   await page.selectOption('#language','en');
-  for(const route of ['products','services','about','procurement-demand','news','contact','product-agomelatine','material-pneumocandin-b0','material-micafungin-sodium']){
+  for(const route of ['products','services','about','procurement-demand','news','contact','products/agomelatine','material-pneumocandin-b0','material-micafungin-sodium']){
     for(const width of [1440,1024,768,390]){
       await go(route,width);
       await layout(route+' '+width);
-      await shot(route+'-'+width);
+      await shot(route.replace(/\//g,'-')+'-'+width);
     }
   }
   await go('procurement-demand',390);
@@ -138,7 +139,7 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
       if(width===390||width===1440)await shot('geo-'+route.replace(/\//g,'-')+'-'+width);
     }
   }
-  await go('',390);await page.selectOption('#language','en');await page.keyboard.press('Control+k');check(await page.locator('#catalog-query').evaluate(x=>document.activeElement===x),'home keyboard search');
+  await go('',390);await page.selectOption('#language','en');await page.keyboard.press('Control+k');check(await page.locator('#spotlight-query').evaluate(x=>document.activeElement===x),'global Spotlight keyboard search');await page.fill('#spotlight-query','Amphotericin B');await page.locator('#global-spotlight a[href="/material-amphotericin-b"]').first().waitFor({state:'visible'});await page.keyboard.press('Escape');await page.locator('#global-spotlight').waitFor({state:'hidden'});check(!await page.locator('#global-spotlight').isVisible(),'Spotlight closes by Escape');
   await page.locator('.featured-molecule .quote-add').first().click();check(await page.locator('.quote-bar:visible').count()===1,'home inquiry tray');await page.locator('.quote-bar a').click();check(new URL(page.url()).searchParams.getAll('item').length===1,'home multi-inquiry prefill');
   await go('',390);await page.locator('.quote-bar button').click();
   await go('',390);

@@ -161,3 +161,14 @@ body main.news-article {width:min(760px,88%)}
 #main.news-article .buyer-note h2 {font:620 23px/1.3 var(--press-font);letter-spacing:-.02em;margin:0}
 #main.news-article .buyer-note p {margin:10px 0 14px;line-height:1.55}
 #main.news-article.digest-article h1 {font-size:clamp(31px,4vw,48px);text-wrap:pretty;overflow-wrap:anywhere}
+
+/* A missing source photograph never creates a vacant panel or an invented cover. */
+.press-feature:not(:has(.source-cover)){grid-template-columns:minmax(0,1fr)}
+.press-feature:not(:has(.source-cover)) .press-copy{max-width:1100px;padding:clamp(24px,4vw,64px)}
+.press-art.source-cover .source-cover-credit{position:absolute;bottom:0;left:0;right:0;padding:7px 12px;background:rgba(5,22,38,.84);color:#fff;font-size:12px;line-height:1.3}
+.digest-source .source-cover{margin:12px 0 0!important;max-width:500px;aspect-ratio:16/9!important}
+.press-tile:not(:has(.source-cover)){min-height:150px;justify-content:center}
+
+.press-row>.source-cover{width:140px;min-width:100px;aspect-ratio:16/10;flex:none;border-radius:6px}
+.press-row>.source-cover .source-cover-credit{font-size:10px;padding:3px 6px}
+@media(max-width:540px){.press-row>.source-cover{width:90px;min-width:80px}.press-row>.source-cover .source-cover-credit{font-size:9px}}

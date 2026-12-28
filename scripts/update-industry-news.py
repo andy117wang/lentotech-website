@@ -4,12 +4,13 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from html import unescape
+from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
 import subprocess
 import sys
-from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit, unquote, parse_qs
 from xml.etree import ElementTree as ET
 from zoneinfo import ZoneInfo
 
@@ -194,14 +195,108 @@ def additions(archive, edition, items):
     return result
 
 
+# Original article social preview only. Never infer a cover from a headline,
+# reuse a different article's image, download third-party stock, or use a default logo.
+COVER_HOSTS = {
+    'FDA': ('www.fda.gov', {'www.fda.gov'}),
+    'EMA': ('www.ema.europa.eu', {'www.ema.europa.eu'}),
+    'NMPA': ('english.nmpa.gov.cn', {'english.nmpa.gov.cn'}),
+    'MHRA': ('www.gov.uk', {'assets.publishing.service.gov.uk'}),
+    'PR Newswire': ('www.prnewswire.com', {'mma.prnewswire.com','mmx.prnewswire.com'}),
+    'GlobeNewswire': ('www.globenewswire.com', {'ml.globenewswire.com','www.globenewswire.com'}),
+    'BioSpace': ('www.biospace.com', {'static.biospace.com'}),
+}
+REJECT_COVER = re.compile(r'logo|social[-_]?graphic|default[-_]?image|placeholder|favicon|generic[-_]?social|share[-_]?default|istock|getty|shutterstock|stock photo|adobe[-_ ]?stock|unsplash|untitled[-_ ]?design|EMA_building|StandardGuidanceGraphic|illustration|3d render|concept|watermark',re.I)
+
+class CoverMeta(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.meta = {}
+        self.title = []
+        self.in_title = False
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == 'title': self.in_title = True
+        if tag == 'meta':
+            key = a.get('property') or a.get('name')
+            value = a.get('content')
+            if key and value: self.meta.setdefault(key.lower(), value.strip())
+    def handle_endtag(self, tag):
+        if tag == 'title': self.in_title = False
+    def handle_data(self, data):
+        if self.in_title: self.title.append(data)
+
+def safe_https(value, hosts):
+    try:
+        u = urlsplit(value)
+        return u.scheme == 'https' and u.netloc in hosts and not u.fragment and len(value) <= 1800 and not re.search(r'[\s<>"\\]', value)
+    except ValueError:
+        return False
+
+def preview_from_page(row, payload):
+    hosts = COVER_HOSTS.get(row['source'])
+    if not hosts or not safe_https(row['url'], {hosts[0]}): return None
+    p = CoverMeta(); p.feed(payload.decode('utf-8','replace'))
+    m = p.meta
+    # OG title may differ from the abbreviated editorial headline. Source URL is still
+    # bound to the article, but a challenge or error page must not produce an image.
+    if not (m.get('og:title') or ''.join(p.title).strip()) or re.search(r'access denied|just a moment|page not found|captcha', ''.join(p.title), re.I): return None
+    raw = m.get('og:image:secure_url') or m.get('og:image') or m.get('twitter:image')
+    if not raw: return None
+    candidate = urljoin(row['url'], raw)
+    alt = (m.get('og:image:alt') or m.get('twitter:image:alt') or '').strip()[:240]
+    if not safe_https(candidate, hosts[1]) or REJECT_COVER.search(unquote(candidate)+' '+alt): return None
+    if row['source'] == 'BioSpace':
+        if not alt: return None
+        nested = parse_qs(urlsplit(candidate).query).get('url',[])
+        if len(nested) != 1 or not safe_https(nested[0],{'k1-prod-biospace.s3.us-east-2.amazonaws.com'}): return None
+    # Only publisher-designated article preview assets, not tracking pixels or SVG.
+    if not re.search(r'\.(?:jpe?g|png|webp)(?:$|[?&])', unquote(candidate), re.I): return None
+    try:
+        if any(int(m[k]) < 240 for k in ('og:image:width','og:image:height') if m.get(k)): return None
+    except ValueError: return None
+    return dict(url=candidate, alt=alt, article=row['url'])
+
+def fetch_cover(row):
+    hosts = COVER_HOSTS.get(row['source'])
+    if not hosts or not safe_https(row['url'], {hosts[0]}): return None
+    try:
+        page = subprocess.check_output(['curl','-q','-fsS','--proto','=https','--max-time','15','--max-filesize','4000000','--user-agent','LentoTech-News/1.0 (+https://lentotech.com/news)','--write-out','\n%{http_code}',row['url']],stderr=subprocess.DEVNULL)
+        if not page.endswith(b'\n200'): return None
+        cover = preview_from_page(row,page[:-4])
+        if not cover: return None
+        # Verify a bounded response and real image MIME, not an HTML error. No redirects.
+        head = subprocess.check_output(['curl','-q','-fsSI','--proto','=https','--max-time','10','--write-out','\n%{http_code}',cover['url']],stderr=subprocess.DEVNULL).decode('latin1')
+        if not head.endswith('\n200') or not re.search(r'^content-type:\s*image/(?:jpeg|png|webp)\b',head,re.I|re.M): return None
+        return cover
+    except (OSError,ValueError,subprocess.CalledProcessError): return None
+
+def enrich_covers(stories):
+    if not stories: return 0
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(fetch_cover,stories))
+    count = 0
+    for row,cover in zip(stories,results):
+        if cover:
+            row['cover'] = cover
+            count += 1
+    print(f'Original covers: {count}/{len(stories)} verified. No cover means text-only.')
+    return count
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=date.fromisoformat, default=datetime.now(ZoneInfo("Asia/Shanghai")).date())
     parser.add_argument('--collector',type=Path)
+    parser.add_argument('--backfill-covers',action='store_true',help='Verify original cover metadata for the most recent 30 editions without changing headlines')
     parser.add_argument('--check-collector',action='store_true',help='Require a current verified feed and simulate a fresh edition without writing')
     args = parser.parse_args()
     path = ROOT / "industry-news.json"
     archive = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    if args.backfill_covers:
+        rows = [row for issue in archive[:30] for row in issue['stories'] if not row.get('cover')]
+        if enrich_covers(rows):
+            path.write_text(json.dumps(archive,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+        return
     checked = read_collector(args.collector,args.date)
     current = next((i for i in archive if i['date']==args.date.isoformat()),None)
     if args.check_collector:
@@ -232,6 +327,7 @@ def main():
     if not stories:
         print("No eligible unpublished stories.")
         return
+    enrich_covers(stories)
     now = datetime.now(ZoneInfo('Asia/Shanghai'))
     stamp = now.isoformat(timespec='seconds') if args.date == now.date() else None
     if current:

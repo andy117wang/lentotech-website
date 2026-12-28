@@ -270,7 +270,12 @@
         "source": "FDA",
         "title": "Digital Health Technologies (DHTs) for Drug Development",
         "url": "https://www.fda.gov/science-research/science-and-research-special-topics/digital-health-technologies-dhts-drug-development",
-        "date": "2026-12-18"
+        "date": "2026-12-18",
+        "cover": {
+          "url": "https://www.fda.gov/files/Framework%20for%20DHT.jpg",
+          "alt": "",
+          "article": "https://www.fda.gov/science-research/science-and-research-special-topics/digital-health-technologies-dhts-drug-development"
+        }
       },
       {
         "source": "FDA",
@@ -399,7 +404,12 @@
         "source": "FDA",
         "title": "GDUFA III Reauthorization",
         "url": "https://www.fda.gov/industry/generic-drug-user-fee-amendments/gdufa-iii-reauthorization",
-        "date": "2026-12-15"
+        "date": "2026-12-15",
+        "cover": {
+          "url": "https://www.fda.gov/files/GDUFA-III.png",
+          "alt": "",
+          "article": "https://www.fda.gov/industry/generic-drug-user-fee-amendments/gdufa-iii-reauthorization"
+        }
       },
       {
         "source": "FDA",
@@ -453,7 +463,12 @@
         "source": "EMA",
         "title": "Multi-agency report emphasises need for sustained action on antimicrobial use to tackle resistance",
         "url": "https://www.ema.europa.eu/en/news/multi-agency-report-emphasises-need-sustained-action-antimicrobial-use-tackle-resistance",
-        "date": "2026-12-15"
+        "date": "2026-12-15",
+        "cover": {
+          "url": "https://www.ema.europa.eu/sites/default/files/styles/ema_smp_opengraph/public/2024-02/2024-02_JIACRA%20report-3-_WEB_Square.png.webp?itok=4_gs8TWH",
+          "alt": "JIACRA IV report",
+          "article": "https://www.ema.europa.eu/en/news/multi-agency-report-emphasises-need-sustained-action-antimicrobial-use-tackle-resistance"
+        }
       },
       {
         "source": "EMA",
@@ -555,7 +570,12 @@
         "source": "FDA",
         "title": "Rare Disease Drug Approvals",
         "url": "https://www.fda.gov/about-fda/accelerating-rare-disease-cures-arc-program/rare-disease-drug-approvals",
-        "date": "2026-12-11"
+        "date": "2026-12-11",
+        "cover": {
+          "url": "https://www.fda.gov/files/ond-arc-program-rare-disease-drug-approvals.jpg",
+          "alt": "",
+          "article": "https://www.fda.gov/about-fda/accelerating-rare-disease-cures-arc-program/rare-disease-drug-approvals"
+        }
       },
       {
         "source": "EMA",
@@ -585,7 +605,12 @@
         "source": "EMA",
         "title": "EMA Management Board: highlights of December 2026 meeting",
         "url": "https://www.ema.europa.eu/en/news/ema-management-board-highlights-december-2026-meeting",
-        "date": "2026-12-11"
+        "date": "2026-12-11",
+        "cover": {
+          "url": "https://www.ema.europa.eu/sites/default/files/styles/ema_smp_opengraph/public/2026-06/2026_ManagementBoard_WEB.png.webp?itok=3p1XQs-3",
+          "alt": "EMA's management board members in meeting",
+          "article": "https://www.ema.europa.eu/en/news/ema-management-board-highlights-december-2026-meeting"
+        }
       },
       {
         "source": "EMA",
@@ -711,13 +736,23 @@
         "source": "FDA",
         "title": "Rare Disease News & Events",
         "url": "https://www.fda.gov/about-fda/accelerating-rare-disease-cures-arc-program/rare-disease-news-events",
-        "date": "2026-12-07"
+        "date": "2026-12-07",
+        "cover": {
+          "url": "https://www.fda.gov/files/ond-arc-program-news-events.jpg",
+          "alt": "",
+          "article": "https://www.fda.gov/about-fda/accelerating-rare-disease-cures-arc-program/rare-disease-news-events"
+        }
       },
       {
         "source": "EMA",
         "title": "New report provides first EU-level analysis of antimicrobial use by animal species",
         "url": "https://www.ema.europa.eu/en/news/new-report-provides-first-eu-level-analysis-antimicrobial-use-animal-species",
-        "date": "2026-12-07"
+        "date": "2026-12-07",
+        "cover": {
+          "url": "https://www.ema.europa.eu/sites/default/files/styles/ema_smp_opengraph/public/2025-12/2025-12_ESUAvet%20report_WEB_Square.png.webp?itok=AV7qjUs0",
+          "alt": "ESAUvet annual report chicken",
+          "article": "https://www.ema.europa.eu/en/news/new-report-provides-first-eu-level-analysis-antimicrobial-use-animal-species"
+        }
       },
       {
         "source": "BioSpace",
@@ -783,7 +818,12 @@
         "source": "BioSpace",
         "title": "Almost every new drug approved from 2010-24 had NIH backing: Report",
         "url": "https://www.biospace.com/policy/almost-every-new-drug-approved-from-2010-24-had-nih-backing-report",
-        "date": "2026-12-04"
+        "date": "2026-12-04",
+        "cover": {
+          "url": "https://static.biospace.com/dims4/default/96ff3fa/2147483647/strip/true/crop/622x350+1+0/resize/1440x810!/quality/90/?url=https%3A%2F%2Fk1-prod-biospace.s3.us-east-2.amazonaws.com%2Fbrightspot%2Flegacy%2FBioSpace-Assets%2F8E30D4CA-A6B3-4840-8916-0BF5998BC7CB.jpg",
+          "alt": "Bethesda, Maryland 09/12/2020: View of the main historical building (Building 1) of the National Institutes of Health (NIH) inside Bethesda campus. U.S. Public Health Service seal is seen on top of it",
+          "article": "https://www.biospace.com/policy/almost-every-new-drug-approved-from-2010-24-had-nih-backing-report"
+        }
       },
       {
         "source": "BioSpace",
@@ -813,7 +853,12 @@
         "source": "EMA",
         "title": "EMA recommends first veterinary therapeutic vaccine for EU-wide authorisation",
         "url": "https://www.ema.europa.eu/en/news/ema-recommends-first-veterinary-therapeutic-vaccine-eu-wide-authorisation",
-        "date": "2026-12-04"
+        "date": "2026-12-04",
+        "cover": {
+          "url": "https://www.ema.europa.eu/sites/default/files/styles/ema_smp_opengraph/public/2026-12/slider_horse.png.webp?itok=3Tp0J5Cy",
+          "alt": "A rider on a horse",
+          "article": "https://www.ema.europa.eu/en/news/ema-recommends-first-veterinary-therapeutic-vaccine-eu-wide-authorisation"
+        }
       },
       {
         "source": "BioSpace",
@@ -849,7 +894,12 @@
         "source": "EMA",
         "title": "EMA welcomes publication of new EU pharmaceutical legislation",
         "url": "https://www.ema.europa.eu/en/news/ema-welcomes-publication-new-eu-pharmaceutical-legislation",
-        "date": "2026-12-03"
+        "date": "2026-12-03",
+        "cover": {
+          "url": "https://www.ema.europa.eu/sites/default/files/styles/ema_smp_opengraph/public/2025-12/2025-12_NPL_WEB_slider.png.webp?itok=a434vPMK",
+          "alt": "Decorative image of medicine pills",
+          "article": "https://www.ema.europa.eu/en/news/ema-welcomes-publication-new-eu-pharmaceutical-legislation"
+        }
       },
       {
         "source": "BioSpace",
@@ -873,7 +923,12 @@
         "source": "FDA",
         "title": "FDA Rare Disease Framework Initiative Public Meeting - 10/28/2026",
         "url": "https://www.fda.gov/news-events/fda-meetings-conferences-and-workshops/fda-rare-disease-framework-initiative-public-meeting-10282026",
-        "date": "2026-12-02"
+        "date": "2026-12-02",
+        "cover": {
+          "url": "https://www.fda.gov/files/rarediseaseframework.png",
+          "alt": "",
+          "article": "https://www.fda.gov/news-events/fda-meetings-conferences-and-workshops/fda-rare-disease-framework-initiative-public-meeting-10282026"
+        }
       },
       {
         "source": "FDA",
@@ -1011,7 +1066,12 @@
         "source": "EMA",
         "title": "Use of GLP-1 medicines shifts towards obesity treatment in Europe, new study shows",
         "url": "https://www.ema.europa.eu/en/news/use-glp-1-medicines-shifts-towards-obesity-treatment-europe-new-study-shows",
-        "date": "2026-11-27"
+        "date": "2026-11-27",
+        "cover": {
+          "url": "https://www.ema.europa.eu/sites/default/files/styles/ema_smp_opengraph/public/2026-11/2026-11_GLP-1%20DARWIN%20EU%20study_slider.png.webp?itok=nadfGe-N",
+          "alt": "White bathroom scale and measuring tape on a yellow background.",
+          "article": "https://www.ema.europa.eu/en/news/use-glp-1-medicines-shifts-towards-obesity-treatment-europe-new-study-shows"
+        }
       },
       {
         "source": "EMA",

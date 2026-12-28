@@ -167,6 +167,6 @@ export function appleTrust(h,path,all,m,focus){const zh=path.startsWith('/zh/'),
    h=h.replace(/(<section class="(?:swiss|lt)-dossier"><h2>[^<]+<\/h2><dl>)([\s\S]*?)(<\/dl>)/,(_,start,rows,end)=>
      start+rows.replace(/<dt>[^<]*<\/dt><dd>([^<]*)<\/dd>/g,(row,value)=>value&&hero.includes('<dd>'+value+'</dd>')?'':row)+end);
  }
- if(!zh)h=h.replace(/(<a data-static-lang="zh"[^>]*>)中文(<\/a>)/g,'$1ZH$2');h=h.replace(/(<nav id="primary-links"[^>]*>[\s\S]*?)(<\/nav>)/,'$1'+A(L(zh,'/contact'),t('Request quote','提交询单'),'mobile-inquiry-link')+'$2');return graph(h,path,r,m,zh).replace(/\bswiss-([a-z-]+)/g,'lt-$1');
+ h=h.replace(/(<nav id="primary-links"[^>]*>[\s\S]*?)(<\/nav>)/,'$1'+A(L(zh,'/contact'),t('Request quote','提交询单'),'mobile-inquiry-link')+'$2');return graph(h,path,r,m,zh).replace(/\bswiss-([a-z-]+)/g,'lt-$1');
 }
 export function facts(all,focus,m){const rows=[...all].map(([p,r])=>{r={...r,...(focus.get(p)||{})};const ty=focusType(r);return '| '+[proper(r),r.cas||'Form-specific',ty[0],ty[4],'COA and applicable dossier scope reviewed per project',O+p].map(x=>String(x).replaceAll('|','/')).join(' | ')+' |'});return '\n## Material identity and qualification facts\n| Material | CAS | Platform | Technical evaluation focus | Dossier coordination | Canonical URL |\n|---|---|---|---|---|---|\n'+rows.join('\n')+'\n\n## Procurement questions\n'+procurementQA.map(([a,b])=>'### '+a+'\n'+b).join('\n\n')+'\n'}

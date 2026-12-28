@@ -99,7 +99,10 @@
   }
   function render(){
     const query=input.value.trim(),key=compact(query);panel.replaceChildren();
-    if(key.length<2)return;
+    if(key.length<2){
+      if(query)panel.append(el('p','',document.documentElement?.lang?.startsWith('zh')?'请至少输入两个字符。':'Enter at least two characters.'));
+      return;
+    }
     if(!intent)loadIntent();const matches=rankProducts(index,query);if(intent&&(intentQuery(query).hasIntent||!matches.length)){renderIntent(query);return}const status=el('div','matcher-status');status.append(el('strong','',String(matches.length)),el('span','',matches.length===1 ? tr('matcherSingle','catalog match') : tr('matcherResults','catalog matches')));panel.append(status);
     if(!matches.length){const empty=el('div','matcher-empty');empty.append(el('p','',tr('matcherNoMatch','No catalog match found. We can review your requirement without claiming supply.')),link(tr('matcherRequest','Send a sourcing request ↗'),withCAS(requestURL(query),query),'matcher-request'));panel.append(empty);return}
     const grid=el('div','matcher-results-list');

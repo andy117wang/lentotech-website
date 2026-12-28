@@ -42,7 +42,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
       <img class="crystal-art" src="/specialty-crystals.webp" srcset="/specialty-crystals-960.webp 960w, /specialty-crystals.webp 1650w" sizes="100vw" alt="" width="1650" height="717" fetchpriority="high">
       <div class="wrap">
         <h1 id="portal-title">${t('Source APIs and<br>intermediates<br>from China.','中国原料药与<br>中间体寻源')}</h1>
-        <p>${t('Our Shanghai team connects pharmaceutical buyers with Chinese manufacturers and coordinates samples, quality documents and CDMO projects.','兰途科技立足上海，为制药企业对接中国生产商，协调样品、质量文件与 CDMO 项目。')}</p>
+        <p>${t('Our Shanghai team connects you with Chinese manufacturers and coordinates samples, quality documents and CDMO projects.','兰途科技立足上海，为制药企业对接中国生产商，协调样品、质量文件与 CDMO 项目。')}</p>
         <div class="lead-actions">${link('/products',t('Explore products','浏览产品'),'lead-link')}${link('/services',t('CDMO services ›','CDMO 服务 ›'))}</div>
       </div>
     </section>
@@ -51,9 +51,9 @@ export function home(html, zh, all, focus, molecules, cnName) {
         <p><span data-product-count>${all.size}</span> ${t('catalog entries','项物料')} · ${link('/contact?topic=Supplier%20search',t('Request an unlisted product','委托目录外寻源'))}</p>
       </div>
       <form class="hero-search-form" action="${local('/products')}" method="get" role="search">
-        <label class="sr-only" for="catalog-query">${t('Product name, CAS number or CDMO service','产品名称、CAS 号或 CDMO 服务')}</label>
+        <label class="sr-only" for="catalog-query">${t('Product name, CAS number or CDMO service','产品名称、CAS 号或 CDMO')}</label>
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
-        <input type="search" name="q" id="catalog-query" maxlength="160" autocomplete="off" placeholder="${t('Name, CAS number or CDMO service','名称、CAS 号或 CDMO 服务')}" aria-controls="sourcing-results">
+        <input type="search" name="q" id="catalog-query" maxlength="160" autocomplete="off" placeholder="${t('Name, CAS or CDMO','名称、CAS 号或 CDMO')}" aria-controls="sourcing-results">
         <button type="submit">${t('Search','搜索')}</button>
       </form>
       <div class="sourcing-results" id="sourcing-results" aria-live="polite"></div>
@@ -68,7 +68,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
       <div data-buyer-list class="selection-list">${rows}</div>
     </section>
     <section class="qualification"><div class="wrap">
-      <div><h2>${t('Before you qualify a supplier.','供应商评估，从核对资料开始。')}</h2>
+      <div><h2>${t('Supplier qualification checklist','供应商资质核查清单')}</h2>
         <p>${t('Use our checklist to compare the proposed manufacturing site, batch records and available regulatory documents against your market requirements.','使用采购方核查清单，对照目标市场要求，逐项核实拟供货生产场地、批次记录和可提供的注册文件。')}</p>
         <div class="lead-actions"><a class="lead-link" href="${pdf}">${t('Open checklist (PDF)','查看核查清单（PDF）')}</a>${link('/quality/',t('Quality & traceability ›','质量与追溯 ›'))}</div>
       </div>

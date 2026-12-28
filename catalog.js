@@ -15,12 +15,23 @@
   }
   document.addEventListener('click',addCatalogReferral);
 
+  const scopeResult=document.getElementById('scope-search-results'),scopeData=document.getElementById('scope-search-index');
+  let scope=[];try{if(scopeData)scope=JSON.parse(scopeData.textContent)}catch{}
+  function showScope(q){
+    if(!scopeResult)return 0;
+    const compact=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+    const term=compact(q),zh=document.documentElement?.lang?.startsWith('zh');
+    const found=term.length>=2&&!area.value&&!stage.value?scope.filter(x=>(!type.value||x.kind===type.value)&&[x.name,x.alias,x.cas,x.zh].some(v=>compact(v).includes(term))).slice(0,8):[];
+    scopeResult.replaceChildren();scopeResult.hidden=!found.length;
+    if(found.length){const h=document.createElement('p');h.textContent=zh?'匹配的寻源资料（不代表确认供货）':'Matching sourcing profiles (availability subject to confirmation)';scopeResult.append(h);const links=document.createElement('div');links.className='home-focus-links';for(const x of found){const a=document.createElement('a');a.href=zh&&x.zhPath?x.zhPath:x.path;a.textContent=(zh&&x.zh?x.zh:x.name)+' · CAS '+x.cas;links.append(a)}scopeResult.append(links)}
+    return found.length;
+  }
   function readLocation(){const params=new URLSearchParams(location.search);for(const [key,control] of Object.entries(controls))control.value=params.get(key)||''}
   function update(writeUrl=false){const q=search.value.trim().toLocaleLowerCase();const digits = /^\d{5,10}$/.test(q) ? q : '';
     let n=0;
     for(const card of cards){
       const cas = digits && card.querySelector?.('.cas')?.textContent.replace(/\D/g,'');
-      const show=(!q||card.dataset.search.includes(q)||(digits && digits === cas))&&(!type.value||card.dataset.kind===type.value)&&(!area.value||card.dataset.area===area.value)&&(!stage.value||card.dataset.stage===stage.value);card.hidden=!show;if(show)n++}const tr=(key,fallback)=>typeof window.lentoTranslate==='function'?window.lentoTranslate(key,fallback):fallback;count.textContent=n+' '+tr(n===1?'catalogCountOne':'catalogCountMany',n===1?'product':'products');empty.hidden=n!==0;const lead=empty.querySelector?.('a');if(lead)lead.href='/contact?'+new URLSearchParams({topic:'Supplier search',...(search.value.trim()?{product:search.value.trim().slice(0,180)}:{})}).toString();if(writeUrl){const url=new URL(location.href);for(const [key,control] of Object.entries(controls)){if(control.value.trim())url.searchParams.set(key,control.value.trim());else url.searchParams.delete(key)}history.replaceState(null,'',url)}}
+      const show=(!q||card.dataset.search.includes(q)||(digits && digits === cas))&&(!type.value||card.dataset.kind===type.value)&&(!area.value||card.dataset.area===area.value)&&(!stage.value||card.dataset.stage===stage.value);card.hidden=!show;if(show)n++}const tr=(key,fallback)=>typeof window.lentoTranslate==='function'?window.lentoTranslate(key,fallback):fallback;count.textContent=n+' '+tr(n===1?'catalogCountOne':'catalogCountMany',n===1?'product':'products');const scopeCount=showScope(q);empty.hidden=n!==0||scopeCount>0;const lead=empty.querySelector?.('a');if(lead)lead.href='/contact?'+new URLSearchParams({topic:'Supplier search',...(search.value.trim()?{product:search.value.trim().slice(0,180)}:{})}).toString();if(writeUrl){const url=new URL(location.href);for(const [key,control] of Object.entries(controls)){if(control.value.trim())url.searchParams.set(key,control.value.trim());else url.searchParams.delete(key)}history.replaceState(null,'',url)}}
   document.getElementById('clear-product-filters')?.addEventListener('click',()=>{for(const control of Object.values(controls))control.value='';update(true);search.focus()});
   readLocation();update();document.addEventListener('lento:language',()=>update());document.addEventListener('catalog:updated',()=>{cards=[...document.querySelectorAll('.catalog-card')];addOptions(type,'kind');addOptions(area,'area',document.getElementById('area-filter'));addOptions(stage,'stage',document.getElementById('stage-filter'));readLocation();update()});search.addEventListener('input',()=>update(true));for(const control of [type,area,stage])control.addEventListener('change',()=>update(true));window.addEventListener('popstate',()=>{readLocation();update()});
 })();

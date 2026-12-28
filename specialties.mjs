@@ -1,5 +1,6 @@
 import {mkdir,writeFile} from "node:fs/promises";
 import {join} from "node:path";
+import {moreMaterials,cnPath,enPath,servicePath} from "./fermentation-discovery.mjs";
 // Curated non-confidential sourcing examples and guidance, adapted from the Codex specialty prototype.
 const products=[
   [
@@ -129,6 +130,10 @@ const products=[
     ""
   ]
 ];
+for(const p of products){const match=moreMaterials.find(x=>x[0]===p[0]);if(match&&!p[2])p[2]=match[2]}
+const extraStart=products.length;
+products.push(...moreMaterials.map(([name,slug,cas,cid,formula,cn,aliases,kind])=>[name,cn,cas,/intermediate|material \/ intermediate/i.test(kind)?"INT":"API",aliases]));
+const extraSlugs=new Map(moreMaterials.map((p,i)=>[extraStart+i,p[1]]));
 const topics=[
   [
     "cdmo",
@@ -355,16 +360,17 @@ const topics=[
     ]
   ]
 ];
+topics[1][10].push(...moreMaterials.map((_,i)=>extraStart+i).filter(i=>!['7-aca','6-apa','cefovecin-sodium'].includes(extraSlugs.get(i))));
 const HOST='https://lentotech.com';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const json=s=>JSON.stringify(s).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
 export const specialtyPath=(slug='',zh=false)=>'/sourcing/'+(zh?'zh/':'')+(slug?slug+'/':'');
 const terms=[
  'cdmo|technology transfer|contract manufacturing|process development|技术转移|委托生产|工艺开发|受託製造',
- 'ferment(?:ation|ed)|echinocandins?|caspofungin|nystatin|micafungin|amphotericin|semi[- ]synthetic|发酵|半合成|卡泊芬净|米卡芬净|两性霉素|制霉菌素',
+ 'ferment(?:ation|ed)|echinocandins?|caspofungin|nystatin|micafungin|amphotericin|rifamycin|rifampicin|rifaximin|anidulafungin|natamycin|pimecrolimus|ascomycin|tacrolimus|dalbavancin|daptomycin|利福霉素|利福平|利福昔明|阿尼芬净|纳他霉素|吡美莫司|子囊霉素|他克莫司|达巴万星|达托霉素|semi[- ]synthetic|发酵|半合成|卡泊芬净|米卡芬净|两性霉素|制霉菌素',
  'inhalation|inhalers?|nebulis(?:er|ation)|nebuliz(?:er|ation)|budesonide|tiotropium|fluticasone|formoterol|吸入|雾化制剂|布地奈德|氟替卡松|噻托溴铵',
  'cephalosporins?|ceftriaxone|cefotaxime|cefixime|cefovecin|7-ACA|7-ADCA|头孢',
- 'pharmaceutical intermediates?|API intermediates?|7-ACA|7-ADCA|6-APA|pneumocandin|FR901379|医药中间体|头孢中间体|原料药中间体|发酵前体'
+ 'pharmaceutical intermediates?|API intermediates?|7-ACA|7-ADCA|6-APA|pneumocandin|FR901379|rifamycin [obsv]+|利福霉素|医药中间体|头孢中间体|原料药中间体|发酵前体'
 ];
 export const specialtyIndex=topics.map((t,i)=>({slug:t[0],name:t[1],zh:t[2],path:specialtyPath(t[0]),pattern:terms[i]}));
 export const matchingSpecialties=text=>specialtyIndex.map(x=>({...x,score:[...String(text||'').matchAll(new RegExp(x.pattern,'gi'))].length})).filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,2);
@@ -393,15 +399,16 @@ function renderSpecialty(slug,zh,news){
  const grid='<section class="sp-wrap sp-section"><h2>'+t('Explore by specialty','按专业领域探索')+'</h2><div class="sp-sector-grid">'+topics.map((x,n)=>'<a href="'+specialtyPath(x[0],zh)+'"'+(x[0]===slug?' aria-current="page"':'')+'><span class="sp-number">0'+(n+1)+'</span><strong>'+esc(x[1+i])+'</strong><small>'+esc(subtitles[n][i])+'</small><span aria-hidden="true">→</span></a>').join('')+'</div></section>';
  const guides=topic?'<section class="sp-wrap sp-section"><h2>'+esc(topic[7+i])+'</h2><div class="sp-guide-grid">'+topic[9].map(w=>'<article><h3>'+esc(w[i])+'</h3><p>'+esc(w[2+i])+'</p></article>').join('')+'</div><p class="sp-source"><a href="'+esc(topic[11][1])+'">'+t('Reference','参考依据')+' · '+esc(topic[11][0])+' ↗</a></p></section>':'';
  const ids=topic?topic[10]:[0,1,2,3,4,5,6,10,14];
- const materials=ids.length?'<section class="sp-pale"><div class="sp-wrap sp-section"><h2>'+t('Materials to explore','可咨询物料')+'</h2><p class="sp-note">'+t('Selected sourcing examples. Confirm the exact material, grade, availability and supporting documentation for each inquiry.','重点寻源示例。具体物料、级别、供货与资料支持按询单核实。')+'</p><div class="sp-rows">'+ids.map(n=>{const p=products[n],name=p[i],canonical=p[0];const href=n<6?'/material-'+focusSlugs[n]:ctaURL(slug,zh,'quote',canonical);return '<article><a class="sp-material" href="'+esc(href)+'"><strong>'+esc(name)+'</strong><small>'+esc(p[2]?'CAS '+p[2]:t('Confirm exact form','核对具体形态'))+'</small></a><span>'+t(p[3]==='INT'?'Intermediate':'API',p[3]==='INT'?'中间体':'原料药')+'</span>'+C(t('Quote','询价'),'quote',canonical,'sp-mini')+C(t('COA / docs','质量资料'),'docs',canonical,'sp-mini')+'</article>'}).join('')+'</div><div class="sp-actions"><a href="/products'+(zh?'?lang=zh':'')+'">'+t('Full product catalogue','全部产品目录')+' ↗</a><a href="/procurement-demand'+(zh?'?lang=zh':'')+'">'+t('Complete sourcing scope','完整寻源范围')+' ↗</a>'+C(t('Request an unlisted material','咨询其他物料'))+'</div></div></section>':'';
+ const materials=ids.length?'<section class="sp-pale"><div class="sp-wrap sp-section"><h2>'+t('Materials to explore','可咨询物料')+'</h2><p class="sp-note">'+t('Selected sourcing examples. Confirm the exact material, grade, availability and supporting documentation for each inquiry.','重点寻源示例。具体物料、级别、供货与资料支持按询单核实。')+'</p><div class="sp-rows">'+ids.map(n=>{const p=products[n],name=p[i],canonical=p[0];const materialSlug=n<6?focusSlugs[n]:extraSlugs.get(n)||moreMaterials.find(x=>x[0]===canonical)?.[1];const href=materialSlug?(zh?cnPath(materialSlug):enPath(materialSlug)):ctaURL(slug,zh,'quote',canonical);return '<article><a class="sp-material" href="'+esc(href)+'"><strong>'+esc(name)+'</strong><small>'+esc(p[2]?'CAS '+p[2]:t('Confirm exact form','核对具体形态'))+'</small></a><span>'+t(p[3]==='INT'?'Intermediate':'API',p[3]==='INT'?'中间体':'原料药')+'</span>'+C(t('Quote','询价'),'quote',canonical,'sp-mini')+C(t('COA / docs','质量资料'),'docs',canonical,'sp-mini')+'</article>'}).join('')+'</div><div class="sp-actions"><a href="/products'+(zh?'?lang=zh':'')+'">'+t('Full product catalogue','全部产品目录')+' ↗</a><a href="/procurement-demand'+(zh?'?lang=zh':'')+'">'+t('Complete sourcing scope','完整寻源范围')+' ↗</a>'+C(t('Request an unlisted material','咨询其他物料'))+'</div></div></section>':'';
  const relevant=topic?news.filter(n=>matchingSpecialties(n.text).some(s=>s.slug===slug)).slice(0,4):[];
  const related=topic?'<section class="sp-wrap sp-section"><h2>'+t('Related industry intelligence','相关产业情报')+'</h2>'+(relevant.length?'<div class="sp-news">'+relevant.map(n=>'<a href="'+esc(n.path)+'"><small>'+esc(n.date)+'</small><strong>'+esc(n.title)+'</strong> ↗</a>').join('')+'</div>':'<p>'+t('Explore published industry news and regulatory updates.','浏览已发布的行业新闻及监管动态。')+'</p>')+'<a href="/news">'+t('All news and insights','全部行业资讯')+' ↗</a></section>':'';
+ const deepServices=topic&&['cdmo','fermentation-apis'].includes(slug)?'<section class="sp-wrap sp-section"><h2>'+t('Specialized technical services','专业技术服务')+'</h2><div class="sp-actions"><a href="'+servicePath('fermentation-cdmo',zh)+'">'+t('Fermentation CDMO and scale-up','发酵CDMO与中试放大')+' ↗</a><a href="'+servicePath('api-purification',zh)+'">'+t('API purification and semi-synthesis','原料药精制与半合成')+' ↗</a></div></section>':'';
  const hero='<section class="sp-hero'+(!topic?' sp-hero-art':'')+'"><div class="sp-wrap"><a class="sp-crumb" href="'+(topic?specialtyPath('',zh):'/')+'">'+t(topic?'All specialties':'LentoTech home',topic?'全部领域':'LentoTech 首页')+' ↗</a><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p><div class="sp-actions">'+C(primary,slug==='cdmo'?'cdmo':'quote','','sp-primary')+C(t('Request documents','申请资料'),'docs','','sp-secondary')+(!topic?'<a href="/#api-panel">'+t('Search all products','搜索全部产品')+' ↗</a>':'')+'</div></div></section>';
  const footer='<footer class="sp-footer"><div class="sp-wrap"><a href="/">LentoTech</a><span>'+t('Enquiries are coordinated by LentoTech.','所有询单由 LentoTech 统一协调。')+'</span><a href="/contact">'+t('Contact','联系我们')+'</a><a href="/supplier-partners">'+t('Supplier portal','供应商入口')+'</a></div></footer>';
  const graph=[{'@type':'WebPage','@id':page+'#page',url:page,name:title,description:desc,inLanguage:lang,isPartOf:{'@type':'WebSite',url:HOST+'/',name:'LentoTech'}},{'@type':'BreadcrumbList',itemListElement:[{name:'LentoTech',item:HOST+'/'},{name:t('Sourcing specialties','寻源领域'),item:HOST+specialtyPath('',zh)},...(topic?[{name:title,item:page}]:[])].map((v,n)=>({'@type':'ListItem',position:n+1,...v}))}];
  if(topic)graph.push({'@type':'Service',serviceType:title,url:page,description:desc,provider:{'@type':'Organization',name:'LentoTech',url:HOST+'/'}});
  const links=[['en',false],['zh-CN',true],['x-default',false]].map(([l,c])=>'<link rel="alternate" hreflang="'+l+'" href="'+HOST+specialtyPath(slug,c)+'">').join('');
- return '<!doctype html><html lang="'+lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' | LentoTech</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+page+'">'+links+'<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/specialty-pages.css"><meta property="og:title" content="'+esc(title)+' | LentoTech"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+page+'"><meta property="og:image" content="'+HOST+'/specialty-crystals.webp"><script type="application/ld+json">'+json({'@context':'https://schema.org','@graph':graph})+'</script></head><body><a class="sp-skip" href="#main">'+t('Skip to content','跳转正文')+'</a>'+nav+'<main id="main">'+hero+(topic?guides+materials+related+grid:grid+materials)+ '<section class="sp-wrap sp-section sp-end"><h2>'+t('Tell us what your project needs','告诉我们您的项目需求')+'</h2><p>'+t('One private point of contact for a sourcing brief, quality documents or manufacturing project.','采购需求、质量资料及生产项目均通过 LentoTech 私下协调。')+'</p>'+C(primary,slug==='cdmo'?'cdmo':'quote','','sp-primary')+'</section></main>'+footer+'</body></html>';
+ return '<!doctype html><html lang="'+lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' | LentoTech</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+page+'">'+links+'<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/specialty-pages.css"><meta property="og:title" content="'+esc(title)+' | LentoTech"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+page+'"><meta property="og:image" content="'+HOST+'/specialty-crystals.webp"><script type="application/ld+json">'+json({'@context':'https://schema.org','@graph':graph})+'</script></head><body><a class="sp-skip" href="#main">'+t('Skip to content','跳转正文')+'</a>'+nav+'<main id="main">'+hero+(topic?guides+deepServices+materials+related+grid:grid+materials)+ '<section class="sp-wrap sp-section sp-end"><h2>'+t('Tell us what your project needs','告诉我们您的项目需求')+'</h2><p>'+t('One private point of contact for a sourcing brief, quality documents or manufacturing project.','采购需求、质量资料及生产项目均通过 LentoTech 私下协调。')+'</p>'+C(primary,slug==='cdmo'?'cdmo':'quote','','sp-primary')+'</section></main>'+footer+'</body></html>';
 }
 export async function buildSpecialties(dist,news){
  for(const zh of [false,true])for(const slug of ['',...topics.map(t=>t[0])]){

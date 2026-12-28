@@ -21,7 +21,7 @@ test('12 bilingual sourcing pages are canonical, reciprocal, sourced and lead di
    const schema=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);assert.equal(schema['@graph'][0].url,url);assert.ok(!schema['@graph'].some(g=>g.offers));
    titles.add(html.match(/<title>(.*?)<\/title>/)[1]);
    if(path.includes('inhalation-apis')){assert.match(html,/Budesonide inhalation research/);assert.doesNotMatch(html,/Generic merger/);assert.match(html,/product=Budesonide/)}
-   if(path.includes('fermentation-apis')){assert.match(html,/material-pneumocandin-b0/);assert.match(html,/CAS 135575-42-7/)}
+   if(path.includes('fermentation-apis')){assert.match(html,path.includes('/zh/')?/materials\/pneumocandin-b0\//:/material-pneumocandin-b0/);assert.match(html,/CAS 135575-42-7/)}
  }
  assert.equal(titles.size,12);assert.match(specialtyGEO,/\/sourcing\/zh\/inhalation-apis\//);
  }finally{await rm(d,{recursive:true,force:true})}

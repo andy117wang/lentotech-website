@@ -23,7 +23,7 @@
   const withCAS=(href,query)=>casQuery(query)?href+(href.includes('?')?'&':'?')+'source=cas-lookup':href;
   const requestURL=query=>'/contact?'+new URLSearchParams({product:String(query||'').trim().slice(0,180),topic:'Supplier search'}).toString();
   // Only public deterministic routing. Never infer stock, grade, quantity or supplier identity.
-  const focusAliases={'卡泊芬净':'Caspofungin','米卡芬净':'Micafungin','两性霉素b':'Amphotericin B','制霉菌素':'Nystatin','ニュスタチン':'Nystatin','カスポファンギン':'Caspofungin','ミカファンギン':'Micafungin'};
+  const focusAliases={'卡泊芬净':'Caspofungin','米卡芬净':'Micafungin','两性霉素b':'Amphotericin B','制霉菌素':'Nystatin','利福霉素':'Rifamycin','利福昔明':'Rifaximin','利福平':'Rifampicin','阿尼芬净':'Anidulafungin','吡美莫司':'Pimecrolimus','达巴万星':'Dalbavancin','达托霉素':'Daptomycin','纳他霉素':'Natamycin','头孢维星钠':'Cefovecin sodium','ニュスタチン':'Nystatin','カスポファンギン':'Caspofungin','ミカファンギン':'Micafungin'};
   function intentQuery(raw){
     const q=normalize(raw),supplier=/\b(?:i (?:supply|manufacture|produce)|we (?:supply|manufacture|produce)|supplier offer|offer supply|become a supplier|supplier registration)\b|我是供应商|提供供应|供货能力|供应商入驻|我司生产|供給したい|ofrecer suministro|oferecer fornecimento/i.test(q);
     const docs=/\b(?:coa|certificate of analysis|dmf|cep|gmp|documents?|specifications?)\b|质检|质量资料|检测报告|质量标准|技术资料|規格書|documentación|documentação/i.test(q);
@@ -31,13 +31,13 @@
     const news=/\b(?:news|insights|regulatory|market news|latest)\b|新闻|资讯|行业动态|市场动态|ニュース|noticias|notícias/i.test(q);
     const quote=/\b(?:rfq|quot[eation]+|price|buy|purchase|source|sourcing|need|looking for)\b|询价|报价|采购|价格|购买|探す|見積|cotización|cotação/i.test(q);
     let term=q.replace(/\b(?:i need|we need|looking for|request|please|find|coa|certificate of analysis|dmf|cep|gmp|documents?|specifications?|rfq|quote|quotation|price|buy|purchase|source|sourcing|news|insights|latest|regulatory|market news|for|of|about)\b/gi,' ').replace(/质检|质量资料|检测报告|质量标准|技术资料|询价|报价|采购|价格|购买|新闻|资讯|行业动态|市场动态|帮我|需要|寻找|查询/g,' ').replace(/\s+/g,' ').trim();
-    for(const [a,b] of Object.entries(focusAliases))if(term.includes(a))term=term.replace(a,b);
+    for(const [a,b] of Object.entries(focusAliases))if(term.includes(a))term=term.replace(a,b==='Rifamycin'?b+' ':b);term=term.replace(/\s+/g,' ').trim();
     const cas=String(raw||'').match(/\b\d{2,7}-\d{2}-\d\b/)?.[0];
     return {kind:supplier?'supplier':cdmo?'cdmo':docs?'documents':quote?'quote':news?'news':'discover',term:cas||term,hasIntent:supplier||docs||cdmo||news||quote};
   }
   function intentMatches(items,term,raw){
     const ranked=rankProducts(items,term);if(ranked.length)return ranked;
-    const q=normalize(raw);return items.filter(x=>{const n=normalize(x.name);return n.length>=5&&q.includes(n)}).map(item=>({item,score:45,reason:'matchPartial'})).sort((a,b)=>b.item.name.length-a.item.name.length);
+    const q=normalize(raw),c=compact(raw);return items.filter(x=>[x.name,...String(x.alias||'').split(/[,;，；\n]+/)].some(a=>{const n=normalize(a),k=compact(a);return n.length>=5&&q.includes(n)||k.length>=3&&c.includes(k)})).map(item=>({item,score:45,reason:'matchPartial'})).sort((a,b)=>b.item.name.length-a.item.name.length);
   }
   root.LentoSourcing={rankProducts,requestURL,intentQuery,intentMatches};
   if(typeof document==='undefined')return;
@@ -65,7 +65,7 @@
     const action=(message,label,href)=>{const group=el('div','intent-action');if(message)group.append(el('p','',message));group.append(link(label,href));panel.append(group)};
     const group=(title,rows)=>{if(!rows.length)return;const box=el('section','intent-result-group');box.append(el('h3','',title));for(const row of rows){const r=el('div','intent-result-row');r.append(link(row.label,row.href),el('span','',row.meta||''));box.append(r)}panel.append(box)};
     if(parsed.kind==='supplier'){const possible=intentMatches(intent.scope||[],parsed.term,query);const exact=possible.length===1?possible[0].item:null;action(exact?.name||'',t[6],'/supplier-partners'+(exact?'?product='+encodeURIComponent(exact.name):''));return}
-    if(parsed.kind==='cdmo'){action('',t[5],'/contact?topic=CDMO%20project');group(t[1],[{label:tr('buyerGuide','Manufacturing and qualification guide'),href:'/cdmo-guide'},{label:tr('partnerScope','Explore capabilities'),href:'/services'}]);group(tr('spHeading','Explore by specialty'),specialties);return}
+    if(parsed.kind==='cdmo'){action('',t[5],'/contact?source=sourcing-cdmo&topic=CDMO%20project');const base='/sourcing/'+(zh?'zh/':'')+'cdmo/';group(tr('spHeading','Explore by specialty'),[{label:zh?'发酵 CDMO 与中试放大':'Fermentation CDMO and scale-up',href:base+'fermentation-cdmo/'},{label:zh?'精制、制备色谱和半合成 CDMO':'API purification and semi-synthesis CDMO',href:base+'api-purification/'},...specialties]);const material=intentMatches(intent.scope||[],parsed.term,query);group(t[0],material.slice(0,5).map(({item})=>({label:zh&&item.zh?item.zh:item.name,href:zh&&item.zhPath?item.zhPath:item.path,meta:item.cas?'CAS '+item.cas:''})));group(t[1],[{label:tr('buyerGuide','Manufacturing and qualification guide'),href:'/cdmo-guide'},{label:tr('partnerScope','Explore capabilities'),href:'/services'}]);return}
     const scope=intentMatches(Array.isArray(intent.scope)?intent.scope:[],parsed.term,query);
     const catalog=intentMatches(index,parsed.term,query);
     const candidates=[...scope,...catalog];const exact=candidates.filter(x=>x.score>=90),distinct=rows=>[...new Map(rows.map(x=>[normalize(x.item.name),x.item])).values()];const selected=distinct(exact).length===1?distinct(exact)[0]:distinct(candidates).length===1?distinct(candidates)[0]:null;
@@ -73,7 +73,7 @@
       action(selected?selected.name:candidates.length?'':t[7],parsed.kind==='documents'?t[4]:t[3],intentLink(selected?.name,parsed.kind,selected?.inquiry));
     }
     if(parsed.kind!=='news'){
-      group(t[0],scope.slice(0,5).map(({item})=>({label:item.name,href:item.path,meta:[item.cas?'CAS '+item.cas:'',item.category].filter(Boolean).join(' · ')})));
+      group(t[0],scope.slice(0,5).map(({item})=>({label:zh&&item.zh?item.zh:item.name,href:zh&&item.zhPath?item.zhPath:item.path,meta:[item.cas?'CAS '+item.cas:'',item.category].filter(Boolean).join(' · ')})));
       group(tr('buyerCatalog','Catalog entries'),catalog.slice(0,4).map(({item,reason})=>({label:item.name,href:withCAS(validDetail(item),query),meta:[tr(reason,reason==='matchCAS'?'Exact CAS':'Catalog match'),item.cas?'CAS '+item.cas:''].filter(Boolean).join(' · ')})));
     }
     group(tr('spHeading','Explore by specialty'),specialties);

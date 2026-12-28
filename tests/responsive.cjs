@@ -98,8 +98,11 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
   check(await page.locator('#sourcing-results .intent-action a').evaluate(a=>getComputedStyle(a).color==='rgb(255, 255, 255)'),'document action contrast');
   await shot('intent-mobile');
   await page.fill('#catalog-query','7-ACA');
+  await page.locator('#sourcing-results a[href="/material-7-aca"]').first().click();
+  check((await page.locator('h1').textContent()).includes('7-ACA'),'new 7-ACA detail');
+  await go('',390);await page.fill('#catalog-query','GCLE');
   await page.locator('#sourcing-results a[href^="/procurement-demand?q="]').first().click();
-  check(await page.locator('#demand-query').inputValue()==='7-ACA','scope search prefilled');
+  check(await page.locator('#demand-query').inputValue()==='GCLE','scope search prefilled');
   check(await page.locator('.demand-card:visible').count()===1,'scope family result');
   await go('',1440);
   await page.fill('#catalog-query','We manufacture FR901379');
@@ -127,6 +130,26 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
   await page.locator('[data-buyer-list] a[href*="contact"]').first().click();
   check(new URL(page.url()).searchParams.get('product')==='Agomelatine','quote link');
   check(await page.locator('#inquiry-form').count()===1,'native inquiry form');
+  // Product-specific English/Chinese and focused CDMO routes, with genuine inquiry wiring.
+  for(const route of ['material-rifamycin-o','material-amphotericin-b','material-nystatin','sourcing/zh/materials/rifamycin-o/','sourcing/zh/materials/nystatin/','sourcing/cdmo/fermentation-cdmo/','sourcing/zh/cdmo/fermentation-cdmo/','sourcing/cdmo/api-purification/','sourcing/zh/cdmo/api-purification/']){
+    for(const width of [1440,390,320]){
+      await go(route,width);check(await page.locator('h1').count()===1,route+' one heading');
+      check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' no overflow '+width);
+      check((await page.locator('link[rel=canonical]').getAttribute('href'))==='https://lentotech.com/'+route,route+' canonical');
+      if(width===390||width===1440)await shot('geo-'+route.replace(/\//g,'-')+'-'+width);
+    }
+  }
+  await go('products?q=14487-05-9',390);
+  check(await page.locator('#scope-search-results a[href*="rifamycin-o"]').count()===1,'catalog CAS routes to Rifamycin O');
+  check(!await page.locator('#no-results').isVisible(),'catalog scope results not falsely empty');
+  await go('',390);await page.selectOption('#language','zh');await page.fill('#catalog-query','利福霉素O COA');
+  check(await page.locator('#sourcing-results a[href="/sourcing/zh/materials/rifamycin-o/"]').count()===1,'Chinese Rifamycin O search');
+  await page.locator('#sourcing-results a[href="/sourcing/zh/materials/rifamycin-o/"]').click();
+  await page.locator('a[href*="intent=documents"]').first().click();
+  check(await page.locator('#inquiry-form [name=product]').inputValue()==='Rifamycin O','Rifamycin O prefilled');
+  await go('sourcing/zh/cdmo/api-purification/',390);await page.locator('.sp-primary').first().click();
+  check(await page.locator('#inquiry-form [name=type]').inputValue()==='CDMO project','CDMO service type');
+  await go('',390);await page.selectOption('#language','en');
   // All nested specialty landing pages at desktop and narrow mobile widths.
   for(const lang of ['', 'zh/'])for(const slug of ['', 'cdmo/','fermentation-apis/','inhalation-apis/','cephalosporin-apis/','pharmaceutical-intermediates/']){
     const route='sourcing/'+lang+slug;

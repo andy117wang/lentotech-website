@@ -8,7 +8,7 @@ import {execFile} from 'node:child_process';
 
 test('daily discovery keeps original attribution, stable URLs and recorded timestamps',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'lento-discovery-'));
-  for(const name of ['build.mjs','news-content.js','specialties.mjs','manage.html','index.html','news.html','products.html','services.html'])
+  for(const name of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','manage.html','index.html','news.html','products.html','services.html'])
     await copyFile(new URL('../'+name,import.meta.url),join(dir,name));
   const latest={date:'2026-12-18',publishedAt:'2026-12-18T09:24:35+08:00',modifiedAt:'2026-12-18T16:44:35+08:00',
     stories:[{title:'API manufacturing & research $& <review>',source:'EMA',date:'2026-12-17',url:'https://example.org/new'}]};

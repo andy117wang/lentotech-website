@@ -3,6 +3,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import NewsContent from './news-content.js';
+import {moreProfiles,moreIdentity,materialCN,cnPath,altLinks,buildDiscovery,serviceUrls,serviceGEO,discoveryLinks} from './fermentation-discovery.mjs';
 import {buildSpecialties,specialtyUrls,specialtyGEO,specialtyIndex,specialtyRelatedLinks} from './specialties.mjs';
 
 const root=fileURLToPath(new URL('.',import.meta.url)),dist=join(root,'dist');
@@ -87,17 +88,17 @@ for(const [,family,body] of scopeMatches){
     const name=decodeURIComponent(m[1]);if(!scopeIndex.some(x=>x.name===name))scopeIndex.push({name,category:label,family,path:'/procurement-demand?q='+encodeURIComponent(name)+'#'+family,inquiry:'/contact?source=procurement-demand&role=buy&product='+encodeURIComponent(name)});
   }
 }
-const focusProfiles=[
+const focusProfiles=[...moreProfiles,
  ['Caspofungin acetate','caspofungin-acetate','Semi-synthetic echinocandin API','Confirm the acetate form, assay basis and intended regulatory market before comparing quotations.','Related fermentation precursor: Pneumocandin B0.',['Assay basis, related substances and impurity profile','Residual solvents, water and salt form','Documentation appropriate to the target market'],['Pneumocandin B0','Micafungin sodium']],
  ['Micafungin sodium','micafungin-sodium','Semi-synthetic echinocandin API','Define the sodium form, purity and requested regulatory support for supplier assessment.','Related fermentation precursor: FR901379.',['Assay and identity of the sodium form','Related substances and residual solvents','Storage, handling and regulatory documentation'],['FR901379','Caspofungin acetate']],
- ['Amphotericin B','amphotericin-b','Fermentation-derived polyene API','Specify the intended dosage form and quality requirements before supplier evaluation; requirements may differ by use.','Related fermentation-derived polyene: Nystatin.',['Assay or potency basis and impurity profile','Grade, target dosage form and applicable compendial requirements','Batch COA, traceability and storage conditions'],['Nystatin']],
- ['Nystatin','nystatin','Fermentation-derived polyene API','Clarify the exact compendial identity, potency units and composition requirements before requesting a quote.','Different nystatin materials must be distinguished by identity and specification.',['Potency units and assay basis','Component profile and applicable monograph','Water, related substances and batch traceability'],['Amphotericin B']],
+ ['Amphotericin B','amphotericin-b','Fermentation-derived polyene API','Amphotericin B (AmB) API sourcing: specify conventional or liposomal formulation use and the required quality grade before supplier evaluation.','Related fermentation-derived polyene: Nystatin.',['Assay or potency basis and impurity profile','Grade, target dosage form and applicable compendial requirements','Batch COA, traceability and storage conditions'],['Nystatin']],
+ ['Nystatin','nystatin','Fermentation-derived polyene API','Nystatin API sourcing: clarify the exact compendial identity, potency units (IU/mg) and composition requirements. Do not treat a different component profile as interchangeable.','Different nystatin materials must be distinguished by identity and specification.',['Potency units and assay basis','Component profile and applicable monograph','Water, related substances and batch traceability'],['Amphotericin B']],
  ['Pneumocandin B0','pneumocandin-b0','Fermentation-derived intermediate','Identify the material as a precursor for caspofungin rather than finished API. Agree the required purity, test method and impurity profile.','Related semi-synthetic API: Caspofungin acetate.',['Chromatographic purity and identity','Related fermentation congeners and test method','Scale, packaging and batch traceability'],['Caspofungin acetate','FR901379']],
  ['FR901379','fr901379','Fermentation-derived intermediate','Identify the exact micafungin precursor and agree purity, identity and downstream process requirements.','Related semi-synthetic API: Micafungin sodium.',['Chromatographic purity and identity','Related substances and analytical method','Quantity, handling and technical support'],['Micafungin sodium','Pneumocandin B0']]
 ];
 // Public identity references from PubChem, checked 2026-12-27. CAS is an
 // identity lookup, not proof of pharmacopeial identity, grade or availability.
-const focusIdentity={
+const focusIdentity={...moreIdentity,
  'caspofungin-acetate':['179463-17-3','6850808','C56H96N10O19','Caspofungin diacetate'],
  'micafungin-sodium':['208538-73-2','23666118','C56H70N9NaO23S','Micafungin sodium salt'],
  'amphotericin-b':['1397-89-3','5280965','C47H73NO17','Amphotericin B'],
@@ -106,7 +107,8 @@ const focusIdentity={
  'fr901379':['144371-88-0','9876882','C51H82N8O21S','FR-901379;FR 901379']
 };
 const focusMap=new Map(focusProfiles.map(p=>[p[0].toLowerCase(),p]));
-for(const item of scopeIndex){const focus=focusMap.get(item.name.toLowerCase());if(focus){item.path='/material-'+focus[1];const [cas,cid,formula,alias]=focusIdentity[focus[1]];Object.assign(item,{cas,formula,alias})}}
+for(const item of scopeIndex){const focus=focusMap.get(item.name.toLowerCase());if(focus){item.path='/material-'+focus[1];const [cas,cid,formula,alias]=focusIdentity[focus[1]];Object.assign(item,{cas,formula,alias:[alias,materialCN[focus[1]]?.[1]].filter(Boolean).join(';'),zhPath:cnPath(focus[1]),zh:materialCN[focus[1]]?.[0]||item.name,kind:/intermediate/i.test(focus[2])?'Intermediate':/API/i.test(focus[2])?'API':'Other'})}}
+const publicFocus=focusProfiles.filter(p=>scopeIndex.some(x=>x.name.toLowerCase()===p[0].toLowerCase()));
 const relatedNewsFor=(name,alias='')=>{
  const candidates=[name,...String(alias).split(/[;,，；]/)].map(x=>x.trim().toLowerCase()).filter(x=>x.length>=5);
  return newsItems.filter(n=>{const text=[n.title,n.related,n.keywords,...(n.stories||[]).map(st=>st.title)].filter(Boolean).join(' ').toLowerCase();
@@ -115,12 +117,13 @@ const relatedNewsFor=(name,alias='')=>{
 const insightsMarkup=items=>items.length?'<section class="material-insights"><h2>Related industry intelligence</h2>'+items.map(n=>'<a href="'+esc(newsPath(n))+'">'+esc(n.title)+'</a>').join('')+'</section>':'<section class="material-insights"><h2>Further information</h2><a href="news.html">View industry news and regulatory updates</a><a href="cdmo-guide.html">Explore manufacturing and qualification considerations</a></section>';
 const searchableNews=newsItems.slice(0,100).map(n=>({title:n.title,date:n.date||'',path:'/'+newsPath(n).replace(/\.html$/,''),terms:[n.related,n.keywords,...(n.stories||[]).map(st=>st.title)].filter(Boolean).join(' ')}));
 const intentJSON=JSON.stringify({scope:scopeIndex,news:searchableNews,specialties:specialtyIndex}).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
-for(const profile of focusProfiles){
+for(const profile of publicFocus){
  const [name,slug,kind,lead,connection,checks,related]=profile;
- const [cas,cid,formula]=focusIdentity[slug];
+ const [cas,cid,formula,alias]=focusIdentity[slug];
+ const cn=materialCN[slug];
  if(!scopeIndex.some(x=>x.name.toLowerCase()===name.toLowerCase()))continue;
  const inquiry='/contact?source=procurement-demand&role=buy&product='+encodeURIComponent(name);
- const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} | CAS ${esc(cas)} | Pharmaceutical Sourcing | LentoTech</title><meta name="description" content="${esc(lead)}"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="design.css"><link rel="icon" href="favicon.svg"></head><body><header class="site-header"><a class="brand" href="index.html">LentoTech</a><nav aria-label="Primary navigation"><a href="products.html">Products</a><a href="services.html">Services</a><a href="news.html">News</a></nav></header><main id="main" class="material-topic"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="procurement-demand.html">Fermentation sourcing</a> / ${esc(name)}</nav><p class="material-kind">${esc(kind)}</p><h1>${esc(name)}</h1><p class="material-lead">${esc(lead)}</p><div class="material-identifiers"><span><strong>CAS</strong> ${esc(cas)}</span>${formula?'<span><strong>Formula</strong> '+esc(formula)+'</span>':''}<a href="https://pubchem.ncbi.nlm.nih.gov/compound/${esc(cid)}" rel="noopener noreferrer">Identity reference: PubChem CID ${esc(cid)}</a></div><div class="material-actions"><a href="${esc(inquiry)}" data-i18n="buyerQuote">Request a quote</a><a href="${esc(inquiry)}&amp;intent=documents" data-i18n="quickDocs">Request documents</a></div><div class="material-sections"><section><h2>Technical and quality requirements</h2><ul>${checks.map(c=>'<li>'+esc(c)+'</li>').join('')}</ul><h2>Supply chain context</h2><p>${esc(connection)}</p><p>Discuss analytical and regulatory requirements with LentoTech before supplier qualification.</p></section><section class="material-related"><h2>Related materials</h2>${related.map(n=>{const f=focusMap.get(n.toLowerCase());return f?'<a href="/material-'+f[1]+'">'+esc(n)+'</a>':''}).join('')}<a href="/procurement-demand">Explore the complete sourcing scope</a><a href="/services">Discuss manufacturing support</a></section></div>${insightsMarkup(relatedNewsFor(name))}${specialtyRelatedLinks(name)}<p class="material-note">This page describes sourcing scope and points for technical evaluation. Availability, manufacturer, specifications, batch documentation and commercial terms are confirmed privately for each inquiry. No stock, approval or purchase commitment is implied.</p></main><footer><a class="brand" href="index.html">LentoTech</a><span>Business inquiries: <a href="mailto:info@lentotech.com">info@lentotech.com</a></span></footer></body></html>`;
+ const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} | CAS ${esc(cas)} | ${esc(kind)} Sourcing &amp; COA | LentoTech</title><meta name="description" content="${esc((lead+' LentoTech coordinates sourcing, COA and technical support.').slice(0,230))}">${altLinks(slug)}<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="design.css"><link rel="icon" href="favicon.svg"></head><body><header class="site-header"><a class="brand" href="index.html">LentoTech</a><nav aria-label="Primary navigation"><a href="products.html">Products</a><a href="services.html">Services</a><a href="news.html">News</a></nav></header><main id="main" class="material-topic"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="procurement-demand.html">Fermentation sourcing</a> / ${esc(name)}</nav><p class="material-kind">${esc(kind)}</p><h1>${esc(name)}</h1><p class="material-lead">${esc(lead)}</p><p><a href="${cnPath(slug)}" hreflang="zh-CN" lang="zh-CN">${esc(cn[0])} · 中文产品资料 ↗</a></p><div class="material-identifiers"><span><strong>CAS</strong> ${esc(cas)}</span>${formula?'<span><strong>Formula</strong> '+esc(formula)+'</span>':''}<a href="https://pubchem.ncbi.nlm.nih.gov/compound/${esc(cid)}" rel="noopener noreferrer">Identity reference: PubChem CID ${esc(cid)}</a></div><div class="material-actions"><a href="${esc(inquiry)}" data-i18n="buyerQuote">Request a quote</a><a href="${esc(inquiry)}&amp;intent=documents" data-i18n="quickDocs">Request documents</a></div><div class="material-sections"><section><h2>Technical and quality requirements</h2><ul>${checks.map(c=>'<li>'+esc(c)+'</li>').join('')}</ul><h2>Supply chain context</h2><p>${esc(connection)}</p><p>For a comparable RFQ, provide a requested quantity, target market, intended use, project stage and timeline. Batch-specific CoA and regulatory evidence are reviewed privately; a CAS number alone does not establish specification.</p><p><a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/q7a-good-manufacturing-practice-guidance-active-pharmaceutical-ingredients">Reference: ICH Q7 API GMP</a></p></section><section class="material-related"><h2>Related materials</h2>${related.map(n=>{const f=focusMap.get(n.toLowerCase());return f?'<a href="/material-'+f[1]+'">'+esc(n)+'</a>':''}).join('')}<a href="/procurement-demand">Explore the complete sourcing scope</a><a href="/sourcing/cdmo/fermentation-cdmo/">Fermentation CDMO and scale-up</a><a href="/sourcing/cdmo/api-purification/">Purification and semi-synthesis CDMO</a></section></div>${insightsMarkup(relatedNewsFor(name,alias))}${specialtyRelatedLinks(name)}<p class="material-note">This page describes sourcing scope and points for technical evaluation. Availability, manufacturer, specifications, batch documentation and commercial terms are confirmed privately for each inquiry. No stock, approval or purchase commitment is implied.</p></main><footer><a class="brand" href="index.html">LentoTech</a><span>Business inquiries: <a href="mailto:info@lentotech.com">info@lentotech.com</a></span></footer></body></html>`;
  await writeFile(join(dist,'material-'+slug+'.html'),page);
 }
 const selectedFeatured=activeProducts.filter(x=>x.featured==='yes');
@@ -258,6 +261,10 @@ for(const file of ['index.html','news.html','products.html','services.html']){
     html=html.replace('<div class="catalog-grid">','<div class="catalog-grid">'+products);
     html=html.replace('<div class="product-spotlight" data-featured-products></div>','<div class="product-spotlight" data-featured-products>'+featuredMarkup+'</div>');
   }
+  if(file==='procurement-demand.html'&&publicFocus.length){
+    html=html.replace(/<li><a href="([^"]*product=([^"]+))">([^<]+)<\/a><\/li>/g,(all,href,encoded,label)=>{const f=focusMap.get(decodeURIComponent(encoded).toLowerCase());return f?'<li><a href="/material-'+f[1]+'">'+label+'</a> <a class="material-quote-link" aria-label="Request quote for '+esc(f[0])+'" href="'+href+'">↗</a></li>':all});
+  }
+  if(file==='products.html'&&publicFocus.length){html=html.replace('<div class="catalog-controls">','<section class="catalog-scope-link fermentation-discovery" aria-label="Priority fermentation materials"><details><summary>Fermentation APIs and intermediates · product-level technical profiles</summary><div class="home-focus-links">'+discoveryLinks(publicFocus)+'</div><a href="/sourcing/zh/fermentation-apis/">中文发酵原料药</a></details><div id="scope-search-results" hidden></div><script type="application/json" id="scope-search-index">'+JSON.stringify(scopeIndex.filter(x=>x.cas)).replace(/</g,'\\u003c')+'</script></section><div class="catalog-controls">');}
   if(file==='index.html'){
     const rows = featuredProducts.map(product => `
       <article class="featured-molecule">
@@ -337,7 +344,7 @@ function enhancePublicPage(html,file){
   if(file==='index.html'||file==='about.html'||file==='contact.html'||file==='procurement-demand.html')page.about={'@id':org['@id']};
   if(crumbs.length>1)page.breadcrumb={'@id':pageUrl+'#breadcrumbs'};
   const graph=[org,webSite,page];
-  if(material){page.about={'@id':origin+'/procurement-demand#service'};page.citation='https://pubchem.ncbi.nlm.nih.gov/compound/'+focusIdentity[material[1]][1];page.mainEntity={'@id':pageUrl+'#service'};graph.push({'@type':'Service','@id':pageUrl+'#service',name:material[0]+' sourcing support',description,serviceType:'Pharmaceutical sourcing and quality documentation coordination',provider:{'@id':org['@id']},url:pageUrl});}
+  if(material){page.dateModified='2026-12-28';page.about={'@id':origin+'/procurement-demand#service'};page.citation=['https://pubchem.ncbi.nlm.nih.gov/compound/'+focusIdentity[material[1]][1],'https://www.fda.gov/regulatory-information/search-fda-guidance-documents/q7a-good-manufacturing-practice-guidance-active-pharmaceutical-ingredients'];page.mainEntity={'@id':pageUrl+'#service'};graph.push({'@type':'Service','@id':pageUrl+'#service',name:material[0]+' sourcing support',description,serviceType:'Pharmaceutical sourcing and quality documentation coordination',provider:{'@id':org['@id']},url:pageUrl});}
   if (file === 'index.html') {
     page.mainEntity = {'@id':org['@id']};
     page.hasPart = [...materialByFile.keys(),...featuredProducts.map(product => productPath(product)),
@@ -440,16 +447,20 @@ for(const item of await readdir(dist,{withFileTypes:true})){
 await buildSpecialties(dist, searchableNews.map(n=>({...n,text:n.title+' '+n.terms})));
 const sitemapPath=join(dist,'sitemap.xml');
 const publicFiles=(await readdir(dist,{withFileTypes:true})).filter(x=>x.isFile()&&(isPublicPage(x.name)||x.name==='supplier-partners.html')).map(x=>x.name);
-const sitemapUrls=[...new Set([...publicFiles.map(canonical),...specialtyUrls])].sort();
+await buildDiscovery(dist,publicFocus,focusIdentity);
+const chineseMaterialUrls=publicFocus.map(p=>origin+cnPath(p[1]));
+const sitemapUrls=[...new Set([...publicFiles.map(canonical),...specialtyUrls,...chineseMaterialUrls,...serviceUrls])].sort();
 // Only recorded publication events belong in freshness metadata. An unrelated
 // rebuild must not make past editions appear newly published.
 const editions=newsItems.filter(item=>item.stories?.length);
 const changed=new Map();
+for(const p of publicFocus){changed.set(origin+'/material-'+p[1],'2026-12-28');changed.set(origin+cnPath(p[1]),'2026-12-28');}
+for(const loc of serviceUrls)changed.set(loc,'2026-12-28');
 for(const issue of editions){
   const stamp=issue.modifiedAt || issue.publishedAt;
   if(stamp) changed.set(canonical(newsPath(issue)),stamp);
 }
-if(changed.size) changed.set(origin+'/news',[...changed.values()].sort().at(-1));
+if(editions.some(x=>x.modifiedAt||x.publishedAt)) changed.set(origin+'/news',editions.map(x=>x.modifiedAt||x.publishedAt).filter(Boolean).sort().at(-1));
 const sitemapRows=sitemapUrls.map(v=>`  <url><loc>${esc(v)}</loc>${changed.has(v)?'<lastmod>'+esc(changed.get(v))+'</lastmod>':''}</url>`);
 await writeFile(sitemapPath,'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+sitemapRows.join('\n')+'\n</urlset>\n');
 
@@ -503,7 +514,7 @@ Dates below refer to the sources. Newswire announcements represent company state
 ${latestEdition.stories.map(s=>`- [${mdText(s.title)}](${canonical(newsPath(latestEdition))}#${storyId(s)}) · ${mdText(s.source)} · ${mdText(s.date)}`).join('\n')}
 
 ` : '';
-await writeFile(join(dist,'llms.txt'),intro+'\n\n## Pharmaceutical sourcing specialties\n\n- [Specialty overview]('+origin+'/sourcing/): Professional sourcing and CDMO categories. · [中文]('+origin+'/sourcing/zh/)\n'+specialtyGEO+'\n\n## Priority fermentation material profiles\n\n'+focusProfiles.filter(p=>scopeIndex.some(x=>x.name.toLowerCase()===p[0].toLowerCase())).map(p=>'- ['+p[0]+']('+origin+'/material-'+p[1]+'): '+p[2]+' · CAS '+focusIdentity[p[1]][0]+'. '+p[3]).join('\n')+'\n\n'+latestIndex+'## Published product profiles\n\n'+productIndex+'\n\n## Published news and insights\n\n'+newsIndex+'\n\n## Discovery\n\n- [XML sitemap]('+origin+'/sitemap.xml): Current public canonical page URLs.\n');
+await writeFile(join(dist,'llms.txt'),intro+'\n\n## Pharmaceutical sourcing specialties\n\n- [Specialty overview]('+origin+'/sourcing/): Professional sourcing and CDMO categories. · [中文]('+origin+'/sourcing/zh/)\n'+specialtyGEO+'\n\n## Specialized CDMO services\n\n'+serviceGEO+'\n\n## Priority fermentation material profiles\n\n'+publicFocus.map(p=>'- ['+p[0]+']('+origin+'/material-'+p[1]+'): '+p[2]+' · CAS '+focusIdentity[p[1]][0]+'. '+p[3]+' · ['+materialCN[p[1]][0]+']('+origin+cnPath(p[1])+')').join('\n')+'\n\n'+latestIndex+'## Published product profiles\n\n'+productIndex+'\n\n## Published news and insights\n\n'+newsIndex+'\n\n## Discovery\n\n- [XML sitemap]('+origin+'/sitemap.xml): Current public canonical page URLs.\n');
 const previewHeader=process.env.CF_PAGES_BRANCH&&!['codex/unified-website'].includes(process.env.CF_PAGES_BRANCH)?'/*\n  X-Robots-Tag: noindex, nofollow\n\n':'';
 const downloadHeaders='/uploads/html/*\n  Content-Type: text/plain; charset=utf-8\n  Content-Disposition: attachment; filename="document.html"\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: sandbox; default-src \'none\'\n\n/uploads/markdown/*\n  Content-Type: text/plain; charset=utf-8\n  Content-Disposition: attachment; filename="document.md"\n  X-Content-Type-Options: nosniff\n';
 await writeFile(join(dist,'_headers'),previewHeader+'/news.xml\n  Content-Type: application/rss+xml; charset=utf-8\n\n/manage*\n  X-Robots-Tag: noindex, nofollow\n\n'+downloadHeaders);

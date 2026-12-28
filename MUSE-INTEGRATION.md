@@ -1,0 +1,7 @@
+# Administrator and visitor service assistant
+- Personal Muse: Andy installs the GitHub App only on this repository. No public Muse API or URL is assumed. Restrict permissions to repository contents and pull requests as needed. Require owner review for public factual changes.
+- Visitor assistance: footer technical-service link leads to the existing protected inquiry form. Chat mount exists but is disabled. POST /api/chat returns 501, no model, email or visitor data transmission. Build emits a public-only knowledge index and preserves the existing private intake.
+- Before activating: configure Cloudflare secrets, implement and test server-side Turnstile, rate limit, budget guard, provider-independent model adapter, validated citation URLs, explicit consent, retention/deletion, private audit logs, structured inquiry mapping, and notification policy. Do not forward to another mailbox until approved.
+- Run build, automated tests, preview, verify mobile and inquiry before PR review. Branch protection must target codex/unified-website; verify automated content workflows use PRs before enforcing.
+
+The stable visitor interface is POST /api/chat and the #chat-widget mount. The server-only adapter contract is in functions/lib/service-assistant-contract.js. An official Muse visitor service API, if later supplied and approved, can implement the same contract without altering public layout. Do not bind Andy's personal Muse account or forward visitor data by default.

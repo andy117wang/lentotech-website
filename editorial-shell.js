@@ -11,7 +11,7 @@
   refresh();document.addEventListener('lento:language',()=>{refresh();if(dialog.open)draw()});
   if(header.dataset.shellStatic==='yes'){
     const narrow=matchMedia('(max-width:1150px)');
-    const setOpen=open=>{menu.hidden=!narrow.matches;nav.hidden=narrow.matches&&!open;menu.setAttribute('aria-expanded',String(open))};
+    const setOpen=open=>{menu.hidden=!narrow.matches;nav.hidden=narrow.matches&&!open;menu.setAttribute('aria-expanded',String(open));document.body.classList.toggle('swiss-menu-open',narrow.matches&&open)};
     setOpen(false);narrow.addEventListener('change',()=>setOpen(false));menu.addEventListener('click',()=>setOpen(nav.hidden));
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&narrow.matches&&!nav.hidden){setOpen(false);menu.focus()}});
   }
@@ -21,7 +21,7 @@
   let tick=0;
   function safePath(x){return typeof x==='string'&&x.startsWith('/')&&!x.startsWith('//')}
   async function draw(){const my=++tick,q=norm(field.value);const w=words();results.replaceChildren();if(q.length<2){const a=document.createElement('a');a.href='/products';a.textContent=w[2]+' ›';results.append(a);return}const all=await load();if(my!==tick)return;
-    const scored=all.map(x=>{const name=norm(x.name),cas=norm(x.cas),alias=norm(x.alias),zh=norm(x.zh);return {x,score:cas===q||name===q||zh===q?100:name.startsWith(q)||cas.startsWith(q)||zh.startsWith(q)?70:name.includes(q)||alias.includes(q)||cas.includes(q)||zh.includes(q)?35:0}}).filter(v=>v.score).sort((a,b)=>b.score-a.score);
+    const scored=all.map(x=>{const name=norm(x.name),cas=norm(x.cas),alias=norm(x.alias),zh=norm(x.zh),formula=norm(x.formula);return {x,score:cas===q||name===q||zh===q||formula===q?100:name.startsWith(q)||cas.startsWith(q)||zh.startsWith(q)?70:name.includes(q)||alias.includes(q)||cas.includes(q)||zh.includes(q)||formula.includes(q)?35:0}}).filter(v=>v.score).sort((a,b)=>b.score-a.score);
     const seen=new Set();for(const {x} of scored){const key=norm(x.cas)||norm(x.name);if(seen.has(key))continue;seen.add(key);const url=code()==='zh'&&safePath(x.zhPath)?x.zhPath:x.path;if(!safePath(url))continue;const a=document.createElement('a');a.href=url;a.className='spotlight-result';const strong=document.createElement('strong');strong.textContent=code()==='zh'&&x.zh?x.zh:x.name;const meta=document.createElement('small');meta.textContent=[x.cas?'CAS '+x.cas:'',String(x.category||'').split(' / ')[code()==='zh'?1:0]||String(x.category||'').split(' / ')[0]].filter(Boolean).join(' · ');a.append(strong,meta);results.append(a);if(seen.size>=8)break}
     if(!results.children.length){const p=document.createElement('p');p.textContent=w[3];results.append(p);const a=document.createElement('a');a.href='/contact?topic=Supplier%20search&product='+encodeURIComponent(field.value.trim().slice(0,180));a.textContent=w[9]+' ›';results.append(a)}
   }

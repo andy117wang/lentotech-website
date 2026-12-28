@@ -78,14 +78,50 @@ export function home(html, zh, all, focus, molecules, cnName) {
     ['What project scales and CDMO stages do you support?', 'From gram- and kilogram-scale R&D evaluation samples to pilot validation lots, second-source qualification and multi-metric-ton commercial supply, plus API and finished dosage form CDMO technology transfer.'],
     ['How quickly does the Shanghai technical desk respond?', 'Our Shanghai technical and sourcing team targets a human technical response within 24 business hours, followed by structured candidate-site screening and documentation alignment.']
   ];
+  const heroMols = [
+    ['amphotericin-b', t('Amphotericin B', '两性霉素 B'), '1397-89-3', 'C47H73NO17', '924.1', '/molecules/5280965.svg', t('Fermentation Polyene API', '发酵多烯原料药')],
+    ['caspofungin-acetate', t('Caspofungin', '卡泊芬净'), '179463-17-3', 'C56H96N10O19', '1213.4', '/molecules/6850808.svg', t('Semi-Synthetic Echinocandin', '半合成棘白菌素')],
+    ['budesonide', t('Budesonide', '布地奈德'), '51333-22-3', 'C25H34O6', '430.5', '/molecules/5281004.svg', t('Micronized Inhalation API', '微粉化吸入原料药')],
+    ['7-aca', '7-ACA', '957-68-6', 'C10H12N2O5S', '272.28', '/molecules/441328.svg', t('Core β-Lactam Nucleus', '头孢核心母核')]
+  ];
+  const m0 = heroMols[0];
+  const heroConsole = `<aside class="hero-console" data-hero-console aria-label="${t('Interactive molecular technical preview','交互式分子技术预览')}">
+    <div class="hc-top">
+      <span class="hc-dot" aria-hidden="true"></span>
+      <span class="hc-label">${t('INTERACTIVE MOLECULAR VIEW','交互式分子技术视窗')}</span>
+      <span class="hc-zone">SHANGHAI · GMT+8</span>
+    </div>
+    <div class="hc-tabs" role="tablist" aria-label="${t('Select molecule','切换核心分子')}">${heroMols.map(([slug, label, cas, formula, mw, svg, badge], idx) => {
+      const pUrl = local('/products/' + slug);
+      const qUrl = local('/contact') + '?' + new URLSearchParams({product: label, cas, role: 'buy'}).toString();
+      return `<button type="button" role="tab" aria-selected="${idx===0?'true':'false'}" data-hero-mol="${slug}" data-name="${escape(label)}" data-cas="${cas}" data-formula="${formula}" data-mw="${mw}" data-svg="${svg}" data-badge="${escape(badge)}" data-href="${escape(pUrl)}" data-quote="${escape(qUrl)}">${escape(label)}</button>`;
+    }).join('')}</div>
+    <div class="hc-visual">
+      <div class="hc-visual-head"><span class="hc-badge" data-hc-badge>${escape(m0[6])}</span><span class="hc-pill">${t('ICH Q7 · DMF / CEP','ICH Q7 · DMF / CEP')}</span></div>
+      <div class="hc-mol-frame"><img data-hc-img src="${m0[5]}" alt="${escape(m0[1])}" width="320" height="190" decoding="async"></div>
+      <div class="hc-title-row"><strong data-hc-title>${escape(m0[1])}</strong><button type="button" class="hc-cas-btn" data-hc-cas data-copy-val="${m0[2]}" title="${t('Click to copy CAS','点击复制 CAS')}">CAS ${m0[2]}</button></div>
+    </div>
+    <div class="hc-specs">
+      <div><span>${t('FORMULA','分子式')}</span><strong data-hc-formula>${m0[3]}</strong></div>
+      <div><span>${t('MOL. WEIGHT','分子量')}</span><strong data-hc-mw>${m0[4]} g/mol</strong></div>
+      <div class="hc-spec-dark"><span>${t('SCALE','供货规模')}</span><strong>g → kg → MT</strong></div>
+    </div>
+    <div class="hc-foot">
+      <a class="quiet-link" data-hc-view href="${escape(local('/products/'+m0[0]))}">${t('View technical dossier ›','查看完整技术档案 ›')}</a>
+      <a class="hc-quote-pill" data-hc-quote href="${escape(local('/contact?product=Amphotericin+B&cas=1397-89-3&role=buy'))}">${t('Request quote','索取报价')}</a>
+    </div>
+  </aside>`;
   const main = `<main id="main" class="sourcing-home">
     <section class="crystal" id="top" aria-labelledby="portal-title">
-      <img class="crystal-art" src="/hero-precision-stage.svg" alt="${t('Precision molecular dossier and China pharmaceutical supply-chain console','精密分子技术档案与中国医药供应链协同视图')}" width="1650" height="760" fetchpriority="high">
-      <div class="wrap">
-        <p class="hero-kicker">${t('SHANGHAI OPERATIONS HUB · CHINA PHARMA SUPPLY CHAIN','上海运营中心 · 中国医药供应链枢纽')}</p>
-        <h1 id="portal-title">${t('China’s Pharma Supply Chain.<br><span class="hero-muted">Engineered for Global Compliance.</span>','中国医药供应链枢纽。<br><span class="hero-muted">直连全球合规交付。</span>')}</h1>
-        <p>${t('Headquartered in Shanghai, LentoTech integrates China’s premier GMP manufacturing clusters — delivering verified APIs, custom unlisted sourcing, regulatory dossiers and CDMO technology transfer from gram-scale evaluation to multi-ton commercial supply.','立足上海，深度整合中国核心 GMP 原料药与 CDMO 制造集群。覆盖 95+ 精选核心品种与全产业链定制寻源，为您提供从克级样品评估、DMF/CEP 文件对接到吨级商业化稳定供货的一站式履约。')}</p>
-        <div class="lead-actions">${link('/products',t('Explore API catalog','浏览原料药目录'),'lead-link')}${link('/contact?topic=Supplier%20search',t('Custom China sourcing ›','目录外定制寻源 ›'))}${link('/services',t('CDMO services ›','CDMO 技术转移 ›'))}</div>
+      <img class="crystal-art" src="/hero-precision-stage.svg" alt="${t('Ambient precision studio backdrop','极简科研视觉背景')}" width="1650" height="760" fetchpriority="high">
+      <div class="wrap hero-stage-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker">${t('SHANGHAI OPERATIONS HUB · CHINA PHARMA SUPPLY CHAIN','上海运营中心 · 中国医药供应链枢纽')}</p>
+          <h1 id="portal-title">${t('China’s Pharma Supply Chain.<br><span class="hero-muted">Engineered for Global Compliance.</span>','中国医药供应链枢纽。<br><span class="hero-muted">直连全球合规交付。</span>')}</h1>
+          <p>${t('Headquartered in Shanghai, LentoTech integrates China’s premier GMP manufacturing clusters — delivering verified APIs, custom unlisted sourcing, regulatory dossiers and CDMO technology transfer from gram-scale evaluation to multi-ton commercial supply.','立足上海，深度整合中国核心 GMP 原料药与 CDMO 制造集群。覆盖 95+ 精选核心品种与全产业链定制寻源，为您提供从克级样品评估、DMF/CEP 文件对接到吨级商业化稳定供货的一站式履约。')}</p>
+          <div class="lead-actions">${link('/products',t('Explore API catalog','浏览原料药目录'),'lead-link')}${link('/contact?topic=Supplier%20search',t('Custom China sourcing ›','目录外定制寻源 ›'))}${link('/services',t('CDMO services ›','CDMO 技术转移 ›'))}</div>
+        </div>
+        ${heroConsole}
       </div>
     </section>
     <section class="trust-ribbon" aria-label="${t('Core supply-chain capabilities','核心供应链指标')}">
@@ -111,7 +147,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
     </section>
     <section class="wrap division">
       <div class="section-line"><h2>${t('Specialty sourcing clusters','四大深耕制造领域')}</h2>${link('/sourcing/',t('All specialties ›','查看全部领域 ›'))}</div>
-      <div class="disciplines">${platform.map(([file,path,en,cn,desc,detail]) => `<a class="discipline" href="${local('/sourcing/'+path+'/')}"><img src="/platform-${file}-v2.svg" alt="${escape(t(en+' technical schematic',cn+' 技术工艺示意'))}" loading="lazy" width="724" height="543"><div><h3>${escape(t(en,cn))} <span aria-hidden="true">›</span></h3><p>${escape(t(desc,detail))}</p></div></a>`).join('')}</div>
+      <div class="disciplines">${platform.map(([file,path,en,cn,desc,detail]) => `<a class="discipline" href="${local('/sourcing/'+path+'/')}"><img src="/platform-${file}-v2.svg" alt="${escape(t(en+' technical schematic',cn+' 技术工艺示意'))}" decoding="async" width="724" height="543"><div><h3>${escape(t(en,cn))} <span aria-hidden="true">›</span></h3><p>${escape(t(desc,detail))}</p></div></a>`).join('')}</div>
       <div class="other-paths">${link('/sourcing/cephalosporin-intermediates/',t('Cephalosporin intermediates ›','头孢中间体 ›'))}${link('/sourcing/pharmaceutical-intermediates/',t('Other key intermediates ›','其他关键中间体 ›'))}${link('/sourcing/cdmo/manufacturing-network/',t('China manufacturing network ›','中国合作制造网络 ›'))}</div>
     </section>
     <section class="wrap division">
@@ -138,7 +174,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
         <p>${t('Use our structured LT-QA-01 evidence protocol to benchmark candidate manufacturing sites, original batch records, impurity comparability and DMF/CEP regulatory scope against your market requirements.','使用兰途标准 LT-QA-01 证据核查协议，对照目标法规市场要求，系统核验候选生产场地、原厂批次记录、杂质可比性与 DMF/CEP 注册支持范围。')}</p>
         <div class="lead-actions"><a class="lead-link" href="${pdf}">${t('Open qualification checklist (PDF)','下载资质核查清单（PDF）')}</a>${link('/quality/',t('Quality & traceability ›','查看质量与追溯体系 ›'))}</div>
       </div>
-      <a class="paper" href="${pdf}"><img src="/qa-${t('en','zh')}.png" alt="${t('Preview of the buyer qualification checklist','采购方资质核查清单预览')}" width="636" height="900" loading="lazy"></a>
+      <a class="paper" href="${pdf}"><img src="/qa-${t('en','zh')}.png" alt="${t('Preview of the buyer qualification checklist','采购方资质核查清单预览')}" width="636" height="900" decoding="async"></a>
     </div></section>
     <section class="wrap division reports">
       <div class="section-line"><h2>${t('Technical guides & supply intelligence','技术采购指南与供应链情报')}</h2>${link('/news',t('All intelligence ›','全部行业情报 ›'))}</div>

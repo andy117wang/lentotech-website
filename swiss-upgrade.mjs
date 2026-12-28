@@ -101,7 +101,12 @@ export async function upgrade({root,dist,activeProducts,publicFocus,focusIdentit
  const fontCss=await readFile(join(root,'fonts/google-fonts.css'),'utf8').catch(()=> '');
  const flagshipCss=(await readFile(join(root,'lentotech-v2.css'),'utf8')).replaceAll('swiss-','lt-').replaceAll('#0055ff','#0071e3')+'\n'+await readFile(join(root,'apple-trust.css'),'utf8');
  if(Buffer.byteLength(flagshipCss)>59000)throw Error('Public stylesheet exceeds 59KB excluding font declarations');
- const cssName='assets/css/lentotech-v2.css';await put(cssName,fontCss+'\n'+flagshipCss);
+ // Match the stylesheet URL to its bytes so returning buyers cannot mix two deployments.
+ const styles=fontCss+'\n'+flagshipCss;
+ const cssRevision=createHash('sha256').update(styles).digest('hex').slice(0,12);
+ const cssName='assets/css/lentotech-v2-'+cssRevision+'.css';
+ await put(cssName,styles);
+ await put('assets/css/lentotech-v2.css',styles); // Existing HTML and bookmarks.
  const bundle=async html=>html.replace(/<link\s+rel="stylesheet"[^>]*>/gi,'').replace('</head>','<link rel="stylesheet" href="/'+cssName+'"></head>');
  // Process canonical and legacy static pages uniformly. Do not touch the private admin app.
  const files=[];async function allHtml(d=''){for(const e of await readdir(join(dist,d),{withFileTypes:true})){const f=d?d+'/'+e.name:e.name;if(e.isDirectory()){if(!['uploads','molecules','assets'].includes(e.name))await allHtml(f)}else if(e.name.endsWith('.html')&&!e.name.startsWith('manage'))files.push(f)}}await allHtml();

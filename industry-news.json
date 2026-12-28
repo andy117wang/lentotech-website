@@ -1,5 +1,41 @@
 [
   {
+    "date": "2026-12-28",
+    "stories": [
+      {
+        "source": "PR Newswire",
+        "title": "Innovent Announces NMPA Acceptance of a New Drug Application for Efdamrofusp Alfa (VEGFR/CR1), a First-in-class Bispecific Antibody for nAMD",
+        "url": "https://www.prnewswire.com/news-releases/innovent-announces-nmpa-acceptance-of-a-new-drug-application-for-efdamrofusp-alfa-vegfrcr1-a-first-in-class-bispecific-antibody-for-namd-302975027.html",
+        "date": "2026-12-27"
+      },
+      {
+        "source": "FDA",
+        "title": "CDER Small Business and Industry Assistance (SBIA) Learn",
+        "url": "https://www.fda.gov/drugs/cder-small-business-industry-assistance-sbia/cder-small-business-and-industry-assistance-sbia-learn",
+        "date": "2026-12-27"
+      },
+      {
+        "source": "FDA",
+        "title": "Formal Meetings under PDUFA VII and Best Practices for Communication - 12/03/2026",
+        "url": "https://www.fda.gov/drugs/news-events-human-drugs/formal-meetings-under-pdufa-vii-and-best-practices-communication-12032026",
+        "date": "2026-12-27"
+      },
+      {
+        "source": "BioSpace",
+        "title": "19 biotechs closed up shop in 2026 despite industry rebound",
+        "url": "https://www.biospace.com/business/19-biotechs-closed-up-shop-in-2026-despite-industry-rebound",
+        "date": "2026-12-22"
+      },
+      {
+        "source": "BioSpace",
+        "title": "GSK halts enrollment for 5 ADC trials amid safety review",
+        "url": "https://www.biospace.com/drug-development/gsk-halts-enrollment-for-5-adc-trials-amid-safety-review",
+        "date": "2026-12-22"
+      }
+    ],
+    "publishedAt": "2026-12-28T16:20:30+08:00"
+  },
+  {
     "date": "2026-12-27",
     "stories": [
       {

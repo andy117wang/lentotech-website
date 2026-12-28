@@ -38,5 +38,10 @@ for(const u of sitemap){const route=new URL(u);const p=route.pathname,f=fileFor(
  for(const x of h.matchAll(/<script\b[^>]+src="([^"]+)"|<link\b[^>]*rel="(?:shortcut )?icon"[^>]*href="([^"]+)"/gi)){let v;try{v=new URL(x[1]||x[2],u)}catch{continue}if(v.origin!==host)continue;if(!fileFor(v.pathname))failures.push('missing executable/icon asset '+p+' -> '+v.pathname)}
  for(const x of h.matchAll(/<img\b[^>]+src="([^"]+)"/gi)){let v;try{v=new URL(x[1],u)}catch{continue}if(v.origin!==host)continue;imgs++;if(!fileFor(v.pathname))failures.push('missing image '+p+' -> '+v.pathname)}
 }
-assert.deepEqual([...css],['/assets/css/lentotech-v2.css']);assert.equal(en,cn);assert.ok(en>=94);assert.ok(fs.statSync('lentotech-v2.css').size<35000);for(const pref of ['','zh/']){const h=read(path.join(root,pref,'products.html'));assert.equal((h.match(/<article class="catalog-card/g)||[]).length,en);assert.doesNotMatch(h,/identity-placeholder/)}
+const stable=fs.readFileSync(path.join(root,'assets/css/lentotech-v2.css'));
+const revision=require('node:crypto').createHash('sha256').update(stable).digest('hex').slice(0,12);
+const versioned='/assets/css/lentotech-v2-'+revision+'.css';
+assert.deepEqual([...css],[versioned]);
+assert.ok(fs.readFileSync(path.join(root,versioned)).equals(stable),'Published stylesheet must match its version');
+assert.equal(en,cn);assert.ok(en>=94);assert.ok(fs.statSync('lentotech-v2.css').size<35000);for(const pref of ['','zh/']){const h=read(path.join(root,pref,'products.html'));assert.equal((h.match(/<article class="catalog-card/g)||[]).length,en);assert.doesNotMatch(h,/identity-placeholder/)}
 assert.deepEqual([...new Set(failures)],[]);console.log('PASS '+sitemap.length+' canonical routes, '+en+' bilingual product profiles each, '+links+' links, '+imgs+' image references, one stylesheet and no visitor SEO/GEO display.');

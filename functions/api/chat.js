@@ -1,6 +1,26 @@
 /* Public-only retrieval and handoff. Model access is deliberately not enabled:
    adding a MODEL_API_KEY alone must never trigger unmetered model calls. */
 const MAX_BODY=8192, MAX_MESSAGE=800;
+const buckets=new Map(),WINDOW=60_000,MAX_BUCKETS=512;
+let globalWindow=0,globalHits=0,knowledgeCache=null,knowledgeTime=0;
+const salt=crypto.getRandomValues(new Uint8Array(16));
+// An optional edge rate limiter may be bound later; the fallback is bounded
+// per isolate and deliberately non-persistent. No user IPs are stored in clear text.
+async function allowRequest(request,env){
+ const now=Date.now();if(now-globalWindow>=WINDOW){globalWindow=now;globalHits=0}
+ if(globalHits>=180)return false;globalHits++;
+ const ip=request.headers.get('CF-Connecting-IP')||'anonymous';const bytes=new TextEncoder().encode(ip.slice(0,80));const keyBytes=new Uint8Array(salt.length+bytes.length);keyBytes.set(salt);keyBytes.set(bytes,salt.length);
+ const key=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',keyBytes)),x=>x.toString(16).padStart(2,'0')).join('');
+ if(env?.CHAT_RATE_LIMITER?.limit){try{if(!(await env.CHAT_RATE_LIMITER.limit({key})).success)return false}catch{return false}}
+ if(buckets.size>=MAX_BUCKETS){for(const [k,v] of buckets){if(now-v.start>=WINDOW)buckets.delete(k)}if(buckets.size>=MAX_BUCKETS&&!buckets.has(key))return false}
+ let v=buckets.get(key);if(!v||now-v.start>=WINDOW)v={start:now,hits:0};v.hits++;buckets.set(key,v);return v.hits<=12
+}
+async function publicRecords(request,env){
+ if(!env?.ASSETS?.fetch)return [];
+ if(knowledgeCache&&Date.now()-knowledgeTime<60_000)return knowledgeCache;
+ try{const index=await env.ASSETS.fetch(new Request(new URL('/service-knowledge.json',request.url)));if(index.ok){const data=await index.json();knowledgeCache=Array.isArray(data.records)?data.records.slice(0,1000):[];knowledgeTime=Date.now();return knowledgeCache}}catch{}
+ return []
+}
 const headers={'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'};
 function json(value,status=200,extra={}){return new Response(JSON.stringify(value),{status,headers:{...headers,...extra}})}
 const normalize=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
@@ -33,10 +53,11 @@ export async function onRequest({request,env}){
  if(request.method!=='POST')return json({error:'Method not allowed'},405,{allow:'POST'});
  if(!request.headers.get('content-type')?.toLowerCase().startsWith('application/json'))return json({error:'JSON required'},415);
  const origin=request.headers.get('origin');if(origin&&origin!==new URL(request.url).origin)return json({error:'Origin not allowed'},403);
+ if(!(await allowRequest(request,env)))return json({reply:'Too many requests. Please wait a minute or use the technical inquiry form.',handoff:true,reason:'rate-limit',citations:[{title:'Technical inquiry',path:'/contact'}]},429,{'retry-after':'60'});
  const size=Number(request.headers.get('content-length')||0);if(size>MAX_BODY)return json({error:'Request too large'},413);
  let body;try{const reader=request.body?.getReader();if(!reader)return json({error:'Request body required'},400);const chunks=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>MAX_BODY){await reader.cancel();return json({error:'Request too large'},413)}chunks.push(value)}const blob=new Uint8Array(size);let offset=0;for(const value of chunks){blob.set(value,offset);offset+=value.byteLength}body=JSON.parse(new TextDecoder().decode(blob))}catch{return json({error:'Invalid JSON'},400)}
  const last=Array.isArray(body?.messages)?body.messages.slice(-10).reverse().find(x=>x?.role==='user')?.content:body?.message;
  if(typeof last!=='string'||!last.trim()||last.length>MAX_MESSAGE)return json({error:'Enter a short product or CDMO question'},400);
- let records=[];try{if(env?.ASSETS?.fetch){const index=await env.ASSETS.fetch(new Request(new URL('/service-knowledge.json',request.url)));if(index.ok){const data=await index.json();records=Array.isArray(data.records)?data.records.slice(0,1000):[]}}}catch{/* no fallback network provider */}
- return json(answer(last.trim(),body.locale,records))
+ const basic=answer(last.trim(),body.locale,[]);if(basic.reason!=='unknown')return json(basic);
+ return json(answer(last.trim(),body.locale,await publicRecords(request,env)))
 }

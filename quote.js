@@ -1,10 +1,10 @@
 (() => {
   const labels = {
-    en: ['Add to inquiry','Selected','Review inquiry','Clear','Requested products','Prepare email','Select up to 5 products'],
-    zh: ['加入询价','已选择','核对询价','清空','询价产品','准备邮件','最多选择 5 个产品'],
-    ja: ['問い合わせに追加','選択済み','内容を確認','クリア','対象製品','メールを作成','最大5製品まで選択'],
-    es: ['Añadir a consulta','Seleccionado','Revisar consulta','Borrar','Productos solicitados','Preparar correo','Máximo 5 productos'],
-    pt: ['Adicionar à consulta','Selecionado','Rever consulta','Limpar','Produtos solicitados','Preparar e-mail','Até 5 produtos']
+    en: ['Add to inquiry','Selected','Review inquiry','Clear','Requested products','Prepare email','Select up to 10 products'],
+    zh: ['加入询价','已选择','核对询价','清空','询价产品','准备邮件','最多选择 10 个产品'],
+    ja: ['問い合わせに追加','選択済み','内容を確認','クリア','対象製品','メールを作成','最大10製品まで選択'],
+    es: ['Añadir a consulta','Seleccionado','Revisar consulta','Borrar','Productos solicitados','Preparar correo','Máximo 10 productos'],
+    pt: ['Adicionar à consulta','Selecionado','Rever consulta','Limpar','Produtos solicitados','Preparar e-mail','Até 10 produtos']
   };
   const words = () => labels[document.documentElement.lang.split('-')[0]] || labels.en;
   const grid = document.querySelector('.catalog-grid,[data-buyer-list]');
@@ -12,12 +12,12 @@
     const chosen = new Map();
     const storageKey = 'lentotech:inquiry-selection-v2';
     function save() {
-      try { sessionStorage.setItem(storageKey, JSON.stringify([...chosen.entries()].slice(0,5))); } catch {}
+      try { sessionStorage.setItem(storageKey, JSON.stringify([...chosen.entries()].slice(0,10))); } catch {}
     }
     function restore() {
       try {
         const items=JSON.parse(sessionStorage.getItem(storageKey));
-        if(Array.isArray(items))for(const pair of items.slice(0,5)){if(Array.isArray(pair)&&typeof pair[0]==='string'&&/^(?:cas:[0-9-]+|[/](?:catalog-|product-|products[/]|material-|sourcing[/]))/.test(pair[0])&&typeof pair[1]==='string'&&pair[1].length<=200)chosen.set(pair[0],pair[1]);}
+        if(Array.isArray(items))for(const pair of items.slice(0,10)){if(Array.isArray(pair)&&typeof pair[0]==='string'&&/^(?:cas:[0-9-]+|[/](?:catalog-|product-|products[/]|material-|sourcing[/]))/.test(pair[0])&&typeof pair[1]==='string'&&pair[1].length<=200)chosen.set(pair[0],pair[1]);}
       }catch{}
       render();
     }
@@ -33,11 +33,11 @@
         const active = chosen.has(path);
         button.textContent = active ? '✓ ' + selected : '+ ' + add;
         button.setAttribute('aria-pressed', String(active));
-        button.disabled = !active && chosen.size >= 5;
+        button.disabled = !active && chosen.size >= 10;
         card.classList.toggle('is-chosen', active);
       }
       bar.hidden = !chosen.size;
-      status.textContent = chosen.size === 5 ? limit : selected + ' · ' + chosen.size + ' / 5';
+      status.textContent = chosen.size === 10 ? limit : selected + ' · ' + chosen.size + ' / 10';
       clear.textContent = reset;
       review.textContent = next + ' →';
       const params = new URLSearchParams();
@@ -55,7 +55,7 @@
       button.className = 'quote-add';
       button.addEventListener('click', () => {
         if (chosen.has(path)) chosen.delete(path);
-        else if (chosen.size < 5) chosen.set(path, value);
+        else if (chosen.size < 10) chosen.set(path, value);
         save();
         render();
       });
@@ -81,11 +81,14 @@
 
   const form = document.querySelector('#inquiry-form');
   if (!form) return;
-  const items = new URLSearchParams(location.search).getAll('item').slice(0, 5)
+  const items = new URLSearchParams(location.search).getAll('item').slice(0, 10)
     .map(item => item.replace(/[\r\n]/g, ' ').trim().slice(0, 200)).filter(Boolean);
   if (items.length) {
     const field = form.elements.requirement;
-    if (!field.value) field.value = words()[4] + '\n' + items.join('\n') + '\n\n';
+    const list=document.createElement('div');list.className='selected-materials';
+    const picked=[...items];const prefix=words()[4]+'\n';let old='';
+    function present(){list.replaceChildren();const heading=document.createElement('strong');heading.textContent=words()[4];list.append(heading);for(const [i,v] of picked.entries()){const b=document.createElement('button');b.type='button';b.textContent=v+' ×';b.setAttribute('aria-label',(document.documentElement.lang.startsWith('zh')?'移除 ':'Remove ')+v);b.onclick=()=>{picked.splice(i,1);present();};list.append(b);}const rest=old&&field.value.startsWith(old)?field.value.slice(old.length):field.value;old=picked.length?prefix+picked.join('\n')+'\n\n':'';field.value=old+rest;list.hidden=!picked.length;}
+    form.prepend(list);present();form.addEventListener("reset",()=>{picked.length=0;queueMicrotask(()=>{old="";present()})});
   }
   const docs = form.elements.documents;
   if (new URLSearchParams(location.search).get('intent') === 'documents') {

@@ -30,6 +30,7 @@ jobs:
       - name: Test the local build at four widths in static English and Chinese
         run: |
           NODE_PATH="$RUNNER_TEMP/driver/node_modules" node tests/swiss-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/driver/node_modules" node tests/apple-trust-browser.cjs
           NODE_PATH="$RUNNER_TEMP/driver/node_modules" node tests/rfq-browser.cjs
           NODE_PATH="$RUNNER_TEMP/driver/node_modules" node tests/muse-ops-browser.cjs
       - uses: actions/upload-artifact@v4

@@ -698,5 +698,77 @@
     "identity": "CAS-reference",
     "formula": "C26H21ClF4N6O4",
     "molecularWeight": "592.9"
+  },
+  "1253056-29-9": {
+    "cid": 75293775,
+    "title": "Vortioxetine DL-lactate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/75293775",
+    "verified": "2026-12-28",
+    "formula": "C21H28N2O3S",
+    "molecularWeight": "388.5",
+    "identity": "reference structure; exact form and grade checked per batch"
+  },
+  "51186-83-5": {
+    "cid": 67204829,
+    "title": "erythro-Glycopyrronium bromide",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/67204829",
+    "verified": "2026-12-28",
+    "formula": "C19H28BrNO3",
+    "molecularWeight": "398.3",
+    "identity": "reference structure; exact form and grade checked per batch"
+  },
+  "10405-02-4": {
+    "cid": 5284631,
+    "title": "Trospium chloride",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5284631",
+    "verified": "2026-12-28",
+    "formula": "C25H30ClNO3",
+    "molecularWeight": "428.0",
+    "identity": "reference structure; exact form and grade checked per batch"
+  },
+  "131988-19-7": {
+    "cid": 18940948,
+    "title": "3-(4-Hexyloxy-1,2,5-thiadiazol-3-yl)-1-methylpyridinium iodide",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/18940948",
+    "verified": "2026-12-28",
+    "formula": "C14H20IN3OS",
+    "molecularWeight": "405.30",
+    "identity": "reference structure; exact form and grade checked per batch"
+  },
+  "1119455-01-4": {
+    "cid": 44203174,
+    "title": "Methyl 4-amino-5-(ethylthio)-2-methoxybenzoate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/44203174",
+    "verified": "2026-12-28",
+    "formula": "C11H15NO3S",
+    "molecularWeight": "241.31",
+    "identity": "reference structure; exact form and grade checked per batch"
+  },
+  "80036-89-1": {
+    "cid": 12906443,
+    "title": "Methyl 4-amino-5-ethylsulfonyl-2-methoxybenzoate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/12906443",
+    "verified": "2026-12-28",
+    "formula": "C11H15NO5S",
+    "molecularWeight": "273.31",
+    "identity": "reference structure; exact form and grade checked per batch"
+  },
+  "717133-25-0": {
+    "cid": 44182032,
+    "title": "Citadiol hydrochloride",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/44182032",
+    "verified": "2026-12-28",
+    "formula": "C20H24ClFN2O2",
+    "molecularWeight": "378.9",
+    "identity": "reference structure; exact form and grade checked per batch"
+  },
+  "3423-25-4": {
+    "cid": 103007,
+    "title": "endo-8-Isopropyl-8-azabicyclo(3.2.1)octan-3-ol",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/103007",
+    "verified": "2026-12-28",
+    "formula": "C10H19NO",
+    "molecularWeight": "169.26",
+    "identity": "reference structure; exact form and grade checked per batch"
   }
 }

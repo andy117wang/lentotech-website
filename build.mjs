@@ -15,6 +15,7 @@ for(const item of await readdir(root,{withFileTypes:true})){
   if(item.isDirectory()&&['uploads','molecules'].includes(item.name))await cp(join(root,item.name),join(dist,item.name),{recursive:true});
 }
 try{await readFile(join(root,'assistant','chat-widget.js'));await mkdir(join(dist,'assistant'),{recursive:true});await copyFile(join(root,'assistant','chat-widget.js'),join(dist,'assistant','chat-widget.js'))}catch(e){if(e.code!=='ENOENT')throw e}
+try{const fontFiles=await readdir(join(root,'fonts'));await mkdir(join(dist,'fonts'),{recursive:true});for(const name of fontFiles)if(/^[A-Za-z0-9_.-]+\.(?:woff2|css|txt)$/.test(name))await copyFile(join(root,'fonts',name),join(dist,'fonts',name))}catch(e){if(e.code!=='ENOENT')throw e}
 const content=JSON.parse(await readFile(join(root,'content.json'),'utf8'));
 const esc=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let moleculeIndex={};try{moleculeIndex=JSON.parse(await readFile(join(root,'molecule-index.json'),'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}

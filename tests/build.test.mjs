@@ -7,7 +7,7 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 test('build exposes content in HTML and escapes unsafe text',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'lento-build-'));
-  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','index.html','news.html','products.html','services.html','about.html','manage.html','sitemap.xml'])await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
+  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','material-coverage.mjs','index.html','news.html','products.html','services.html','about.html','manage.html','sitemap.xml'])await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
   await writeFile(join(dir,'content.json'),JSON.stringify({company:{description:'Company',file:'/uploads/profile.pdf'},business:[{title:'Supply <verified>',description:'Example service',link:'javascript:alert(1)'}],capabilities:[{title:'Analytical review',description:'Scope subject to confirmation'}],news:[{title:'News <script>alert(1)</script>',summary:'Summary'}],products:[{name:'Example molecule',cas:'123-45-6',formula:'C15H17NO2',category:'API',image:'/uploads/example.png'}]}));
   await promisify(execFile)(process.execPath,[join(dir,'build.mjs')]);
   const news=await readFile(join(dir,'dist/news.html'),'utf8'),products=await readFile(join(dir,'dist/products.html'),'utf8');
@@ -17,7 +17,7 @@ test('build exposes content in HTML and escapes unsafe text',async()=>{
 });
 test('publishes product detail and removes offline legacy products from catalog and sitemap',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'lento-visibility-'));
-  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','index.html','news.html','products.html','services.html','manage.html','sitemap.xml','product-agomelatine.html'])await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
+  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','material-coverage.mjs','index.html','news.html','products.html','services.html','manage.html','sitemap.xml','product-agomelatine.html'])await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
   await writeFile(join(dir,'content.json'),JSON.stringify({products:[{id:'item-123',name:'Sample & Co',specification:'Grade A',file:'/uploads/example.pdf'},{id:'product-1',name:'Agomelatine',detail:'product-agomelatine.html',publication:'offline'}],news:[]}));
   await promisify(execFile)(process.execPath,[join(dir,'build.mjs')]);
   const catalog=await readFile(join(dir,'dist/products.html'),'utf8'),detail=await readFile(join(dir,'dist/catalog-item-123.html'),'utf8'),home=await readFile(join(dir,'dist/index.html'),'utf8'),sitemap=await readFile(join(dir,'dist/sitemap.xml'),'utf8');
@@ -25,7 +25,7 @@ test('publishes product detail and removes offline legacy products from catalog 
 });
 test('legacy product address uses current managed data and unified inquiry',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'lento-legacy-'));
-  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','index.html','news.html','products.html','services.html','manage.html','sitemap.xml','product-agomelatine.html'])await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
+  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','material-coverage.mjs','index.html','news.html','products.html','services.html','manage.html','sitemap.xml','product-agomelatine.html'])await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
   await writeFile(join(dir,'content.json'),JSON.stringify({products:[{id:'product-1',name:'Updated product',cas:'123-45-6',alias:'Updated alias',detail:'product-agomelatine.html',specification:'Verified grade'}],news:[]}));
   await promisify(execFile)(process.execPath,[join(dir,'build.mjs')]);
   const detail=await readFile(join(dir,'dist/product-agomelatine.html'),'utf8'),home=await readFile(join(dir,'dist/index.html'),'utf8');
@@ -34,7 +34,7 @@ test('legacy product address uses current managed data and unified inquiry',asyn
 
 test('news article pages are searchable and escape unsafe content',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'lento-news-'));
-  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','index.html','news.html','products.html','services.html','manage.html','sitemap.xml'])await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
+  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','material-coverage.mjs','index.html','news.html','products.html','services.html','manage.html','sitemap.xml'])await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
   await writeFile(join(dir,'content.json'),JSON.stringify({news:[{id:'item-123',title:'A & B',summary:'Summary',body:'## Details\\n\\n<script>alert(1)</script>\\n\\n[bad](javascript:alert(1))',related:'123'}],products:[]}));
   await promisify(execFile)(process.execPath,[join(dir,'build.mjs')]);
   const page=await readFile(join(dir,'dist/news-item-123.html'),'utf8'),list=await readFile(join(dir,'dist/news.html'),'utf8'),map=await readFile(join(dir,'dist/sitemap.xml'),'utf8');
@@ -42,7 +42,7 @@ test('news article pages are searchable and escape unsafe content',async()=>{
 });
 test('published summary news is discoverable and directs visitors to products and inquiry',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'lento-journey-'));
-  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','index.html','news.html','products.html','services.html','about.html','manage.html','sitemap.xml'])await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
+  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','material-coverage.mjs','index.html','news.html','products.html','services.html','about.html','manage.html','sitemap.xml'])await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
   await writeFile(join(dir,'content.json'),JSON.stringify({site:{theme:'teal',heroTitle:'Your <API> $& partner',heroLead:'Inquiry $1 is welcome',heroImage:'/uploads/hero.png',metricApi:'200+',metricCdmo:'<50>'},news:[{id:'alpha',title:'Source story',summary:'Summary',url:'https://example.com',related:'A&B'}],products:[]}));
   await promisify(execFile)(process.execPath,[join(dir,'build.mjs')]);
   const page=await readFile(join(dir,'dist/news-alpha.html'),'utf8'),home=await readFile(join(dir,'dist/index.html'),'utf8'),map=await readFile(join(dir,'dist/sitemap.xml'),'utf8');
@@ -51,7 +51,7 @@ test('published summary news is discoverable and directs visitors to products an
 });
 test('featured products and product details use managed data without inventing supply information',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'lento-featured-'));
-  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','index.html','news.html','products.html','services.html','manage.html','sitemap.xml'])await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
+  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','material-coverage.mjs','index.html','news.html','products.html','services.html','manage.html','sitemap.xml'])await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
   const products=[{id:'a',name:'Alpha',cas:'123-45-6',featured:'yes',specification:'98%',documentation:'COA'},{id:'b',name:'Beta',featured:'yes'},{id:'c',name:'Gamma',featured:'yes'},{id:'d',name:'Delta'}];
   await writeFile(join(dir,'content.json'),JSON.stringify({products,news:[]}));await promisify(execFile)(process.execPath,[join(dir,'build.mjs')]);
   const catalog=await readFile(join(dir,'dist/products.html'),'utf8'),detail=await readFile(join(dir,'dist/catalog-a.html'),'utf8'),service=await readFile(join(dir,'dist/services.html'),'utf8');
@@ -61,7 +61,7 @@ test('featured products and product details use managed data without inventing s
 
 test('published product and news terms are visible and discoverable while offline products stay excluded',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'lento-seo-'));
-  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','index.html','news.html','products.html','services.html','manage.html','sitemap.xml'])await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
+  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','material-coverage.mjs','index.html','news.html','products.html','services.html','manage.html','sitemap.xml'])await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
   await writeFile(join(dir,'content.json'),JSON.stringify({news:[{id:'full',title:'Article title',body:'Unique article content',keywords:'CMC, process transfer'},{id:'brief',title:'Brief title',summary:'Brief summary',keywords:'market intelligence'}],products:[{id:'published',name:'Example molecule',cas:'123-45-6',alias:'示例别名',category:'API',keywords:'synonym one, 特殊词, <script>alert(1)</script>'},{id:'offline',name:'Offline item',publication:'offline'}]}));
   await promisify(execFile)(process.execPath,[join(dir,'build.mjs')]);
   const page=await readFile(join(dir,'dist/catalog-published.html'),'utf8'),list=await readFile(join(dir,'dist/products.html'),'utf8'),full=await readFile(join(dir,'dist/news-full.html'),'utf8'),brief=await readFile(join(dir,'dist/news-brief.html'),'utf8'),map=await readFile(join(dir,'dist/sitemap.xml'),'utf8');
@@ -70,7 +70,7 @@ test('published product and news terms are visible and discoverable while offlin
 
 test('daily industry briefs expose source links and dates in crawlable canonical pages',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'lento-industry-brief-'));
-  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','index.html','news.html','products.html','services.html','manage.html','sitemap.xml'])
+  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','material-coverage.mjs','index.html','news.html','products.html','services.html','manage.html','sitemap.xml'])
     await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
   const source='https://english.nmpa.gov.cn/2026-11/17/c_1228996.htm';
   const slug='news-industry-brief-2026-11-27';
@@ -92,7 +92,7 @@ test('daily industry briefs expose source links and dates in crawlable canonical
 
 test('news search preserves source titles, anchor destinations and inquiry attribution', async () => {
   const dir=await mkdtemp(join(tmpdir(),'lento-news-discovery-'));
-  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','index.html','news.html','products.html','services.html','manage.html','sitemap.xml'])
+  for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','material-coverage.mjs','index.html','news.html','products.html','services.html','manage.html','sitemap.xml'])
     await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
   const title='Rare disease $& </script> review';
   const date='2026-12-13';
@@ -121,7 +121,7 @@ test('news search preserves source titles, anchor destinations and inquiry attri
 
 test('the default hero ships responsive WebP files and JPEG fallback without shadowing a managed hero',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'lento-hero-'));
-  for(const file of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','index.html','news.html','products.html','services.html','manage.html','specialty-crystals.jpg','specialty-crystals-960.webp','specialty-crystals.webp'])await copyFile(new URL('../'+file,import.meta.url),join(dir,file));
+  for(const file of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','material-coverage.mjs','index.html','news.html','products.html','services.html','manage.html','specialty-crystals.jpg','specialty-crystals-960.webp','specialty-crystals.webp'])await copyFile(new URL('../'+file,import.meta.url),join(dir,file));
   const build=async(site={})=>{
     await writeFile(join(dir,'content.json'),JSON.stringify({site,products:[],news:[]}));
     await promisify(execFile)(process.execPath,[join(dir,'build.mjs')]);

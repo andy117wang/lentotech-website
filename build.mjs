@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import NewsContent from './news-content.js';
 import {moreProfiles,moreIdentity,materialCN,cnPath,altLinks,buildDiscovery,serviceUrls,serviceGEO,discoveryLinks} from './fermentation-discovery.mjs';
+import {expandedScope,coverageGEO,coverageLinks} from './material-coverage.mjs';
 import {buildSpecialties,specialtyUrls,specialtyGEO,specialtyIndex,specialtyRelatedLinks} from './specialties.mjs';
 
 const root=fileURLToPath(new URL('.',import.meta.url)),dist=join(root,'dist');
@@ -87,6 +88,10 @@ for(const [,family,body] of scopeMatches){
   for(const m of body.matchAll(/<li><a href="[^"]*product=([^"]+)">[^<]+<\/a><\/li>/g)){
     const name=decodeURIComponent(m[1]);if(!scopeIndex.some(x=>x.name===name))scopeIndex.push({name,category:label,family,path:'/procurement-demand?q='+encodeURIComponent(name)+'#'+family,inquiry:'/contact?source=procurement-demand&role=buy&product='+encodeURIComponent(name)});
   }
+}
+if(procurementSource){
+ const existing=new Map(scopeIndex.map(r=>[r.name.toLowerCase(),r]));
+ for(const r of expandedScope){const {name,zh,alias,cas,kind,category,path,zhPath,inquiry}=r;const item={name,zh,alias,kind,category,path,zhPath,inquiry,...(cas?{cas}:{})};const old=existing.get(name.toLowerCase());if(old){if(!old.zhPath)Object.assign(old,item);}else{scopeIndex.push(item);existing.set(name.toLowerCase(),item);}}
 }
 const focusProfiles=[...moreProfiles,
  ['Caspofungin acetate','caspofungin-acetate','Semi-synthetic echinocandin API','Confirm the acetate form, assay basis and intended regulatory market before comparing quotations.','Related fermentation precursor: Pneumocandin B0.',['Assay basis, related substances and impurity profile','Residual solvents, water and salt form','Documentation appropriate to the target market'],['Pneumocandin B0','Micafungin sodium']],
@@ -264,7 +269,7 @@ for(const file of ['index.html','news.html','products.html','services.html']){
   if(file==='procurement-demand.html'&&publicFocus.length){
     html=html.replace(/<li><a href="([^"]*product=([^"]+))">([^<]+)<\/a><\/li>/g,(all,href,encoded,label)=>{const f=focusMap.get(decodeURIComponent(encoded).toLowerCase());return f?'<li><a href="/material-'+f[1]+'">'+label+'</a> <a class="material-quote-link" aria-label="Request quote for '+esc(f[0])+'" href="'+href+'">↗</a></li>':all});
   }
-  if(file==='products.html'&&publicFocus.length){html=html.replace('<div class="catalog-controls">','<section class="catalog-scope-link fermentation-discovery" aria-label="Priority fermentation materials"><details><summary>Fermentation APIs and intermediates · product-level technical profiles</summary><div class="home-focus-links">'+discoveryLinks(publicFocus)+'</div><a href="/sourcing/zh/fermentation-apis/">中文发酵原料药</a></details><div id="scope-search-results" hidden></div><script type="application/json" id="scope-search-index">'+JSON.stringify(scopeIndex.filter(x=>x.cas)).replace(/</g,'\\u003c')+'</script></section><div class="catalog-controls">');}
+  if(file==='products.html'&&publicFocus.length){html=html.replace('<div class="catalog-controls">','<section class="catalog-scope-link fermentation-discovery" aria-label="API and intermediate sourcing scope"><details><summary>API and intermediate technical sourcing scope</summary><div class="home-focus-links">'+coverageLinks(false)+discoveryLinks(publicFocus)+'</div><a href="/sourcing/zh/">中文专业领域</a></details><div id="scope-search-results" hidden></div><script type="application/json" id="scope-search-index">'+JSON.stringify(scopeIndex).replace(/</g,'\\u003c')+'</script></section><div class="catalog-controls">');}
   if(file==='index.html'){
     const rows = featuredProducts.map(product => `
       <article class="featured-molecule">
@@ -514,7 +519,7 @@ Dates below refer to the sources. Newswire announcements represent company state
 ${latestEdition.stories.map(s=>`- [${mdText(s.title)}](${canonical(newsPath(latestEdition))}#${storyId(s)}) · ${mdText(s.source)} · ${mdText(s.date)}`).join('\n')}
 
 ` : '';
-await writeFile(join(dist,'llms.txt'),intro+'\n\n## Pharmaceutical sourcing specialties\n\n- [Specialty overview]('+origin+'/sourcing/): Professional sourcing and CDMO categories. · [中文]('+origin+'/sourcing/zh/)\n'+specialtyGEO+'\n\n## Specialized CDMO services\n\n'+serviceGEO+'\n\n## Priority fermentation material profiles\n\n'+publicFocus.map(p=>'- ['+p[0]+']('+origin+'/material-'+p[1]+'): '+p[2]+' · CAS '+focusIdentity[p[1]][0]+'. '+p[3]+' · ['+materialCN[p[1]][0]+']('+origin+cnPath(p[1])+')').join('\n')+'\n\n'+latestIndex+'## Published product profiles\n\n'+productIndex+'\n\n## Published news and insights\n\n'+newsIndex+'\n\n## Discovery\n\n- [XML sitemap]('+origin+'/sitemap.xml): Current public canonical page URLs.\n');
+await writeFile(join(dist,'llms.txt'),intro+'\n\n## Pharmaceutical sourcing specialties\n\n- [Specialty overview]('+origin+'/sourcing/): Professional sourcing and CDMO categories. · [中文]('+origin+'/sourcing/zh/)\n'+specialtyGEO+'\n\n## Expanded material enquiry scope\n\n'+coverageGEO+'\n\n## Specialized CDMO services\n\n'+serviceGEO+'\n\n## Priority fermentation material profiles\n\n'+publicFocus.map(p=>'- ['+p[0]+']('+origin+'/material-'+p[1]+'): '+p[2]+' · CAS '+focusIdentity[p[1]][0]+'. '+p[3]+' · ['+materialCN[p[1]][0]+']('+origin+cnPath(p[1])+')').join('\n')+'\n\n'+latestIndex+'## Published product profiles\n\n'+productIndex+'\n\n## Published news and insights\n\n'+newsIndex+'\n\n## Discovery\n\n- [XML sitemap]('+origin+'/sitemap.xml): Current public canonical page URLs.\n');
 const previewHeader=process.env.CF_PAGES_BRANCH&&!['codex/unified-website'].includes(process.env.CF_PAGES_BRANCH)?'/*\n  X-Robots-Tag: noindex, nofollow\n\n':'';
 const downloadHeaders='/uploads/html/*\n  Content-Type: text/plain; charset=utf-8\n  Content-Disposition: attachment; filename="document.html"\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: sandbox; default-src \'none\'\n\n/uploads/markdown/*\n  Content-Type: text/plain; charset=utf-8\n  Content-Disposition: attachment; filename="document.md"\n  X-Content-Type-Options: nosniff\n';
 await writeFile(join(dist,'_headers'),previewHeader+'/news.xml\n  Content-Type: application/rss+xml; charset=utf-8\n\n/manage*\n  X-Robots-Tag: noindex, nofollow\n\n'+downloadHeaders);

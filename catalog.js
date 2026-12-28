@@ -23,7 +23,7 @@
     const term=compact(q),zh=document.documentElement?.lang?.startsWith('zh');
     const found=term.length>=2&&!area.value&&!stage.value?scope.filter(x=>(!type.value||x.kind===type.value)&&[x.name,x.alias,x.cas,x.zh].some(v=>compact(v).includes(term))).slice(0,8):[];
     scopeResult.replaceChildren();scopeResult.hidden=!found.length;
-    if(found.length){const h=document.createElement('p');h.textContent=zh?'匹配的寻源资料（不代表确认供货）':'Matching sourcing profiles (availability subject to confirmation)';scopeResult.append(h);const links=document.createElement('div');links.className='home-focus-links';for(const x of found){const a=document.createElement('a');a.href=zh&&x.zhPath?x.zhPath:x.path;a.textContent=(zh&&x.zh?x.zh:x.name)+' · CAS '+x.cas;links.append(a)}scopeResult.append(links)}
+    if(found.length){const h=document.createElement('p');h.textContent=zh?'匹配的寻源资料（不代表确认供货）':'Matching sourcing profiles (availability subject to confirmation)';scopeResult.append(h);const links=document.createElement('div');links.className='home-focus-links';for(const x of found){const a=document.createElement('a');a.href=zh&&x.zhPath?x.zhPath:x.path;a.textContent=(zh&&x.zh?x.zh:x.name)+(x.cas?' · CAS '+x.cas:'');links.append(a)}scopeResult.append(links)}
     return found.length;
   }
   function readLocation(){const params=new URLSearchParams(location.search);for(const [key,control] of Object.entries(controls))control.value=params.get(key)||''}

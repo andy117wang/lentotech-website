@@ -1,3 +1,4 @@
+import {coverageSection,capacityCopy} from "./material-coverage.mjs";
 import {mkdir,writeFile} from "node:fs/promises";
 import {join} from "node:path";
 import {moreMaterials,cnPath,enPath,servicePath} from "./fermentation-discovery.mjs";
@@ -179,8 +180,8 @@ const topics=[
     "fermentation-apis",
     "Fermentation APIs",
     "发酵原料药",
-    "Fermentation & semi-synthetic APIs",
-    "发酵与半合成原料药",
+    "Fermentation & semi-synthetic API and intermediate sourcing",
+    "发酵与半合成原料药及中间体寻源",
     "Compare fermentation-derived APIs and intermediates by material identity, assay basis and target market. LentoTech coordinates sourcing and document requests.",
     "按物料身份、含量或效价依据及目标市场比较发酵与半合成产品。LentoTech 负责协调寻源及资料申请。",
     "How do you compare fermentation API quotes?",
@@ -226,8 +227,8 @@ const topics=[
     "inhalation-apis",
     "Inhalation APIs",
     "吸入用原料药",
-    "Inhalation API sourcing",
-    "吸入用原料药寻源",
+    "Inhalation API and intermediate sourcing",
+    "吸入用原料药与中间体寻源",
     "Request a source assessment for an inhalation API. Identify the dosage form, particle requirements and target market before asking for a comparable quotation.",
     "评估吸入用原料药来源时，先确认目标剂型、粒度要求和市场，再取得可比报价。",
     "What distinguishes an inhalation API request?",
@@ -360,6 +361,7 @@ const topics=[
     ]
   ]
 ];
+topics.push(...[["cephalosporin-intermediates", "Cephalosporin intermediates", "头孢类药物中间体", "Cephalosporin intermediates sourcing | 7-ACA, GCLE, 7-ADCA & side chains", "头孢类药物中间体寻源 | 母核、GCLE、侧链与高级中间体", "Cephalosporin nuclei, protected cephems, side chains, active esters and advanced intermediates. Request COA and technical specifications.", "覆盖头孢母核、保护型头孢烯、侧链、活性酯及高级中间体，支持质量资料及技术询单。", "Specify the exact intermediate", "明确中间体技术要求", [["Route identity", "路线身份", "Match structure, stereochemistry and protection groups to the proposed route.", "按拟定工艺确认结构、立体化学及保护基。"], ["Qualification", "质量确认", "Confirm impurity limits, assay and beta-lactam manufacturing controls.", "确认杂质限度、含量及β-内酰胺生产控制。"]], [], ["FDA · Beta-lactam cross-contamination", "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/non-penicillin-beta-lactam-drugs-cgmp-framework-preventing-cross-contamination"], [3, 4]], ["quinolone-apis", "Quinolone APIs & intermediates", "喹诺酮类原料药与中间体", "Quinolone API and intermediate sourcing | Ciprofloxacin, Levofloxacin, Moxifloxacin", "喹诺酮原料药及中间体寻源 | 环丙沙星、左氧氟沙星、莫西沙星", "Quinolone and fluoroquinolone APIs, acid nuclei, substituted aromatic starting materials and side chains.", "覆盖喹诺酮及氟喹诺酮原料药、酸母核、取代芳香起始物及侧链。", "Qualify the correct material", "核对物料与质量要求", [["Identity and salt form", "身份与盐型", "Distinguish free acid/base, salt, hydrate and stereochemical form.", "区分游离酸碱、盐型、水合物及立体构型。"], ["Quality comparability", "质量可比性", "Specify assay, isomeric impurities and residual solvents as appropriate.", "明确含量、异构体杂质和残留溶剂。"]], [], ["FDA · ICH Q7", "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/q7a-good-manufacturing-practice-guidance-active-pharmaceutical-ingredients"], [4, 3]], ["priority-apis", "Additional priority APIs", "其他重点原料药及中间体", "Priority pharmaceutical API & intermediate sourcing | Generic and essential medicines", "重点原料药与中间体寻源 | 常用仿制药及基本药物", "Curated procurement watchlist across anti-infectives, cardiovascular, metabolic and other medicines.", "覆盖抗感染、心血管、代谢等常用品种的重点采购清单。", "Build a comparable procurement brief", "建立可比较的采购需求", [["Scope", "范围", "Curated procurement priorities, not a measured search-volume ranking or live stock list.", "重点采购品种范围，不代表搜索量排名或现货。"], ["Quality requirements", "质量要求", "Specify grade, form, target market, documentation and batch requirements.", "明确级别、形态、目标市场及文件要求。"]], [], ["WHO · Model List of Essential Medicines (2025)", "https://www.who.int/publications/i/item/B09474"], [4, 1]]]);
 topics[1][10].push(...moreMaterials.map((_,i)=>extraStart+i).filter(i=>!['7-aca','6-apa','cefovecin-sodium'].includes(extraSlugs.get(i))));
 const HOST='https://lentotech.com';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -370,7 +372,10 @@ const terms=[
  'ferment(?:ation|ed)|echinocandins?|caspofungin|nystatin|micafungin|amphotericin|rifamycin|rifampicin|rifaximin|anidulafungin|natamycin|pimecrolimus|ascomycin|tacrolimus|dalbavancin|daptomycin|利福霉素|利福平|利福昔明|阿尼芬净|纳他霉素|吡美莫司|子囊霉素|他克莫司|达巴万星|达托霉素|semi[- ]synthetic|发酵|半合成|卡泊芬净|米卡芬净|两性霉素|制霉菌素',
  'inhalation|inhalers?|nebulis(?:er|ation)|nebuliz(?:er|ation)|budesonide|tiotropium|fluticasone|formoterol|吸入|雾化制剂|布地奈德|氟替卡松|噻托溴铵',
  'cephalosporins?|ceftriaxone|cefotaxime|cefixime|cefovecin|7-ACA|7-ADCA|头孢',
- 'pharmaceutical intermediates?|API intermediates?|7-ACA|7-ADCA|6-APA|pneumocandin|FR901379|rifamycin [obsv]+|利福霉素|医药中间体|头孢中间体|原料药中间体|发酵前体'
+ 'pharmaceutical intermediates?|API intermediates?|7-ACA|7-ADCA|6-APA|pneumocandin|FR901379|rifamycin [obsv]+|利福霉素|医药中间体|头孢中间体|原料药中间体|发酵前体',
+ 'cephalosporin intermediates?|cephalosporin nuclei|GCLE|GVNE|7-ACCA|7-AVCA|MAEM|头孢类药物中间体|头孢母核|头孢侧链',
+ 'quinolones?|fluoroquinolones?|ciprofloxacin|levofloxacin|moxifloxacin|ofloxacin|norfloxacin|喹诺酮|环丙沙星|左氧氟沙星|莫西沙星|氧氟沙星|诺氟沙星',
+ 'metformin|paracetamol|atorvastatin|omeprazole|amlodipine|losartan|valsartan|二甲双胍|对乙酰氨基酚|阿托伐他汀|奥美拉唑|氨氯地平|缬沙坦'
 ];
 export const specialtyIndex=topics.map((t,i)=>({slug:t[0],name:t[1],zh:t[2],path:specialtyPath(t[0]),pattern:terms[i]}));
 export const matchingSpecialties=text=>specialtyIndex.map(x=>({...x,score:[...String(text||'').matchAll(new RegExp(x.pattern,'gi'))].length})).filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,2);
@@ -380,7 +385,7 @@ export function specialtyRelatedLinks(text,zh=false){
 }
 export const specialtyUrls=[false,true].flatMap(zh=>['',...topics.map(t=>t[0])].map(slug=>HOST+specialtyPath(slug,zh)));
 export const specialtyGEO=topics.map(t=>'- ['+t[1]+']('+HOST+specialtyPath(t[0])+'): '+t[5]+' · [中文]('+HOST+specialtyPath(t[0],true)+')').join('\n');
-const subtitles=[['Development & transfer','研发与技术转移'],['Echinocandins & polyenes','棘白菌素与多烯类'],['DPI, MDI & nebulisers','干粉、气雾与雾化制剂'],['Human & veterinary use','人用与兽用'],['7-ACA, 7-ADCA & precursors','7-ACA、7-ADCA 与前体']];
+const subtitles=[['Development & transfer','研发与技术转移'],['Echinocandins & polyenes','棘白菌素与多烯类'],['DPI, MDI & nebulisers','干粉、气雾与雾化制剂'],['Human & veterinary use','人用与兽用'],['7-ACA, 7-ADCA & precursors','7-ACA、7-ADCA 与前体'],['Nuclei & side chains','母核与侧链'],['APIs & route intermediates','原料药与路线中间体'],['Curated procurement scope','重点采购品种']];
 const ctaURL=(slug,zh,kind='quote',product='')=>{
  const q=new URLSearchParams({source:'sourcing-'+(slug||'overview')});
  if(zh)q.set('lang','zh');
@@ -392,7 +397,7 @@ const ctaURL=(slug,zh,kind='quote',product='')=>{
 const focusSlugs=['caspofungin-acetate','micafungin-sodium','pneumocandin-b0','fr901379','amphotericin-b','nystatin'];
 function renderSpecialty(slug,zh,news){
  const t=(en,cn)=>zh?cn:en, lang=zh?'zh-CN':'en',i=zh?1:0,topic=topics.find(x=>x[0]===slug),page=HOST+specialtyPath(slug,zh),title=topic?topic[3+i]:t('API sourcing and pharmaceutical CDMO specialties','原料药及医药中间体寻源与 CDMO');
- const desc=topic?topic[5+i]:t('Explore fermentation, inhalation and cephalosporin APIs, pharmaceutical intermediates and CDMO partner coordination.','探索发酵、吸入用和头孢原料药、医药中间体及 CDMO 合作。');
+ const desc=topic?topic[5+i]:t('Explore fermentation, inhalation, cephalosporin and quinolone APIs and intermediates, pharmaceutical CDMO and priority procurement materials.','探索发酵、吸入用、头孢与喹诺酮原料药及中间体、重点采购品种与 CDMO 合作。');
  const primary=t(slug==='cdmo'?'Discuss a CDMO project':'Request a quote',slug==='cdmo'?'发起 CDMO 项目':'产品询价');
  const C=(label,kind='quote',product='',cls='')=>'<a class="'+cls+'" href="'+esc(ctaURL(slug,zh,kind,product))+'">'+esc(label)+'</a>';
  const nav='<header class="sp-header"><div class="sp-wrap sp-header-inner"><a class="sp-logo" href="/" aria-label="LentoTech"><img width="31" height="31" src="/favicon.svg" alt="">Lento<span>Tech</span></a><nav aria-label="'+t('Main navigation','主要导航')+'"><a href="'+specialtyPath('',zh)+'">'+t('Specialties','专业领域')+'</a><a href="/products'+(zh?'?lang=zh':'')+'">'+t('Products','产品目录')+'</a><a href="/news">'+t('Insights','行业资讯')+'</a><a href="/about">'+t('About','关于我们')+'</a></nav><div class="sp-header-right"><a href="'+specialtyPath(slug,!zh)+'" hreflang="'+(zh?'en':'zh-CN')+'">'+t('中文','EN')+'</a><a href="/supplier-partners'+(zh?'?lang=zh':'')+'">'+t('For suppliers','供应商入口')+' ↗</a></div></div></header>';
@@ -408,7 +413,7 @@ function renderSpecialty(slug,zh,news){
  const graph=[{'@type':'WebPage','@id':page+'#page',url:page,name:title,description:desc,inLanguage:lang,isPartOf:{'@type':'WebSite',url:HOST+'/',name:'LentoTech'}},{'@type':'BreadcrumbList',itemListElement:[{name:'LentoTech',item:HOST+'/'},{name:t('Sourcing specialties','寻源领域'),item:HOST+specialtyPath('',zh)},...(topic?[{name:title,item:page}]:[])].map((v,n)=>({'@type':'ListItem',position:n+1,...v}))}];
  if(topic)graph.push({'@type':'Service',serviceType:title,url:page,description:desc,provider:{'@type':'Organization',name:'LentoTech',url:HOST+'/'}});
  const links=[['en',false],['zh-CN',true],['x-default',false]].map(([l,c])=>'<link rel="alternate" hreflang="'+l+'" href="'+HOST+specialtyPath(slug,c)+'">').join('');
- return '<!doctype html><html lang="'+lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' | LentoTech</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+page+'">'+links+'<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/specialty-pages.css"><meta property="og:title" content="'+esc(title)+' | LentoTech"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+page+'"><meta property="og:image" content="'+HOST+'/specialty-crystals.webp"><script type="application/ld+json">'+json({'@context':'https://schema.org','@graph':graph})+'</script></head><body><a class="sp-skip" href="#main">'+t('Skip to content','跳转正文')+'</a>'+nav+'<main id="main">'+hero+(topic?guides+deepServices+materials+related+grid:grid+materials)+ '<section class="sp-wrap sp-section sp-end"><h2>'+t('Tell us what your project needs','告诉我们您的项目需求')+'</h2><p>'+t('One private point of contact for a sourcing brief, quality documents or manufacturing project.','采购需求、质量资料及生产项目均通过 LentoTech 私下协调。')+'</p>'+C(primary,slug==='cdmo'?'cdmo':'quote','','sp-primary')+'</section></main>'+footer+'</body></html>';
+ return '<!doctype html><html lang="'+lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' | LentoTech</title><meta name="description" content="'+esc(desc)+'"><link rel="canonical" href="'+page+'">'+links+'<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/specialty-pages.css"><meta property="og:title" content="'+esc(title)+' | LentoTech"><meta property="og:description" content="'+esc(desc)+'"><meta property="og:url" content="'+page+'"><meta property="og:image" content="'+HOST+'/specialty-crystals.webp"><script type="application/ld+json">'+json({'@context':'https://schema.org','@graph':graph})+'</script></head><body><a class="sp-skip" href="#main">'+t('Skip to content','跳转正文')+'</a>'+nav+'<main id="main">'+hero+(topic?guides+deepServices+materials+coverageSection(slug,zh)+(slug==="cdmo"?'<section class="sp-wrap sp-section"><p class="sp-note">'+esc(t(capacityCopy.en,capacityCopy.zh))+'</p></section>':'')+related+grid:grid+materials)+ '<section class="sp-wrap sp-section sp-end"><h2>'+t('Tell us what your project needs','告诉我们您的项目需求')+'</h2><p>'+t('One private point of contact for a sourcing brief, quality documents or manufacturing project.','采购需求、质量资料及生产项目均通过 LentoTech 私下协调。')+'</p>'+C(primary,slug==='cdmo'?'cdmo':'quote','','sp-primary')+'</section></main>'+footer+'</body></html>';
 }
 export async function buildSpecialties(dist,news){
  for(const zh of [false,true])for(const slug of ['',...topics.map(t=>t[0])]){

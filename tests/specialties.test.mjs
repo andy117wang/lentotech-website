@@ -4,11 +4,11 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {buildSpecialties,specialtyUrls,matchingSpecialties,specialtyRelatedLinks,specialtyGEO} from '../specialties.mjs';
-test('12 bilingual sourcing pages are canonical, reciprocal, sourced and lead directly to native contact',async()=>{
+test('18 bilingual sourcing pages are canonical, reciprocal, sourced and lead directly to native contact',async()=>{
  const d=await mkdtemp(join(tmpdir(),'lento-specialties-'));
  try{
  await buildSpecialties(d,[{title:'Budesonide inhalation research',date:'2026-12-27',path:'/news-example',text:'Budesonide inhalation research'},{title:'Generic merger',date:'2026-12-27',path:'/news-other',text:'Generic merger'}]);
- assert.equal(specialtyUrls.length,12);assert.equal(new Set(specialtyUrls).size,12);
+ assert.equal(specialtyUrls.length,18);assert.equal(new Set(specialtyUrls).size,18);
  const titles=new Set();
  for(const url of specialtyUrls){
    const path=new URL(url).pathname;
@@ -23,7 +23,7 @@ test('12 bilingual sourcing pages are canonical, reciprocal, sourced and lead di
    if(path.includes('inhalation-apis')){assert.match(html,/Budesonide inhalation research/);assert.doesNotMatch(html,/Generic merger/);assert.match(html,/product=Budesonide/)}
    if(path.includes('fermentation-apis')){assert.match(html,path.includes('/zh/')?/materials\/pneumocandin-b0\//:/material-pneumocandin-b0/);assert.match(html,/CAS 135575-42-7/)}
  }
- assert.equal(titles.size,12);assert.match(specialtyGEO,/\/sourcing\/zh\/inhalation-apis\//);
+ assert.equal(titles.size,18);assert.match(specialtyGEO,/\/sourcing\/zh\/inhalation-apis\//);
  }finally{await rm(d,{recursive:true,force:true})}
 });
 test('news and category matching has bounded relevance and no false Nysfungin identity',()=>{

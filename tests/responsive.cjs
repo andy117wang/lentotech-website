@@ -94,16 +94,15 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
   await go('',390);
   await page.fill('#catalog-query','卡泊芬净 COA');
   check(await page.locator('#sourcing-results a[href*="intent=documents"]').count()===1,'Chinese documents intent');
-  check((await page.locator('#sourcing-results a[href*="intent=documents"]').getAttribute('href')).includes('Caspofungin%20acetate'),'exact product document prefill');
+  check(new URL(await page.locator('#sourcing-results a[href*="intent=documents"]').getAttribute('href'),'https://lentotech.com').searchParams.get('product')==='Caspofungin acetate','exact product document prefill');
   check(await page.locator('#sourcing-results .intent-action a').evaluate(a=>getComputedStyle(a).color==='rgb(255, 255, 255)'),'document action contrast');
   await shot('intent-mobile');
   await page.fill('#catalog-query','7-ACA');
   await page.locator('#sourcing-results a[href="/material-7-aca"]').first().click();
   check((await page.locator('h1').textContent()).includes('7-ACA'),'new 7-ACA detail');
   await go('',390);await page.fill('#catalog-query','GCLE');
-  await page.locator('#sourcing-results a[href^="/procurement-demand?q="]').first().click();
-  check(await page.locator('#demand-query').inputValue()==='GCLE','scope search prefilled');
-  check(await page.locator('.demand-card:visible').count()===1,'scope family result');
+  await page.locator('#sourcing-results a[href="/sourcing/cephalosporin-intermediates/#material-gcle"]').first().click();
+  check(await page.locator('#material-gcle').count()===1,'scope anchor for GCLE');
   await go('',1440);
   await page.fill('#catalog-query','We manufacture FR901379');
   check(await page.locator('#sourcing-results a[href^="/supplier-partners"]').count()===1,'explicit supplier intent');
@@ -151,7 +150,7 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
   check(await page.locator('#inquiry-form [name=type]').inputValue()==='CDMO project','CDMO service type');
   await go('',390);await page.selectOption('#language','en');
   // All nested specialty landing pages at desktop and narrow mobile widths.
-  for(const lang of ['', 'zh/'])for(const slug of ['', 'cdmo/','fermentation-apis/','inhalation-apis/','cephalosporin-apis/','pharmaceutical-intermediates/']){
+  for(const lang of ['', 'zh/'])for(const slug of ['', 'cdmo/','fermentation-apis/','inhalation-apis/','cephalosporin-apis/','pharmaceutical-intermediates/','cephalosporin-intermediates/','quinolone-apis/','priority-apis/']){
     const route='sourcing/'+lang+slug;
     for(const width of [1440,390,320]){
       await go(route,width);
@@ -163,11 +162,14 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
     }
   }
   await go('sourcing/zh/inhalation-apis/',390);
-  await page.locator('.sp-rows article').filter({hasText:'布地奈德'}).locator('a[href*="intent=documents"]').click();
+  await page.locator('#material-budesonide a[href*="intent=documents"]').click();
   await page.waitForFunction(()=>document.querySelector('#inquiry-form [name=product]')?.value==='Budesonide');
   check(await page.locator('#inquiry-form [name=product]').inputValue()==='Budesonide','specialty documents prefilled');
   check(new URL(page.url()).searchParams.get('source')==='sourcing-inhalation-apis','specialty source retained');
   check(await page.locator('#inquiry-form details').first().evaluate(d=>d.open),'specialty brief open');
+  await go('sourcing/zh/quinolone-apis/',390);
+  await page.locator('#material-levofloxacin-hemihydrate a[href*="intent=documents"]').click();
+  check(await page.locator('#inquiry-form [name=product]').inputValue()==='Levofloxacin hemihydrate','quinolone docs exact prefill');
   await go('sourcing/cdmo/',1440);
   await page.locator('.sp-primary').first().click();
   check(await page.locator('#inquiry-form [name=type]').inputValue()==='CDMO project','specialty CDMO direct type');

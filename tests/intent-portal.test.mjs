@@ -24,18 +24,30 @@ test('material pages, canonical and GEO discovery derive from approved public sc
  const {execFile}=await import('node:child_process');const {promisify}=await import('node:util');
  const dir=await mkdtemp(join(tmpdir(),'lento-intent-'));
  try{
-  for(const file of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','404.html','index.html','news.html','products.html','services.html','about.html','manage.html','sitemap.xml','contact.html','procurement-demand.html','supplier-partners.html','llms.txt','robots.txt'])await copyFile(new URL('../'+file,import.meta.url),join(dir,file));
+  for(const file of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','material-coverage.mjs','404.html','index.html','news.html','products.html','services.html','about.html','manage.html','sitemap.xml','contact.html','procurement-demand.html','supplier-partners.html','llms.txt','robots.txt'])await copyFile(new URL('../'+file,import.meta.url),join(dir,file));
   await writeFile(join(dir,'content.json'),JSON.stringify({products:[{id:'product-test',name:'Public example',cas:'123-45-6'},{id:'hidden',name:'PRIVATE-TEST',publication:'offline'}],news:[{id:'test',title:'Pneumocandin B0 research',date:'2026-12-26',url:'https://example.invalid/article'}]}));
   await promisify(execFile)(process.execPath,[join(dir,'build.mjs')],{env:{...process.env,CF_PAGES_BRANCH:'codex/unified-website'}});
   const read=f=>readFile(join(dir,'dist',f),'utf8'),home=await read('index.html'),index=JSON.parse(home.match(/id="intent-index">([^<]+)/)[1]),map=await read('sitemap.xml'),llms=await read('llms.txt');
-  assert.equal(index.specialties.length,5);for(const topic of index.specialties){for(const path of [topic.path,topic.path.replace('/sourcing/','/sourcing/zh/')]){assert.ok(map.includes('<loc>https://lentotech.com'+path+'</loc>'));assert.ok(llms.includes('https://lentotech.com'+path));assert.ok((await read(path.slice(1)+'index.html')).includes('rel="canonical" href="https://lentotech.com'+path+'"'))}}
-  assert.equal(index.scope.length,159);assert.equal(index.scope.filter(x=>x.cas).length,22);
-  for(const item of index.scope.filter(x=>x.cas)){
+  assert.equal(index.specialties.length,8);for(const topic of index.specialties){for(const path of [topic.path,topic.path.replace('/sourcing/','/sourcing/zh/')]){assert.ok(map.includes('<loc>https://lentotech.com'+path+'</loc>'));assert.ok(llms.includes('https://lentotech.com'+path));assert.ok((await read(path.slice(1)+'index.html')).includes('rel="canonical" href="https://lentotech.com'+path+'"'))}}
+  assert.ok(index.scope.length>=353);assert.equal(index.scope.filter(x=>x.cas&&x.path.startsWith("/material-")).length,22);
+  for(const item of index.scope.filter(x=>x.cas&&x.path.startsWith("/material-"))){
    const page=await read(item.path.slice(1)+'.html');assert.ok(page.includes('rel="canonical" href="https://lentotech.com'+item.path+'"'));assert.ok(page.includes(item.cas));assert.match(page,/pubchem\.ncbi\.nlm\.nih\.gov\/compound\//);const zh=await read(item.zhPath.slice(1)+'index.html');assert.ok(zh.includes('rel="canonical" href="https://lentotech.com'+item.zhPath+'"'));assert.ok(zh.includes('hreflang="en" href="https://lentotech.com'+item.path+'"'));assert.ok(page.includes('hreflang="zh-CN" href="https://lentotech.com'+item.zhPath+'"'));assert.ok(map.includes('<loc>https://lentotech.com'+item.zhPath+'</loc>'));assert.ok(llms.includes('https://lentotech.com'+item.zhPath));assert.doesNotMatch(zh,/role=supply|PRIVATE-TEST/);assert.ok(map.includes('<loc>https://lentotech.com'+item.path+'</loc>'));assert.ok(llms.includes('https://lentotech.com'+item.path));assert.doesNotMatch(page,/role=supply|PRIVATE-TEST/);
   }
   assert.match(await read('material-pneumocandin-b0.html'),/Pneumocandin B0 research/);
   const rif=index.scope.find(x=>x.name==='Rifamycin O');assert.equal(rif.cas,'14487-05-9');assert.equal(rif.path,'/material-rifamycin-o');assert.match(rif.alias,/利福霉素O/);
   const root={};vm.runInNewContext(await source('sourcing.js'),{window:root,URLSearchParams});for(const q of ['Rifamycin O','利福霉素O','14487-05-9','14487059','利福霉素O COA']){const term=root.LentoSourcing.intentQuery(q).term;assert.equal(root.LentoSourcing.intentMatches(index.scope,term,q)[0].item.name,'Rifamycin O',q)}
+  for(const item of index.scope.filter(x=>x.path.includes('#material-'))){
+   for(const href of [item.path,item.zhPath]){
+    const [path,anchor]=href.split('#');const html=await read(path.slice(1)+'index.html');
+    assert.ok(html.includes('id="'+anchor+'"'),href);assert.ok(map.includes('<loc>https://lentotech.com'+path+'</loc>'),path);
+   }
+  }
+  for(const [q,name] of [['GCLE','GCLE'],['左氧氟沙星半水合物 COA','Levofloxacin hemihydrate'],['85721-33-1','Ciprofloxacin'],['MAEM','MAEM active ester'],['布地奈德','Budesonide'],['盐酸二甲双胍','Metformin hydrochloride']]){
+   const term=root.LentoSourcing.intentQuery(q).term;assert.equal(root.LentoSourcing.intentMatches(index.scope,term,q)[0]?.item.name,name,q);
+  }
+  assert.match(await read('sourcing/fermentation-apis/index.html'),/100 metric tonnes per month/);
+  assert.match(await read('sourcing/zh/fermentation-apis/index.html'),/100吨\/月/);
+  assert.match(llms,/Expanded material enquiry scope/);
   for(const slug of ['fermentation-cdmo','api-purification'])for(const zh of ['', 'zh/']){const path='/sourcing/'+zh+'cdmo/'+slug+'/';const html=await read(path.slice(1)+'index.html');assert.ok(map.includes('<loc>https://lentotech.com'+path+'</loc>'));assert.ok(llms.includes('https://lentotech.com'+path));assert.match(html,/source=sourcing-cdmo/);assert.match(html,/topic=CDMO\+project/);assert.doesNotMatch(html,/role=supply|\"offers\"/);}
  }finally{await rm(dir,{recursive:true,force:true})}
 });

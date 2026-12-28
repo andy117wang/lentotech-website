@@ -8,6 +8,16 @@ await p.goto('https://lentotech.com/');
 await p.evaluate(()=>document.fonts.ready);
 assert.equal(await p.locator('.featured-molecule').count(),8);
 assert.equal(await p.locator('[data-product-count]').textContent(),'95');
+// Rapid selection must not retain a previous molecule's image or RFQ parameters.
+await p.locator('[data-hero-mol="caspofungin-acetate"]').click();
+await p.locator('[data-hero-mol="budesonide"]').click();
+await p.waitForFunction(()=>{const i=document.querySelector('[data-hc-img]');return !i.hidden&&i.complete&&i.naturalWidth>0&&i.getAttribute('src')==='/molecules/5281004.svg'});
+assert.equal(await p.locator('[data-hc-cas]').getAttribute('data-copy-val'),'51333-22-3');
+assert.match(await p.locator('[data-hc-quote]').getAttribute('href'),/cas=51333-22-3/);
+await p.locator('[data-hero-mol="budesonide"]').press('Home');
+await p.waitForFunction(()=>{const i=document.querySelector('[data-hc-img]');return !i.hidden&&i.complete&&i.naturalWidth>0&&i.getAttribute('src')==='/molecules/5280965.svg'});
+assert.equal(await p.locator('[data-hero-mol="amphotericin-b"]').getAttribute('aria-selected'),'true');
+assert.equal(await p.locator('#hc-panel').getAttribute('aria-labelledby'),'hc-tab-amphotericin-b');
 assert.equal(await p.locator('#primary-links a[href="/quality/"]').count(),1);
 assert.equal(await p.locator('kbd').count(),0);
 assert.equal(await p.locator('.discipline img').count(),4);

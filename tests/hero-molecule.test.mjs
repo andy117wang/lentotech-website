@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFile} from 'node:fs/promises';
+
+test('molecule switcher keeps selected CAS, visible image and enquiry aligned even on out-of-order or failed loads',async()=>{
+ const node=(dataset={})=>({dataset,handlers:{},attrs:{},hidden:false,setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},addEventListener(k,v){this.handlers[k]=v},focus(){this.focused=true}});
+ const tabs=['one','two','three'].map((slug,i)=>Object.assign(node({name:slug,cas:'123-'+i+'-0',formula:'formula'+i,mw:String(i+1),svg:'/molecules/'+slug+'.svg',badge:'grade'+i,href:'/products/'+slug,quote:'/contact?product='+slug}),{id:'hc-tab-'+slug}));
+ const fields=Object.fromEntries(['[data-hc-img]','[data-hc-title]','[data-hc-badge]','[data-hc-cas]','[data-hc-formula]','[data-hc-mw]','[data-hc-view]','[data-hc-quote]','[data-hc-fallback]','#hc-panel','.hc-visual'].map(k=>[k,node()]));
+ const image=fields['[data-hc-img]'],fallback=fields['[data-hc-fallback]'];
+ image.src=tabs[0].dataset.svg;
+ const requests=new Map();
+ const document={documentElement:{lang:'en'},querySelector:q=>q==='[data-hero-console]'?{querySelectorAll:()=>tabs,querySelector:k=>fields[k]}:null,querySelectorAll:()=>[]};
+ const Image=class{set src(v){requests.set(v,this)}};
+ vm.runInNewContext(await readFile(new URL('../apple-ux.js',import.meta.url),'utf8'),{document,window:{matchMedia:()=>({matches:false})},Image,setTimeout:()=>1,clearTimeout:()=>{}});
+ tabs[1].handlers.click();tabs[2].handlers.click();
+ assert.equal(image.hidden,true);
+ assert.equal(fields['[data-hc-cas]'].dataset.copyVal,tabs[2].dataset.cas);
+ assert.equal(fields['[data-hc-quote]'].href,tabs[2].dataset.quote);
+ requests.get(tabs[2].dataset.svg).onload();await new Promise(setImmediate);
+ assert.equal(image.src,tabs[2].dataset.svg);assert.equal(image.hidden,false);
+ requests.get(tabs[1].dataset.svg).onload();await new Promise(setImmediate);
+ assert.equal(image.src,tabs[2].dataset.svg);
+ assert.equal(fields['#hc-panel'].attrs['aria-labelledby'],tabs[2].id);
+ tabs[2].handlers.keydown({key:'Home',preventDefault(){}});
+ requests.get(tabs[0].dataset.svg).onerror();await new Promise(setImmediate);
+ assert.equal(image.hidden,true);assert.match(fallback.textContent,/unavailable/);
+ assert.equal(tabs[0].attrs['aria-selected'],'true');assert.equal(tabs[1].tabIndex,-1);
+ assert.equal(fields['[data-hc-view]'].href,tabs[0].dataset.href);
+});

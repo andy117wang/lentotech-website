@@ -40,6 +40,17 @@ class TestFeed(unittest.TestCase):
         prior=[dict(date='2026-12-20',stories=rows[:2])]
         self.assertEqual(news['additions'](prior,edition,items),rows[2:4])
 
+    def test_original_cover_validation(self):
+        story = dict(row, source='FDA', url='https://www.fda.gov/drugs/example')
+        def page(url, alt='Original article figure'):
+            return ('<title>FDA article</title><meta property="og:image" content="'+url+'"><meta property="og:image:alt" content="'+alt+'">').encode()
+        valid = 'https://www.fda.gov/files/clinical-figure.png'
+        self.assertEqual(news['preview_from_page'](story,page(valid))['url'],valid)
+        for url in ['https://www.fda.gov/themes/FDA-Social-Graphic.png','https://evil.example/figure.png','https://www.fda.gov@evil.example/figure.png','https://www.fda.gov/files/logo.png','https://www.fda.gov/files/figure.svg']:
+            self.assertIsNone(news['preview_from_page'](story,page(url)),url)
+        self.assertIsNone(news['preview_from_page'](story,page(valid,'iStock photo')))
+        self.assertIsNone(news['preview_from_page'](story,b'<title>Article without cover</title>'))
+
     def test_late_delivery_and_repeat(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder=Path(tmp)
@@ -47,7 +58,7 @@ class TestFeed(unittest.TestCase):
             original=dict(row,source='FDA',url='https://www.fda.gov/drugs/abc',title='FDA drug update')
             path.write_text(json.dumps([dict(date=edition.isoformat(),stories=[original])]))
             entry=news['main']
-            with patch.dict(entry.__globals__,dict(ROOT=folder,read_collector=lambda *_:[row])), \
+            with patch.dict(entry.__globals__,dict(ROOT=folder,read_collector=lambda *_:[row],enrich_covers=lambda *_:0)), \
                     patch('sys.argv',['test','--date',edition.isoformat()]):
                 entry()
                 before=path.read_bytes()

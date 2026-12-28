@@ -1,4 +1,10 @@
 (() => {
+  // Source-hosted images may expire or disallow embeds. Collapse the panel, never substitute.
+  for(const img of document.querySelectorAll('.source-cover img')){
+    const remove=()=>img.closest('.source-cover')?.remove();
+    img.addEventListener('error',remove,{once:true});
+    if(img.complete&&!img.naturalWidth)remove();
+  }
   const box = document.querySelector('.press-search');
   if (box) {
     const input = box.querySelector('input');

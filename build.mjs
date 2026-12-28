@@ -82,7 +82,7 @@ const digestMarkup=stories=>[...new Set(stories.map(item=>item.source))].map(nam
   return `<section class="digest-source" aria-label="${esc(name)}"><h2>${esc(name)}${['PR Newswire','GlobeNewswire'].includes(name)?' <small>Company announcements</small>':''}</h2><ul>${items.map(item=>
     `<li id="${storyId(item)}"><a class="source-date" href="#${storyId(item)}" aria-label="Link to ${esc(item.title)}">${newsTime(item.date)}</a><div>
       <a href="${esc(url(item.url))}" rel="noopener noreferrer">${esc(item.title)}</a>
-      ${item.summary ? `<p>${esc(item.summary)}</p>` : ''}
+      ${item.summary ? `<p>${esc(item.summary)}</p>` : ''}${newsPicture(item)}
     </div></li>`
   ).join('')}</ul></section>`;
 }).join('');
@@ -153,20 +153,15 @@ const priorityOrder=['Amphotericin B','Rifamycin O','7-ACA','Cefovecin sodium','
 const homeFeatured=procurementSource?priorityOrder.map(n=>{const match=scopeIndex.find(x=>x.name.toLowerCase()===n.toLowerCase());const managed=activeProducts.find(x=>x.name.toLowerCase()===n.toLowerCase());return match?{name:match.name,cas:match.cas,category:match.kind||'Intermediate',displayCategory:({ 'Amphotericin B':'Fermentation API','Rifamycin O':'Fermentation intermediate','7-ACA':'Cephalosporin intermediate','Cefovecin sodium':'Cephalosporin API','Levofloxacin':'Quinolone API','Budesonide':'Inhalation API'})[n],displayPath:match.path,displayInquiry:match.inquiry}:managed;}).filter(Boolean):featuredProducts;
 const homeProductPath=x=>x.displayPath||productPath(x);
 const featuredMarkup=featuredProducts.map(x=>`<a href="${esc(productPath(x))}"><span class="featured-label" data-medical-icon="tube">${esc(x.category||'Product')}</span><strong>${esc(x.name)}</strong><span>${x.cas?'CAS '+esc(x.cas):'Details on request'}</span><span class="featured-action">View product ↗</span></a>`).join('');
-const illustration = (story, fallback='lab-illustrative.jpg') => {
-  const title = story?.title || '';
-  if (/oncology|rare disease|cancer|stroke|cell therapy/i.test(title)) return 'lab-illustrative.jpg';
-  if (/board|meeting|acquisition|merger|committee|business/i.test(title)) return 'editorial-vials.jpg';
-  if (/manufactur|laborator|cdmo|facility|biotech/i.test(title)) return 'lab-illustrative.jpg';
-  if (/inject|insulin|vaccine/i.test(title)) return 'sourcing-vials.jpg';
-  return fallback;
-};
-const coverOf = edition => illustration(edition?.stories?.[0] || edition);
+// Only verified publisher-designated covers, bound to this exact article.
+const coverHosts={'FDA':['www.fda.gov'],'EMA':['www.ema.europa.eu'],'NMPA':['english.nmpa.gov.cn'],'MHRA':['assets.publishing.service.gov.uk'],'PR Newswire':['mma.prnewswire.com','mmx.prnewswire.com'],'GlobeNewswire':['ml.globenewswire.com','www.globenewswire.com'],'BioSpace':['static.biospace.com']};
+const actualCover=story=>{try{const c=story?.cover;if(!c||c.article!==story.url||typeof c.url!=='string'||c.url.length>1800)return null;const u=new URL(c.url);if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash||!coverHosts[story.source]?.includes(u.hostname)||/logo|social[-_]?graphic|default[-_]?image|placeholder|favicon|generic[-_]?social|share[-_]?default|istock|getty|shutterstock|stock photo|adobe[-_ ]?stock|unsplash|untitled[-_ ]?design|EMA_building|StandardGuidanceGraphic|illustration|3d render|concept|watermark/i.test(decodeURIComponent(c.url)+' '+(c.alt||'')))return null;if(story.source==='BioSpace'){if(!c.alt)return null;const nested=u.searchParams.getAll('url');if(nested.length!==1||new URL(nested[0]).origin!=='https://k1-prod-biospace.s3.us-east-2.amazonaws.com')return null}return c}catch{return null}};
+const coverOf=edition=>actualCover(edition?.stories?.[0]||edition)?.url||'';
 const storyId = story => 'story-' + createHash('sha256').update(story.url || story.title).digest('hex').slice(0,12);
 const editionTitle = item => item.title;
-const newsPicture = (src, lead=false) => `<span class="press-art"><img alt="" width="1080" height="720" src="${esc(src)}" ${lead?'fetchpriority="high"':'loading="lazy" decoding="async"'}></span>`;
+const newsPicture=(story,lead=false)=>{const c=actualCover(story);return c?`<span class="press-art source-cover"><img src="${esc(c.url)}" alt="${esc(c.alt||'Original source cover: '+story.title)}" width="1080" height="720" referrerpolicy="no-referrer" ${lead?'fetchpriority="high"':'loading="lazy" decoding="async"'}><span class="source-cover-credit">Original cover · ${esc(story.source)}</span></span>`:''};
 const kicker = item => `<span class="press-meta">${esc(item.stories?.[0]?.source || item.category || 'News')}${newsTime(item.date)}</span>`;
-const newsRow = item => `<a class="press-row" href="${newsPath(item)}">
+const newsRow = item => `<a class="press-row" href="${newsPath(item)}">${newsPicture(item.stories?.[0]||item)}
   <span>${kicker(item.stories ? {category:item.category,date:item.date} : item)}<strong>${esc(editionTitle(item))}</strong></span>
   ${item.stories?`<span class="press-count">${item.stories.length} ${item.stories.length===1?'headline':'headlines'}</span>`:''}
 </a>`;
@@ -178,18 +173,11 @@ function renderNewsroom(){
     : [[x.title,x.category || 'LentoTech',x.date,newsPath(x).replace(/\.html$/,''),[x.keywords,x.summary].filter(Boolean).join(' ')]]);
   const head = latest?.stories[0];
   const count = latest?.stories.length;
-  const used = new Set([coverOf(latest)]);
-  const options = ['lab-illustrative.jpg','sourcing-vials.jpg','editorial-vials.jpg','vials-illustrative.jpg'];
-  const highlights = latest?.stories.slice(1,4).map(s=>{
-    const preferred = illustration(s,'');
-    const src = preferred && !used.has(preferred) ? preferred : options.find(name=>!used.has(name));
-    used.add(src);
-    return `<article><a class="press-tile" href="${newsPath(latest)}#${storyId(s)}">
-      ${newsPicture(src)}<div>${kicker({category:s.source,date:s.date})}<h3>${esc(s.title)}</h3></div></a></article>`;
-  }).join('') || '';
+  const highlights = latest?.stories.slice(1,4).map(s=>`<article><a class="press-tile" href="${newsPath(latest)}#${storyId(s)}">
+      ${newsPicture(s)}<div>${kicker({category:s.source,date:s.date})}<h3>${esc(s.title)}</h3></div></a></article>`).join('') || '';
   const hero = head ? `<section id="industry-briefs" aria-label="Industry briefs">
     <article><a class="press-feature" href="${newsPath(latest)}">
-      ${newsPicture(coverOf(latest),true)}
+      ${newsPicture(head,true)}
       <div class="press-copy"><p class="press-label">Latest industry brief</p>
         <h2 class="${head.title.length>64?'long-headline':''}">${esc(head.title)}</h2>
         <p class="press-byline"><span>${esc(head.source)}</span>${newsTime(head.date)}</p>
@@ -257,7 +245,7 @@ function briefByline(item){
     stamp && stamp!==item.date ? ' · Updated '+newsTime(stamp) : '';
   return `<a href="/about">LentoTech</a> · Daily pharma news · ${newsTime(item.date)}${updated}`;
 }
-for(const x of newsItems){const file=newsPath(x),source=x.url?url(x.url):'',ref=encodeURIComponent(file.replace(/\.html$/,'')),related=x.related?`<a class="button" href="products.html?q=${encodeURIComponent(x.related)}&amp;source=${ref}">Find ${esc(x.related)} in the catalog ↗</a>`:`<a class="button" href="products.html?source=${ref}">Search the product catalog ↗</a>`;const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(x.title)}${x.stories?' | '+newsDate.format(new Date(x.date)):''} | LentoTech</title><meta name="description" content="${esc(cleanText(x.summary||x.body||x.title).slice(0,200))}"><link rel="canonical" href="https://lentotech.com/${esc(file.replace(/\.html$/, ''))}"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="news-article.css"><link rel="stylesheet" href="site-refresh.css"><script defer src="journey.js"></script><link rel="icon" href="favicon.svg"></head><body><header class="catalog-header"><a class="brand" href="index.html"><span class="brand-mark">L</span><span>Lento<span class="brand-light">Tech</span></span></a><nav aria-label="Primary navigation"><a href="news.html">News &amp; insights</a><a href="products.html">Products</a><a href="services.html">CDMO services</a><a href="contact.html">Contact</a></nav></header><main id="main" class="news-article${x.stories?' digest-article':''}"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="news.html">News &amp; insights</a><span>/</span><span>Article</span></nav><div class="press-tools"><div class="story-meta">${x.stories?briefByline(x):esc(x.category||'News')+(x.date?` · <time datetime="${esc(x.date)}">${esc(x.date)}</time>`:'')}</div><button type="button" class="press-share" hidden>Copy link</button><span class="sr-only" role="status"></span></div><h1>${esc(x.title)}</h1>${x.summary?`<p class="article-lead">${esc(x.summary)}</p>`:''}${!x.stories && x.body ? newsPicture(coverOf(x),true):''}<article class="article-body">${x.stories?digestMarkup(x.stories):NewsContent.render(x.body)}${termsMarkup(x.keywords)}</article>${briefContext(x)}${specialtyRelatedLinks([x.title,x.keywords,x.related,...(x.stories||[]).map(st=>st.title)].filter(Boolean).join(" "))}<div class="press-origin">${source?`<a href="${esc(source)}" rel="noopener noreferrer">Original source ↗</a>`:''}</div><div class="article-next">${related}<a href="contact.html?source=${ref}">Discuss sourcing or a CDMO project ↗</a></div>${nextReading(x)}</main><footer><a class="brand" href="index.html">LentoTech</a><span>Business inquiries: <a href="mailto:info@lentotech.com">info@lentotech.com</a></span></footer></body></html>`;await writeFile(join(dist,file),page)}
+for(const x of newsItems){const file=newsPath(x),source=x.url?url(x.url):'',ref=encodeURIComponent(file.replace(/\.html$/,'')),related=x.related?`<a class="button" href="products.html?q=${encodeURIComponent(x.related)}&amp;source=${ref}">Find ${esc(x.related)} in the catalog ↗</a>`:`<a class="button" href="products.html?source=${ref}">Search the product catalog ↗</a>`;const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(x.title)}${x.stories?' | '+newsDate.format(new Date(x.date)):''} | LentoTech</title><meta name="description" content="${esc(cleanText(x.summary||x.body||x.title).slice(0,200))}"><link rel="canonical" href="https://lentotech.com/${esc(file.replace(/\.html$/, ''))}"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="news-article.css"><link rel="stylesheet" href="site-refresh.css"><script defer src="journey.js"></script><link rel="icon" href="favicon.svg"></head><body><header class="catalog-header"><a class="brand" href="index.html"><span class="brand-mark">L</span><span>Lento<span class="brand-light">Tech</span></span></a><nav aria-label="Primary navigation"><a href="news.html">News &amp; insights</a><a href="products.html">Products</a><a href="services.html">CDMO services</a><a href="contact.html">Contact</a></nav></header><main id="main" class="news-article${x.stories?' digest-article':''}"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="news.html">News &amp; insights</a><span>/</span><span>Article</span></nav><div class="press-tools"><div class="story-meta">${x.stories?briefByline(x):esc(x.category||'News')+(x.date?` · <time datetime="${esc(x.date)}">${esc(x.date)}</time>`:'')}</div><button type="button" class="press-share" hidden>Copy link</button><span class="sr-only" role="status"></span></div><h1>${esc(x.title)}</h1>${x.summary?`<p class="article-lead">${esc(x.summary)}</p>`:''}${!x.stories && x.body ? newsPicture(x,true):''}<article class="article-body">${x.stories?digestMarkup(x.stories):NewsContent.render(x.body)}${termsMarkup(x.keywords)}</article>${briefContext(x)}${specialtyRelatedLinks([x.title,x.keywords,x.related,...(x.stories||[]).map(st=>st.title)].filter(Boolean).join(" "))}<div class="press-origin">${source?`<a href="${esc(source)}" rel="noopener noreferrer">Original source ↗</a>`:''}</div><div class="article-next">${related}<a href="contact.html?source=${ref}">Discuss sourcing or a CDMO project ↗</a></div>${nextReading(x)}</main><footer><a class="brand" href="index.html">LentoTech</a><span>Business inquiries: <a href="mailto:info@lentotech.com">info@lentotech.com</a></span></footer></body></html>`;await writeFile(join(dist,file),page)}
 
 const products=activeProducts.map(x=>{const image=x.image?url(x.image):'';const detail=productPath(x);const id=/^product-\d+$/.test(x.id||'')?x.id:'';const search=[x.name,x.alias,x.cas,x.formula,x.molecularFormula,moleculeIndex[x.cas]?.formula,x.description,x.category,x.specification,x.documentation,x.packaging,x.availability,x.keywords,x.therapeuticArea,x.developmentStage,x.search].join(' ').toLocaleLowerCase();return `<article class="catalog-card" ${id?`id="${esc(id)}"`:''} data-kind="${esc(x.category||'Other')}" data-area="${esc(x.therapeuticArea||'')}" data-stage="${esc(x.developmentStage||'')}" data-search="${esc(search)}">${structureMarkup(x.cas,x.name,false,false)|| (image?`<img src="${esc(image)}" alt="${esc(x.name)}" loading="lazy" style="width:100%;max-height:180px;object-fit:cover">`:structureMarkup(x.cas,x.name))}<span class="kind" data-medical-icon="tube">${esc(x.category||'Product')}</span><h2><a href="${esc(detail)}">${esc(englishName(x.name))}</a></h2>${x.alias?`<p class="other-name">${aliasMarkup(x.alias)}</p>`:''}${x.cas?`<p class="cas"><strong>CAS</strong> ${esc(x.cas)}</p>`:''}${x.specification?`<p>Specification / purity: ${esc(x.specification)}</p>`:''}${x.therapeuticArea?`<p>${esc(x.therapeuticArea)}</p>`:''}<p>${esc(x.description)}</p><div class="catalog-evidence">${x.specification?`<span class="evidence-tag listed" data-i18n="specListed">Specification listed</span>`:''}${x.documentation?`<span class="evidence-tag listed" data-i18n="docsListed">Documentation listed</span>`:''}<span class="evidence-tag" data-i18n="precisionRequestDocs">Request:</span><span class="evidence-tag">COA · GMP · DMF / CEP</span></div><div class="card-actions"><a class="inquire" href="${esc(inquiryHref(x))}" data-i18n="buyerQuote">Request a quote</a><a class="detail-action" href="${esc(detail)}">Product details</a></div></article>`}).join('');
 // Stable product slugs and existing data are retained. The page presents verified fields and a clear inquiry path.
@@ -412,8 +400,8 @@ function enhancePublicPage(html,file){
   html=html.replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/gi,'').replace('</head>',()=>`<script type="application/ld+json">${jsonScript({'@context':'https://schema.org','@graph':graph})}</script></head>`);
   html=setMeta(html,'property','og:type',article?'article':'website');html=setMeta(html,'property','og:title',title);html=setMeta(html,'property','og:description',description);html=setMeta(html,'property','og:url',pageUrl);html=setMeta(html,'property','og:site_name','LentoTech');
   const heroImage=file==='index.html'?html.match(/<img data-hero-image src="([^"]+)"/)?.[1]:'';
-  const pressImage = article ? coverOf(article) : file==='news.html' ? coverOf(newsItems.find(x=>x.stories?.length)) : '';
-  const socialImage = pressImage ? origin + '/' + pressImage : asAbsolute(decodeMeta(heroImage || product?.image || '')) || origin + '/sourcing-vials.jpg';
+  const pressImage = article ? coverOf(article) : file==='news.html' ? coverOf(editorialNews.find(x=>x.stories?.length)) : '';
+  const socialImage = pressImage || (article||file==='news.html'?origin+'/brand-og.png':asAbsolute(decodeMeta(heroImage || product?.image || '')) || origin + '/brand-og.png');
   if(file==='news.html'||article?.stories||file==='index.html'){
     html=html.replace('</head>',`<link rel="alternate" type="application/rss+xml" title="LentoTech daily pharma news" href="${origin}/news.xml"></head>`);
   }
@@ -423,7 +411,7 @@ function enhancePublicPage(html,file){
   html=setMeta(html,'name','twitter:description',description);
   html = setMeta(html,'name','twitter:image',socialImage);
   html=setMeta(html,'property','og:image',socialImage);
-  html=setMeta(html,'property','og:image:alt',pressImage?'Editorial illustration':product?.image?product.name:'Illustrative pharmaceutical vials');
+  html=setMeta(html,'property','og:image:alt',pressImage?'Original source cover':'LentoTech brand cover');
   html=setMeta(html,'name','twitter:card','summary_large_image');
   html=html.replace('</head>','<link rel="stylesheet" href="brand-2026.css"><link rel="stylesheet" href="sourcing-2026.css"><link rel="stylesheet" href="clinical-ui.css"><link rel="stylesheet" href="topic-layout.css"></head>');
   if (html.includes('src="quote.js"')) html = html.replace('</head>', '<link rel="stylesheet" href="quote.css"></head>');

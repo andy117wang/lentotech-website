@@ -34,7 +34,7 @@ body:has(.editorial-header),body:has(.editorial-header) :is(input,button,select,
 html[lang^="zh"] body:has(.editorial-header),html[lang^="zh"] body:has(.editorial-header) :is(input,button,select,textarea,dialog){font-family:"Noto Sans SC","Inter",sans-serif}
 body:has(.editorial-header) :is(.cas,.cas-tag,.product-cas,.identity-data,.mono,.editorial-search-kbd,kbd,.material-identifiers){font-family:var(--lt-mono)}
 .lt-chat-trigger,.lt-chat-header h2{font-family:var(--lt-sans)}
-.lt-editorial-graphic{background:#e8eff5}.lt-editorial-graphic img{object-fit:cover;object-position:center;display:block;width:100%;height:100%}
+
 .catalog-main .catalog-card .molecule-structure{height:156px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .catalog-main .catalog-card .molecule-structure img{width:100%;height:100%;object-fit:contain;object-position:center}
 body.intent-portal .featured-molecule .molecule-structure{height:148px}

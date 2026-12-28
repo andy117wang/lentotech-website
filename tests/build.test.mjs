@@ -116,7 +116,17 @@ test('news search preserves source titles, anchor destinations and inquiry attri
   assert.ok(issue.includes('<h2>New &amp; &lt;feed&gt;</h2>'));
   assert.ok(issue.includes('<p>Study update &lt;test&gt; &amp; context</p>'));
   assert.ok(issue.indexOf('<h2>New &amp;') < issue.indexOf('<h2>EMA</h2>'));
-  assert.ok(list.includes('lab-illustrative.jpg'));
+  assert.doesNotMatch(list, /class="press-art/);
+  assert.doesNotMatch(list, /lab-illustrative\.jpg/);
+  stories[1].cover={url:'https://www.ema.europa.eu/files/gmp-photo.png',article:stories[1].url,alt:'Original GMP photo'};
+  await writeFile(join(dir,'industry-news.json'),JSON.stringify([{date,stories}]));
+  await promisify(execFile)(process.execPath,[join(dir,'build.mjs')]);
+  assert.match(await read('news'),/https:\/\/www\.ema\.europa\.eu\/files\/gmp-photo\.png/);
+  assert.match(await read(slug),/Original cover · EMA/);
+  stories[1].cover.article='https://example.org/unrelated';
+  await writeFile(join(dir,'industry-news.json'),JSON.stringify([{date,stories}]));
+  await promisify(execFile)(process.execPath,[join(dir,'build.mjs')]);
+  assert.doesNotMatch(await read('news'),/gmp-photo\.png/);
 });
 
 test('the default hero uses a text-first capability preview and preserves a managed hero',async()=>{

@@ -134,3 +134,5 @@ body.intent-portal #top .hero-search-form button[type=submit] span.action-label{
 }
 
 @media(min-width:701px){.home-specialty-grid a.home-specialty:nth-child(4n){border-right:0}.home-specialty-grid a.home-specialty:nth-child(-n+4){border-bottom:1px solid #cddfe9}}
+
+.sp-capacity-link{margin:14px 0 0;font-size:14px}.sp-capacity-link a{color:#005b82;font-weight:600;text-decoration:underline;text-underline-offset:4px}

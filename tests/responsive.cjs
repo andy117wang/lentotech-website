@@ -130,7 +130,7 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
   check(new URL(page.url()).searchParams.get('product')==='Agomelatine','quote link');
   check(await page.locator('#inquiry-form').count()===1,'native inquiry form');
   // Product-specific English/Chinese and focused CDMO routes, with genuine inquiry wiring.
-  for(const route of ['material-rifamycin-o','material-amphotericin-b','material-nystatin','sourcing/zh/materials/rifamycin-o/','sourcing/zh/materials/nystatin/','sourcing/cdmo/fermentation-cdmo/','sourcing/zh/cdmo/fermentation-cdmo/','sourcing/cdmo/api-purification/','sourcing/zh/cdmo/api-purification/']){
+  for(const route of ['material-rifamycin-o','material-amphotericin-b','material-nystatin','sourcing/zh/materials/rifamycin-o/','sourcing/zh/materials/nystatin/','sourcing/cdmo/fermentation-cdmo/','sourcing/zh/cdmo/fermentation-cdmo/','sourcing/cdmo/api-purification/','sourcing/zh/cdmo/api-purification/','sourcing/cdmo/manufacturing-network/','sourcing/zh/cdmo/manufacturing-network/']){
     for(const width of [1440,390,320]){
       await go(route,width);check(await page.locator('h1').count()===1,route+' one heading');
       check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' no overflow '+width);
@@ -170,6 +170,10 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
   await go('sourcing/zh/quinolone-apis/',390);
   await page.locator('#material-levofloxacin-hemihydrate a[href*="intent=documents"]').click();
   check(await page.locator('#inquiry-form [name=product]').inputValue()==='Levofloxacin hemihydrate','quinolone docs exact prefill');
+  await go('sourcing/zh/cdmo/manufacturing-network/',390);
+  await page.locator('.sp-guide-grid article a').nth(3).click();
+  check(await page.locator('#inquiry-form [name=type]').inputValue()==='CDMO project','manufacturing network project type');
+  check((await page.locator('#inquiry-form [name=product]').inputValue()).includes('Flexible small-molecule'),'capacity project prefill');
   await go('sourcing/cdmo/',1440);
   await page.locator('.sp-primary').first().click();
   check(await page.locator('#inquiry-form [name=type]').inputValue()==='CDMO project','specialty CDMO direct type');

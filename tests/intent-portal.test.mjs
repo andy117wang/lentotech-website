@@ -48,6 +48,8 @@ test('material pages, canonical and GEO discovery derive from approved public sc
   assert.match(await read('sourcing/fermentation-apis/index.html'),/100 metric tonnes per month/);
   assert.match(await read('sourcing/zh/fermentation-apis/index.html'),/100吨\/月/);
   assert.match(llms,/Expanded material enquiry scope/);
-  for(const slug of ['fermentation-cdmo','api-purification'])for(const zh of ['', 'zh/']){const path='/sourcing/'+zh+'cdmo/'+slug+'/';const html=await read(path.slice(1)+'index.html');assert.ok(map.includes('<loc>https://lentotech.com'+path+'</loc>'));assert.ok(llms.includes('https://lentotech.com'+path));assert.match(html,/source=sourcing-cdmo/);assert.match(html,/topic=CDMO\+project/);assert.doesNotMatch(html,/role=supply|\"offers\"/);}
+  for(const lang of ['','zh/']){const page=await read('sourcing/'+lang+'cdmo/manufacturing-network/index.html');assert.match(page,lang?/伏诺拉生/:/vonoprazan/i);assert.match(page,lang?/100吨\/月/:/100 metric tonnes per month/);assert.equal((page.match(/CDMO\+project/g)||[]).length,7);assert.match(page,lang?/中国GMP/:/China GMP/);assert.match(page,/FDA cGMP/);assert.match(page,lang?/10万–100万单位/:/100,000–1,000,000/);assert.match(page,/eudragmdp.ema.europa.eu/);}
+  assert.match(llms,/manufacturing-network/);for(const q of ["头孢原料药工厂","制剂工厂","喹诺酮产能","manufacturing capacity"]){assert.equal(root.LentoSourcing.intentQuery(q).kind,"cdmo",q);}
+  for(const slug of ['fermentation-cdmo','api-purification','manufacturing-network'])for(const zh of ['', 'zh/']){const path='/sourcing/'+zh+'cdmo/'+slug+'/';const html=await read(path.slice(1)+'index.html');assert.ok(map.includes('<loc>https://lentotech.com'+path+'</loc>'));assert.ok(llms.includes('https://lentotech.com'+path));assert.match(html,/source=sourcing-cdmo/);assert.match(html,/topic=CDMO\+project/);assert.doesNotMatch(html,/role=supply|\"offers\"/);}
  }finally{await rm(dir,{recursive:true,force:true})}
 });

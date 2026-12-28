@@ -1,7 +1,25 @@
 User-agent: *
 Disallow: /api/
+Disallow: /manage
 
 User-agent: OAI-SearchBot
 Disallow: /api/
+Disallow: /manage
+
+User-agent: ChatGPT-User
+Disallow: /api/
+Disallow: /manage
+
+User-agent: PerplexityBot
+Disallow: /api/
+Disallow: /manage
+
+User-agent: ClaudeBot
+Disallow: /api/
+Disallow: /manage
+
+User-agent: Google-Extended
+Disallow: /api/
+Disallow: /manage
 
 Sitemap: https://lentotech.com/sitemap.xml

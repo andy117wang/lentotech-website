@@ -16,6 +16,7 @@ jobs:
           persist-credentials: false
       - run: node --test tests/*.test.mjs
       - run: node build.mjs
+      - run: node tests/flagship-audit.cjs
       - name: Enable Chinese and Japanese glyphs in screenshots
         run: |
           if ! fc-list :lang=zh | grep . >/dev/null; then

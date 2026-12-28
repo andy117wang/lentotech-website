@@ -680,5 +680,23 @@
     "identity": "name-reference-only",
     "formula": "C26H21ClF4N6O4",
     "molecularWeight": "592.9"
+  },
+  "1884461-72-6": {
+    "cid": 9934746,
+    "title": "N-[2-[6,7-Dihydro-9,10-dimethoxy-4-oxo-2-[(2,4,6-trimethylphenyl)imino]-2H-pyrimido[6,1-a]isoquinolin-3(4H)-yl]ethyl]urea",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/9934746",
+    "verified": "2026-12-28",
+    "identity": "CAS-reference",
+    "formula": "C26H31N5O4",
+    "molecularWeight": "477.6"
+  },
+  "2064121-65-7": {
+    "cid": 135206011,
+    "title": "Asundexian",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/135206011",
+    "verified": "2026-12-28",
+    "identity": "CAS-reference",
+    "formula": "C26H21ClF4N6O4",
+    "molecularWeight": "592.9"
   }
 }

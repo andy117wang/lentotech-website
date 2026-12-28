@@ -1,0 +1,24 @@
+/* Run after node build.mjs: every sitemap route, public stylesheet, references,
+   metadata and all product templates. No live customer requests. */
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve('dist'),host='https://lentotech.com';
+const fileFor=p=>{const base=path.resolve(root,'.'+decodeURIComponent(p));if(!base.startsWith(root))return null;const tries=p.endsWith('/')?[path.join(base,'index.html'),base]:[base+'.html',base,path.join(base,'index.html')];return tries.find(f=>fs.existsSync(f)&&fs.statSync(f).isFile())||null};
+const read=f=>fs.readFileSync(f,'utf8');
+const sitemap=[...read(path.join(root,'sitemap.xml')).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+const redirects=new Map(read(path.join(root,'_redirects')).trim().split('\n').map(x=>x.split(/\s+/)).filter(x=>x.length===3).map(x=>[x[0],x[1]]));
+const visible=h=>h.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<head\b[^>]*>[\s\S]*?<\/head>/gi,'').replace(/<[^>]*>/g,' ');
+assert.equal(new Set(sitemap).size,sitemap.length);
+const css=new Set(),failures=[];let en=0,cn=0,imgs=0,links=0;
+for(const u of sitemap){const route=new URL(u);const p=route.pathname,f=fileFor(p);if(!f){failures.push('missing route '+p);continue}const h=read(f);
+ const c=[...h.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(x=>x[1]);if(c.length!==1||c[0]!==u)failures.push('canonical '+p+' '+c);
+ const cssLinks=[...h.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(x=>x[1]);if(cssLinks.length!==1)failures.push('css '+p);cssLinks.forEach(x=>css.add(x));
+ for(const x of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)){try{JSON.parse(x[1])}catch{failures.push('invalid JSON-LD '+p)}}
+ if(/\b(?:SEO|GEO|Not supplied|To be confirmed|Illustrative image|72 catalog entries|LinkedIn|WhatsApp|Chemical identification panel)\b/i.test(visible(h)))failures.push('visible forbidden copy '+p);
+ if(/<div class="swiss-top"\b/.test(h)||/\?lang=(?:ja|es|pt)"/.test(h))failures.push('legacy nav '+p);
+ if(/^\/products\/[a-z0-9-]+$/.test(p)){en++;if(!h.includes('class="wrap product-detail"')||!h.includes('class="product-hero"')||!h.includes('class="swiss-dossier"'))failures.push('template '+p)}
+ if(/^\/zh\/products\/[a-z0-9-]+$/.test(p)){cn++;if(!h.includes('class="wrap product-detail"')||!h.includes('class="product-hero"')||!h.includes('class="swiss-dossier"'))failures.push('template '+p)}
+ for(const x of h.matchAll(/<a\b[^>]+href="([^"]+)"/gi)){const v=x[1].replace(/&amp;/g,'&');let a;try{a=new URL(v,u)}catch{continue}if(a.origin!==host||a.pathname===p)continue;links++;if(!fileFor(a.pathname)&&!redirects.has(a.pathname)&&!a.pathname.startsWith('/api/'))failures.push('missing link '+p+' -> '+a.pathname)}
+ for(const x of h.matchAll(/<img\b[^>]+src="([^"]+)"/gi)){let v;try{v=new URL(x[1],u)}catch{continue}if(v.origin!==host)continue;imgs++;if(!fileFor(v.pathname))failures.push('missing image '+p+' -> '+v.pathname)}
+}
+assert.deepEqual([...css],['/assets/css/lentotech-v2.css']);assert.equal(en,cn);assert.ok(en>=94);assert.ok(fs.statSync('lentotech-v2.css').size<35000);for(const pref of ['','zh/']){const h=read(path.join(root,pref,'products.html'));assert.equal((h.match(/<article class="catalog-card/g)||[]).length,en);assert.doesNotMatch(h,/identity-placeholder/)}
+assert.deepEqual([...new Set(failures)],[]);console.log('PASS '+sitemap.length+' canonical routes, '+en+' bilingual product profiles each, '+links+' links, '+imgs+' image references, one stylesheet and no visitor SEO/GEO display.');

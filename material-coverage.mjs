@@ -305,7 +305,7 @@ Glycopyrronium bromide|格隆溴铵|Glycopyrrolate
 Umeclidinium bromide|芜地溴铵
 Aclidinium bromide|阿地溴铵
 Revefenacin|雷芬那辛
-Ensifentrine|恩塞芬汀
+Ensifentrine|恩塞芬汀|RPL554|1884461-72-6|9934746
 Cromolyn sodium|色甘酸钠|Sodium cromoglicate
 Nedocromil sodium|奈多罗米钠
 Tobramycin|妥布霉素|inhalation project

@@ -30,7 +30,7 @@
   if(type){
     const group=document.createElement('div');group.className='editorial-segment';group.setAttribute('role','group');group.setAttribute('aria-label','Product categories');
     const controls=[['','All','全部'],['API','APIs','原料药'],['Intermediate','Intermediates','中间体'],['cdmo','CDMO','CDMO']];
-    const buttons=controls.map(([value,en,zh])=>{const b=document.createElement('button');b.type='button';b.dataset.catalogSegment=value;b.textContent=code()==='zh'?zh:en;b.addEventListener('click',()=>{if(value==='cdmo'){location.href='/sourcing/'+(code()==='zh'?'zh/':'')+'cdmo/';return}type.value=value;type.dispatchEvent(new Event('change',{bubbles:true}));updateSegments()});group.append(b);return b});
+    const buttons=controls.map(([value,en,zh])=>{const b=document.createElement('button');b.type='button';b.dataset.catalogSegment=value;b.textContent=code()==='zh'?zh:en;b.addEventListener('click',()=>{if(value==='cdmo'){location.href=(code()==='zh'?'/zh/sourcing/':'/sourcing/')+'cdmo/';return}type.value=value;type.dispatchEvent(new Event('change',{bubbles:true}));updateSegments()});group.append(b);return b});
     const updateSegments=()=>{buttons.forEach((b,i)=>{b.textContent=code()==='zh'?controls[i][2]:controls[i][1];b.setAttribute('aria-pressed',String(controls[i][0]===type.value))})};
     const filter=type.closest('.catalog-controls');if(filter){const row=document.createElement('div');row.className='editorial-filter-row';filter.before(row);row.append(group,filter);}type.closest('label')?.classList.add('editorial-type-select');type.addEventListener('change',updateSegments);document.addEventListener('lento:language',updateSegments);updateSegments();
   }

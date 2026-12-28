@@ -9,7 +9,7 @@
  // In compact layouts keep the contact control in the header, clear of the catalog actions.
  const nav = document.querySelector('body > header #primary-links');
  if (nav && window.matchMedia) {
-   const compact = window.matchMedia('(max-width: 1150px)');
+   const compact = window.matchMedia('(max-width: 880px)');
    const place = () => {
      if (compact.matches) nav.before(root);
      else document.body.append(root);

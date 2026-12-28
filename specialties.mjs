@@ -49,77 +49,77 @@ const products=[
   [
     "Budesonide",
     "布地奈德",
-    "",
+    "51333-22-3",
     "API",
     ""
   ],
   [
     "Fluticasone propionate",
     "丙酸氟替卡松",
-    "",
+    "80474-14-2",
     "API",
     ""
   ],
   [
     "Formoterol fumarate dihydrate",
     "富马酸福莫特罗二水合物",
-    "",
+    "183814-30-4",
     "API",
     "formoterol|福莫特罗"
   ],
   [
     "Tiotropium bromide monohydrate",
     "一水合噻托溴铵",
-    "",
+    "411207-31-3",
     "API",
     "tiotropium|噻托溴铵"
   ],
   [
     "Ceftriaxone sodium",
     "头孢曲松钠",
-    "",
+    "74578-69-1",
     "API",
     "ceftriaxone|头孢曲松"
   ],
   [
     "Cefotaxime sodium",
     "头孢噻肟钠",
-    "",
+    "64485-93-4",
     "API",
     "cefotaxime|头孢噻肟"
   ],
   [
     "Cefixime",
     "头孢克肟",
-    "",
+    "79350-37-1",
     "API",
     ""
   ],
   [
     "Cefovecin sodium",
     "头孢维星钠",
-    "",
+    "141195-77-9",
     "API",
     "cefovecin|头孢维星"
   ],
   [
     "7-ACA",
     "7-ACA",
-    "",
+    "957-68-6",
     "INT",
     "7-aminocephalosporanic acid|7-氨基头孢烷酸"
   ],
   [
     "7-ADCA",
     "7-ADCA",
-    "",
+    "22252-43-3",
     "INT",
     ""
   ],
   [
     "6-APA",
     "6-APA",
-    "",
+    "551-16-6",
     "INT",
     ""
   ],

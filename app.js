@@ -199,7 +199,7 @@ const yearElement=document.querySelector('#year');if(yearElement)yearElement.tex
 const menuButton = document.querySelector('.site-menu');
 if (menuButton && !menuButton.closest('[data-shell-static="yes"]')) {
   const links = document.getElementById('primary-links');
-  const compact = window.matchMedia('(max-width: 1150px)');
+  const compact = window.matchMedia('(max-width: 880px)');
   function setOpen(open) {
     menuButton.hidden = !compact.matches;
     menuButton.setAttribute('aria-expanded', String(open));

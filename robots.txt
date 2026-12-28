@@ -1,25 +1,49 @@
 User-agent: *
+Allow: /
 Disallow: /api/
 Disallow: /manage
 
 User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /manage
+
+User-agent: GPTBot
+Allow: /
 Disallow: /api/
 Disallow: /manage
 
 User-agent: ChatGPT-User
+Allow: /
 Disallow: /api/
 Disallow: /manage
 
 User-agent: PerplexityBot
+Allow: /
 Disallow: /api/
 Disallow: /manage
 
 User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+Disallow: /manage
+
+User-agent: Claude-SearchBot
+Allow: /
 Disallow: /api/
 Disallow: /manage
 
 User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+Disallow: /manage
+
+User-agent: Applebot-Extended
+Allow: /
 Disallow: /api/
 Disallow: /manage
 
 Sitemap: https://lentotech.com/sitemap.xml
+# Machine-readable LLM discovery index:
+# https://lentotech.com/llms.txt
+# https://lentotech.com/llms-full.txt

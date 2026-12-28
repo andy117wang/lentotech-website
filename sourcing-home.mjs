@@ -6,16 +6,22 @@ export function home(html, zh, all, focus, molecules, cnName) {
   const local = path => zh ? '/zh' + path : path;
   const link = (path, label, cls='') => `<a class="${cls}" href="${escape(local(path))}">${escape(label)}</a>`;
   const platform = [
-    ['fermentation','fermentation-apis','Fermentation & semi-synthesis','发酵与半合成','Amphotericin B, Nystatin, Caspofungin acetate','两性霉素 B、制霉菌素、醋酸卡泊芬净'],
-    ['cephalosporins','cephalosporin-apis','Cephalosporins','头孢类原料药','API grades and manufacturing sites','原料药规格与生产场地'],
-    ['inhalation','inhalation-apis','Inhalation APIs','吸入用原料药','Particle size distribution and solid form','粒径分布与晶型要求'],
-    ['quinolones','quinolone-apis','Quinolones','喹诺酮类','APIs and key intermediates','原料药与关键中间体']
+    ['fermentation','fermentation-apis','Fermentation & semi-synthesis','发酵与半合成','Polyenes, echinocandins and rifamycins — 100 MT/mo network reference','多烯类、棘白菌素与利福霉素系列 · 月均 100 吨合作发酵参考产能'],
+    ['cephalosporins','cephalosporin-apis','Cephalosporins','头孢类原料药','Dedicated β-lactam sites, sterile & oral APIs and core nuclei','β-内酰胺专用产线、无菌及口服原料药与核心母核'],
+    ['inhalation','inhalation-apis','Inhalation APIs','吸入用原料药','Micronized PSD (D10/D50/D90), solid form and moisture control','微粉化粒径分布（D10/D50/D90）、晶型与水分控制'],
+    ['quinolones','quinolone-apis','Quinolones','喹诺酮类','Chiral fluoroquinolone APIs and key route intermediates','手性氟喹诺酮原料药与关键合成中间体']
   ];
   const materials = [
-    ['amphotericin-b',0],['caspofungin-acetate',0],['micafungin-sodium',0],['anidulafungin',0],
-    ['nystatin',0],['7-aca',1],['budesonide',2],['levofloxacin',3]
+    ['amphotericin-b',0,'Polyene API · Liposomal & Conventional','多烯类原料药 · 常规/脂质体级'],
+    ['caspofungin-acetate',0,'Echinocandin API · Sterile Grade','棘白菌素原料药 · 冻干注射级'],
+    ['micafungin-sodium',0,'Echinocandin API · FR901379 Lineage','棘白菌素原料药 · FR901379 体系'],
+    ['anidulafungin',0,'Semi-Synthetic Echinocandin API','半合成棘白菌素原料药'],
+    ['nystatin',0,'Fermentation Polyene · USP / EP','发酵多烯类 · 药典效价对齐'],
+    ['7-aca',1,'Core β-Lactam Nucleus · Commercial MT','头孢核心母核 · 吨级商业供应'],
+    ['budesonide',2,'Inhalation Corticosteroid · Micronized','吸入糖皮质激素 · 微粉化控制'],
+    ['levofloxacin',3,'Fluoroquinolone API · Oral / Injectable','氟喹诺酮原料药 · 口服/注射级']
   ];
-  const rows = materials.map(([slug, family]) => {
+  const rows = materials.map(([slug, family, tagEn, tagZh]) => {
     const path = '/products/' + slug;
     const r = {...all.get(path), ...focus.get(path)};
     if (!r.name || !r.cas) throw Error('Check featured product identity: '+slug);
@@ -23,71 +29,137 @@ export function home(html, zh, all, focus, molecules, cnName) {
     const source = slug === '7-aca' ? 'cephalosporin-intermediates' : platform[family][1];
     const params = new URLSearchParams({product:r.name, cas:r.cas, role:'buy', source:'sourcing-'+source});
     return `<article class="featured-molecule">
-      <h3>${link(path,name)}</h3><span class="cas">CAS ${escape(r.cas)}</span>
-      <div class="molecule-bottom">${link('/contact?'+params,t('Request quote','询价'),'card-quote')}</div>
+      <div class="mol-title"><h3>${link(path,name)}</h3><span class="mol-sub">${escape(t(tagEn,tagZh))}</span></div>
+      <span class="cas">CAS ${escape(r.cas)}</span>
+      <div class="molecule-bottom">${link('/contact?'+params,t('Request quote','索取报价'),'card-quote')}</div>
     </article>`;
   }).join('');
   const stories = (html.split('data-buyer-news>')[1] || '').split('</section>')[0];
-  const briefs = (stories.match(/<article\b[^>]*>[\s\S]*?<\/article>/g) || []).slice(0,3).map(story => {
+  const rawStories = (stories.match(/<article\b[^>]*>[\s\S]*?<\/article>/g) || []).map(story => {
     const href = story.match(/<a [^>]*href="([^"]+)"/)?.[1];
     const time = story.match(/<time\b[^>]*>.*?<\/time>/)?.[0];
     const title = story.match(/<h3\b[^>]*>([\s\S]+?)<\/h3>/)?.[1];
-    if (!title || !time || !href) return '';
-    return `<article><a href="${href}">${time}<h3>${title}</h3></a></article>`;
-  }).join('');
+    return href && time && title ? {href, time, title} : null;
+  }).filter(Boolean);
+  const relevant = rawStories.filter(s => /\b(?:FDA|EMA|NMPA|GMP|API|CDMO|manufacturing|inspection|quality|supply|generic|cephalosporin|fermentation|inhalation|drug|pharma)\b/i.test(s.title) && !/\b(?:M&amp;A|M&A|biotechs closed|laid off|laying off|controversy|bispecific|ADC)\b/i.test(s.title));
+  const chosenStories = [...relevant, ...rawStories.filter(s => !relevant.includes(s))].slice(0, 3);
+  const briefs = chosenStories.map(({href, time, title}) => `<article><a href="${href}">${time}<h3>${title}</h3></a></article>`).join('');
   const pdf = '/uploads/public-guides/lentotech-buyer-qualification-'+t('en','zh')+'.pdf';
   const cdmo = '/contact?topic=CDMO%20project&source=sourcing-cdmo';
+  const quickChips = [
+    ['/products/amphotericin-b', t('Amphotericin B', '两性霉素 B')],
+    ['/products/caspofungin-acetate', t('Caspofungin', '醋酸卡泊芬净')],
+    ['/products/7-aca', '7-ACA'],
+    ['/products/budesonide', t('Budesonide', '布地奈德')],
+    ['/products/levofloxacin', t('Levofloxacin', '左氧氟沙星')],
+    ['/contact?topic=Supplier%20search', t('Unlisted CAS Sourcing ›', '目录外 CAS 定制寻源 ›')]
+  ];
+  const slaSteps = zh ? [
+    ['01', '24 小时技术初评', '上海技术团队核对分子结构、盐型/晶型、目标药典与法规市场要求。'],
+    ['02', '中国 GMP 集群筛查', '对接浙江、江苏、山东/内蒙及四川核心合规产线，横向比对产能与文件范围。'],
+    ['03', 'NDA 披露与文件对接', '签署双向 NDA 后透明披露原厂主体，协调代表性 CoA、MOA、杂质谱与 DMF/CEP 路径。'],
+    ['04', '样品、审计与稳定交付', '全流程协调评估样品、质量协议、现场/远程审计以及商业化持续供应。']
+  ] : [
+    ['01', '24h Technical Triage', 'Our Shanghai technical desk aligns chemical form, grade, pharmacopoeia and target regulatory market.'],
+    ['02', 'China GMP Cluster Screening', 'Screen qualified manufacturing lines across Zhejiang, Jiangsu, Shandong/Inner Mongolia and Sichuan.'],
+    ['03', 'NDA Disclosure & Dossiers', 'Transparent manufacturer disclosure under NDA with representative CoA, MOA, impurities and DMF/CEP path.'],
+    ['04', 'Samples, Audit & Continuity', 'Coordinate evaluation samples, quality agreements, audit support and multi-ton commercial continuity.']
+  ];
+  const faqs = zh ? [
+    ['目录里没有的原料药或中间体，兰途科技能寻源落地吗？', '可以。网站展示 95+ 个核心精选品种作为能力示范；依托中国完整的 GMP 原料药与中间体制造集群，只要您提供真实 CAS 号、目标等级、数量与目标市场，我们的上海技术团队即可启动全产业链定向寻源。'],
+    ['兰途科技如何保障原厂可追溯性与合规安全？', '我们严格对标 ICH Q7 供应链追溯原则。初筛阶段严格保护买卖双方商业隐私；进入正式资质评估并签署 NDA 后，向获授权的买方 QA 团队透明披露实际生产企业、场地资质及原厂批次 CoA。'],
+    ['可以协调哪些质量与注册支持文件？', '按具体项目与生产方范围，可协调代表性批次 CoA、分析方法（MOA）、杂质谱、稳定性概要、GMP 证明以及适用的 US DMF、EDQM CEP、NMPA CDE 或 WC 登记对接支持。'],
+    ['支持从研发样品到吨级商业供货的哪些阶段？', '覆盖克级/公斤级研发评估样品、中试放大批次、二供验证批次直至吨级商业化连续供应，并可承接 CDMO 工艺开发与技术转移协调。'],
+    ['提交询价后多久能收到回复？', '上海技术寻源专席目标在 24 个工作小时内给出人工技术响应，并根据需求复杂度在数个工作日内输出候选制造方案与文件评估清单。']
+  ] : [
+    ['Can LentoTech source APIs or intermediates not listed in the 95-entry catalog?', 'Yes. The 95 published profiles highlight our core specialties. Backed by China’s full-spectrum GMP pharmaceutical manufacturing network, our Shanghai team executes targeted custom sourcing for any verified CAS, grade, scale and destination market.'],
+    ['How does LentoTech ensure manufacturer traceability and confidentiality?', 'We operate under ICH Q7 traceability principles. Initial briefs keep buyer and supplier identities private; upon NDA and technical qualification, authorized QA teams receive direct manufacturer identity, site credentials and original batch CoAs.'],
+    ['Which quality and regulatory documents can be coordinated?', 'Depending on the product and manufacturing site, we coordinate representative batch CoAs, analytical methods (MOA), impurity profiles, stability summaries, GMP certificates and applicable US DMF, EDQM CEP or NMPA CDE reference pathways.'],
+    ['What project scales and CDMO stages do you support?', 'From gram- and kilogram-scale R&D evaluation samples to pilot validation lots, second-source qualification and multi-metric-ton commercial supply, plus API and finished dosage form CDMO technology transfer.'],
+    ['How quickly does the Shanghai technical desk respond?', 'Our Shanghai technical and sourcing team targets a human technical response within 24 business hours, followed by structured candidate-site screening and documentation alignment.']
+  ];
   const main = `<main id="main" class="sourcing-home">
     <section class="crystal" id="top" aria-labelledby="portal-title">
-      <img class="crystal-art" src="/specialty-crystals.webp" srcset="/specialty-crystals-960.webp 960w, /specialty-crystals.webp 1650w" sizes="100vw" alt="" width="1650" height="717" fetchpriority="high">
+      <img class="crystal-art" src="/hero-precision-stage.svg" alt="${t('Precision molecular dossier and China pharmaceutical supply-chain console','精密分子技术档案与中国医药供应链协同视图')}" width="1650" height="760" fetchpriority="high">
       <div class="wrap">
-        <h1 id="portal-title">${t('Source APIs and<br>intermediates<br>from China.','中国原料药与<br>中间体寻源')}</h1>
-        <p>${t('Our Shanghai team connects you with Chinese manufacturers and coordinates samples, quality documents and CDMO projects.','兰途科技立足上海，为制药企业对接中国生产商，协调样品、质量文件与 CDMO 项目。')}</p>
-        <div class="lead-actions">${link('/products',t('Explore products','浏览产品'),'lead-link')}${link('/services',t('CDMO services ›','CDMO 服务 ›'))}</div>
+        <p class="hero-kicker">${t('SHANGHAI OPERATIONS HUB · CHINA PHARMA SUPPLY CHAIN','上海运营中心 · 中国医药供应链枢纽')}</p>
+        <h1 id="portal-title">${t('China’s Pharma Supply Chain.<br><span class="hero-muted">Engineered for Global Compliance.</span>','中国医药供应链枢纽。<br><span class="hero-muted">直连全球合规交付。</span>')}</h1>
+        <p>${t('Headquartered in Shanghai, LentoTech integrates China’s premier GMP manufacturing clusters — delivering verified APIs, custom unlisted sourcing, regulatory dossiers and CDMO technology transfer from gram-scale evaluation to multi-ton commercial supply.','立足上海，深度整合中国核心 GMP 原料药与 CDMO 制造集群。覆盖 95+ 精选核心品种与全产业链定制寻源，为您提供从克级样品评估、DMF/CEP 文件对接到吨级商业化稳定供货的一站式履约。')}</p>
+        <div class="lead-actions">${link('/products',t('Explore API catalog','浏览原料药目录'),'lead-link')}${link('/contact?topic=Supplier%20search',t('Custom China sourcing ›','目录外定制寻源 ›'))}${link('/services',t('CDMO services ›','CDMO 技术转移 ›'))}</div>
+      </div>
+    </section>
+    <section class="trust-ribbon" aria-label="${t('Core supply-chain capabilities','核心供应链指标')}">
+      <div class="wrap trust-ribbon-grid">
+        <div><strong>${all.size}+</strong><span>${t('Core catalog APIs · Full China custom sourcing¹','核心目录分子 · 支持全产业链定制寻源¹')}</span></div>
+        <div><strong>04</strong><span>${t('GMP manufacturing clusters across China','深耕中国四大核心医药制造产业带')}</span></div>
+        <div><strong>ICH Q7</strong><span>${t('Traceable origin · US DMF / CEP / CDE alignment²','原厂可追溯 · 全球主流药政文件对齐²')}</span></div>
+        <div><strong>&lt;24h</strong><span>${t('Direct Shanghai technical sourcing desk','上海技术寻源专席 24 小时人工响应')}</span></div>
       </div>
     </section>
     <section class="wrap lookup" id="api-panel">
-      <div><h2>${t('Find a material','查找物料')}</h2>
-        <p><span data-product-count>${all.size}</span> ${t('catalog entries','项物料')} · ${link('/contact?topic=Supplier%20search',t('Request an unlisted product','委托目录外寻源'))}</p>
+      <div><h2>${t('Find a material','极速查找物料')}</h2>
+        <p><span data-product-count>${all.size}</span> ${t('catalog entries','项核心目录物料')} · ${link('/contact?topic=Supplier%20search',t('Request any unlisted CAS from China','委托中国全产业链定制寻源'))}</p>
       </div>
       <form class="hero-search-form" action="${local('/products')}" method="get" role="search">
         <label class="sr-only" for="catalog-query">${t('Product name, CAS number or CDMO service','产品名称、CAS 号或 CDMO')}</label>
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
-        <input type="search" name="q" id="catalog-query" maxlength="160" autocomplete="off" placeholder="${t('Name, CAS or CDMO','名称、CAS 号或 CDMO')}" aria-controls="sourcing-results">
+        <input type="search" name="q" id="catalog-query" maxlength="160" autocomplete="off" placeholder="${t('Search API name, CAS number, formula or CDMO','输入品名、CAS 号、分子式或 CDMO 需求')}" aria-controls="sourcing-results">
         <button type="submit">${t('Search','搜索')}</button>
       </form>
+      <div class="quick-chips" aria-label="${t('Popular searches','高频检索入口')}"><span>${t('Quick access:','热门直达：')}</span>${quickChips.map(([p, label]) => link(p, label, 'quick-chip')).join('')}</div>
       <div class="sourcing-results" id="sourcing-results" aria-live="polite"></div>
     </section>
     <section class="wrap division">
-      <div class="section-line"><h2>${t('Specialty sourcing','重点寻源领域')}</h2>${link('/sourcing/',t('All specialties ›','全部领域 ›'))}</div>
-      <div class="disciplines">${platform.map(([file,path,en,cn,desc,detail]) => `<a class="discipline" href="${local('/sourcing/'+path+'/')}"><img src="/platform-${file}.webp" alt="" loading="lazy" width="724" height="543"><div><h3>${escape(t(en,cn))} <span aria-hidden="true">›</span></h3><p>${escape(t(desc,detail))}</p></div></a>`).join('')}</div>
-      <div class="other-paths">${link('/sourcing/cephalosporin-intermediates/',t('Cephalosporin intermediates ›','头孢中间体 ›'))}${link('/sourcing/pharmaceutical-intermediates/',t('Other intermediates ›','其他中间体 ›'))}</div>
+      <div class="section-line"><h2>${t('Specialty sourcing clusters','四大深耕制造领域')}</h2>${link('/sourcing/',t('All specialties ›','查看全部领域 ›'))}</div>
+      <div class="disciplines">${platform.map(([file,path,en,cn,desc,detail]) => `<a class="discipline" href="${local('/sourcing/'+path+'/')}"><img src="/platform-${file}-v2.svg" alt="${escape(t(en+' technical schematic',cn+' 技术工艺示意'))}" loading="lazy" width="724" height="543"><div><h3>${escape(t(en,cn))} <span aria-hidden="true">›</span></h3><p>${escape(t(desc,detail))}</p></div></a>`).join('')}</div>
+      <div class="other-paths">${link('/sourcing/cephalosporin-intermediates/',t('Cephalosporin intermediates ›','头孢中间体 ›'))}${link('/sourcing/pharmaceutical-intermediates/',t('Other key intermediates ›','其他关键中间体 ›'))}${link('/sourcing/cdmo/manufacturing-network/',t('China manufacturing network ›','中国合作制造网络 ›'))}</div>
     </section>
     <section class="wrap division">
-      <div class="section-line"><h2>${t('Selected materials','精选物料')}</h2>${link('/products',t('Full catalog ›','完整目录 ›'))}</div>
+      <div class="section-line"><h2>${t('Selected high-demand materials','精选高频核心物料')}</h2>${link('/products',t('Full 95-product catalog ›','浏览全部 95 项产品目录 ›'))}</div>
       <div data-buyer-list class="selection-list">${rows}</div>
     </section>
+    <section class="obsidian-cdmo">
+      <div class="wrap">
+        <div class="obsidian-head">
+          <div>
+            <p class="obsidian-kicker">${t('EXECUTION & CDMO TRANSFER','供应链落地与 CDMO 技术转移')}</p>
+            <h2>${t('From verified brief to qualified commercial supply.','从真实需求出发，直达合规商业化交付。')}</h2>
+            <p>${t('Share your dosage form, target grade, scale and destination market. Our Shanghai hub coordinates vetted Chinese manufacturing partners under strict NDA — from R&D transfer to multi-ton commercial continuity.','提供您的剂型、质量等级、目标批量与目标法规市场。兰途上海枢纽在严格 NDA 框架下匹配中国合规 GMP 产线，贯通研发转移至吨级商业化连续供货。')}</p>
+          </div>
+          <div class="lead-actions">${link(cdmo,t('Discuss a CDMO project','提交 CDMO 需求'),'lead-link')}${link('/sourcing/cdmo/manufacturing-network/',t('Manufacturing network ›','合作生产网络 ›'),'obsidian-link')}${link('/supplier-partners',t('For verified manufacturers ›','中国优质工厂入网合作 ›'),'obsidian-link')}</div>
+        </div>
+        <ol class="sla-grid">${slaSteps.map(([num,title,body]) => `<li><span class="sla-num">${num}</span><h3>${escape(title)}</h3><p>${escape(body)}</p></li>`).join('')}</ol>
+      </div>
+    </section>
     <section class="qualification"><div class="wrap">
-      <div><h2>${t('Supplier qualification checklist','供应商资质核查清单')}</h2>
-        <p>${t('Use our checklist to compare the proposed manufacturing site, batch records and available regulatory documents against your market requirements.','使用采购方核查清单，对照目标市场要求，逐项核实拟供货生产场地、批次记录和可提供的注册文件。')}</p>
-        <div class="lead-actions"><a class="lead-link" href="${pdf}">${t('Open checklist (PDF)','查看核查清单（PDF）')}</a>${link('/quality/',t('Quality & traceability ›','质量与追溯 ›'))}</div>
+      <div>
+        <p class="hero-kicker">${t('QUALITY & TRACEABILITY PROTOCOL','质量与原厂追溯协议')}</p>
+        <h2>${t('Auditable supplier qualification, built for QA & CMC teams.','面向 QA 与 CMC 团队的可审计资质核查体系。')}</h2>
+        <p>${t('Use our structured LT-QA-01 evidence protocol to benchmark candidate manufacturing sites, original batch records, impurity comparability and DMF/CEP regulatory scope against your market requirements.','使用兰途标准 LT-QA-01 证据核查协议，对照目标法规市场要求，系统核验候选生产场地、原厂批次记录、杂质可比性与 DMF/CEP 注册支持范围。')}</p>
+        <div class="lead-actions"><a class="lead-link" href="${pdf}">${t('Open qualification checklist (PDF)','下载资质核查清单（PDF）')}</a>${link('/quality/',t('Quality & traceability ›','查看质量与追溯体系 ›'))}</div>
       </div>
       <a class="paper" href="${pdf}"><img src="/qa-${t('en','zh')}.png" alt="${t('Preview of the buyer qualification checklist','采购方资质核查清单预览')}" width="636" height="900" loading="lazy"></a>
     </div></section>
-    <section class="wrap division project">
-      <h2>${t('Planning a technology transfer?','准备启动技术转移？')}</h2>
-      <div><p>${t('Tell us the dosage form, development stage, target batch size and destination market. We’ll use this brief to identify potential CDMO partners in China.','提供剂型、研发阶段、目标批量与销售市场，我们据此筛选国内 CDMO 合作方。')}</p>
-      <div class="lead-actions">${link(cdmo,t('Discuss a CDMO project','提交 CDMO 需求'),'lead-link')}${link('/sourcing/cdmo/manufacturing-network/',t('Manufacturing network ›','合作生产网络 ›'))}</div></div>
-    </section>
     <section class="wrap division reports">
-      <div class="section-line"><h2>${t('Industry intelligence','行业情报')}</h2>${link('/news',t('All news ›','全部新闻 ›'))}</div>
-      <div class="briefs"><div class="reading"><p>${t('Procurement guide','采购指南')}</p>
-        <h3>${link('/insights/second-source-api-qualification/',t('How to assess a second source for an API','如何评估原料药第二供应商'))}</h3>
-        ${link('/insights/',t('All technical guides ›','全部技术指南 ›'))}</div>
+      <div class="section-line"><h2>${t('Technical guides & supply intelligence','技术采购指南与供应链情报')}</h2>${link('/news',t('All intelligence ›','全部行业情报 ›'))}</div>
+      <div class="briefs"><div class="reading"><p>${t('Original procurement guides','兰途原创采购与合规指南')}</p>
+        <h3>${link('/insights/second-source-api-qualification/',t('How to assess a second source for an API from China','如何系统评估中国原料药第二供应商'))}</h3>
+        <div class="guide-sublinks">${link('/insights/fermentation-api-supply-chain/',t('Fermentation API qualification ›','发酵类原料药评估 ›'))}${link('/insights/inhalation-api-micronization/',t('Inhalation micronization ›','吸入 API 微粉化 ›'))}${link('/insights/cephalosporin-sterile-api-supply-chain/',t('Cephalosporin sterile supply ›','头孢无菌供应链 ›'))}</div>
+        ${link('/insights/',t('All technical guides ›','查看全部技术指南 ›'))}</div>
         <div data-buyer-news>${briefs}</div></div>
+    </section>
+    <section class="wrap division home-faq">
+      <div class="section-line"><h2>${t('Sourcing & compliance FAQ','跨国采购与合规常见问题')}</h2>${link('/contact',t('Ask our Shanghai desk ›','咨询上海技术专席 ›'))}</div>
+      <div class="faq-list">${faqs.map(([q,a],i) => `<details class="lt-faq"${i===0?' open':''}><summary>${escape(q)}</summary><p>${escape(a)}</p></details>`).join('')}</div>
+    </section>
+    <section class="wrap apple-footnotes" aria-label="${t('Qualification notes','合规与项目核验注释')}">
+      <ol>
+        <li>${t('Published catalog profiles represent high-frequency specialties; additional APIs, advanced intermediates and CDMO routes are sourced across China’s GMP network upon technical brief.', '公开目录为高频核心品种精选；其他原料药、高级中间体及 CDMO 工艺可凭真实技术需求依托中国 GMP 制造网络定制寻源。')}</li>
+        <li>${t('Actual manufacturing site identity, GMP inspection scope, batch-specific CoA, DMF/CEP reference authorization, lead times and commercial terms are verified and contracted per project.', '实际生产场地、GMP 检查范围、批次 CoA、DMF/CEP 引用授权、交期及商业条款均按具体项目与生产方核验确认。')}</li>
+      </ol>
     </section></main>`;
-  const title = escape(t('API & Intermediate Sourcing in China | LentoTech','中国原料药与中间体寻源及 CDMO 服务 | 兰途科技'));
-  const desc = escape(t('Search APIs and intermediates by name or CAS number. LentoTech coordinates Chinese manufacturers, samples, quality documents and CDMO projects from Shanghai.','按名称或 CAS 号检索发酵、头孢、吸入用原料药及中间体。兰途科技在上海对接中国生产商，协调样品、质量文件与 CDMO 项目。'));
+  const title = escape(t('China API & Intermediate Sourcing & CDMO Hub | LentoTech','中国原料药与中间体供应链及 CDMO 枢纽 | 兰途科技 LentoTech'));
+  const desc = escape(t('Headquartered in Shanghai, LentoTech integrates China’s GMP manufacturing clusters for 95+ core APIs, unlisted custom sourcing, regulatory dossiers (CoA/DMF/CEP) and CDMO transfer.','立足上海，整合中国核心 GMP 原料药与 CDMO 制造集群。覆盖 95+ 核心目录分子与全产业链定制寻源，协同样品评估、CoA/DMF/CEP 质量文件与商业化稳定交付。'));
   // Include specialty profiles in exact-match search, even if the lazy intent file is offline.
   html = html.replace(/(<script type="application\/json" id="sourcing-index">)([\s\S]*?)(<\/script>)/,(_,open,raw,close)=>{
     const entries = new Map(JSON.parse(raw).map(x => [x.path,x]));
@@ -108,7 +180,14 @@ export function home(html, zh, all, focus, molecules, cnName) {
       const r={...all.get(path),...focus.get(path)};
       return {'@type':'ListItem',position:i+1,url:'https://lentotech.com'+local(path),name:zh?cnName(r):r.name};
     })};
-  html=html.replace('</head>',()=>'<script type="application/ld+json">'+JSON.stringify(list).replace(/</g,'\\u003c')+'</script></head>');
+  const faqSchema = {'@type':'FAQPage','@id':'https://lentotech.com'+local('/')+'#faq',
+    mainEntity:faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))};
+  const serviceSchema = {'@type':'Service','@id':'https://lentotech.com'+local('/')+'#service',
+    name:t('China Pharmaceutical API Sourcing & CDMO Coordination','中国医药原料药寻源与 CDMO 协调服务'),
+    provider:{'@id':'https://lentotech.com/#organization'},
+    areaServed:'Worldwide',
+    serviceType:['API sourcing','Custom pharmaceutical intermediate sourcing','Second-source API qualification','CDMO partner matching and technology transfer','Regulatory dossier coordination (CoA, MOA, US DMF, CEP, NMPA CDE)']};
+  html=html.replace('</head>',()=>'<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[list,faqSchema,serviceSchema]}).replace(/</g,'\\u003c')+'</script></head>');
   return html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/,()=>main)
     .replace(/<title>[^<]+<\/title>/,()=>'<title>'+title+'</title>')
     .replace(/(<meta (?:name|property)="(?:og:|twitter:)?(title|description)" content=")[^"]*/g,(_,prefix,key)=>prefix+(key==='title'?title:desc));

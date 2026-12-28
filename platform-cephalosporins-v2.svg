@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 724 543" width="724" height="543" role="img" aria-label="Cephalosporin beta-lactam nucleus and sterile API engineering graphic">
+  <rect width="724" height="543" rx="20" fill="#f5f5f7"/>
+  <g stroke="#1d1d1f" stroke-opacity="0.055" stroke-width="1">
+    <line x1="0" y1="181" x2="724" y2="181"/>
+    <line x1="0" y1="362" x2="724" y2="362"/>
+    <line x1="241" y1="0" x2="241" y2="543"/>
+    <line x1="482" y1="0" x2="482" y2="543"/>
+  </g>
+  <!-- Crisp Cephem (Beta-Lactam + Dihydrothiazine) 7-ACA Core -->
+  <g transform="translate(362, 265)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 4-membered beta-lactam ring -->
+    <polygon points="-130,-70 -10,-70 -10,50 -130,50" stroke="#0071e3" stroke-width="6" fill="#0071e3" fill-opacity="0.06"/>
+    <!-- 6-membered dihydrothiazine ring fused -->
+    <polygon points="-10,-70 98,-112 192,-38 160,82 54,116 -10,50" stroke="#1d1d1f" stroke-width="5.5" fill="#ffffff" fill-opacity="0.8"/>
+    <!-- C=C double bond inside 6-ring -->
+    <line x1="56" y1="98" x2="146" y2="70" stroke="#0071e3" stroke-width="4.5"/>
+    <!-- C=O carbonyl on beta-lactam -->
+    <line x1="-130" y1="50" x2="-190" y2="96" stroke="#0071e3" stroke-width="5"/>
+    <line x1="-116" y1="62" x2="-176" y2="108" stroke="#0071e3" stroke-width="5"/>
+    <!-- R-NH side chain -->
+    <line x1="-130" y1="-70" x2="-202" y2="-122" stroke="#1d1d1f" stroke-width="5"/>
+    <!-- COOH substituent -->
+    <line x1="54" y1="116" x2="54" y2="178" stroke="#1d1d1f" stroke-width="5"/>
+    <!-- Atom badges -->
+    <circle cx="98" cy="-112" r="24" fill="#ffffff" stroke="#1d1d1f" stroke-width="3"/>
+    <text x="98" y="-103" text-anchor="middle" font-family="'SF Mono',monospace" font-size="24" font-weight="700" fill="#1d1d1f">S</text>
+    <circle cx="-10" cy="50" r="24" fill="#0071e3"/>
+    <text x="-10" y="59" text-anchor="middle" font-family="'SF Mono',monospace" font-size="24" font-weight="700" fill="#ffffff">N</text>
+    <text x="-220" y="122" font-family="'SF Mono',monospace" font-size="26" font-weight="700" fill="#0071e3">O</text>
+    <text x="-266" y="-122" font-family="'SF Mono',monospace" font-size="22" font-weight="700" fill="#1d1d1f">H2N</text>
+    <text x="54" y="206" text-anchor="middle" font-family="'SF Mono',monospace" font-size="22" font-weight="700" fill="#1d1d1f">COOH</text>
+  </g>
+  <rect x="34" y="34" width="246" height="40" rx="20" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.08"/>
+  <text x="157" y="60" text-anchor="middle" font-family="'SF Mono',monospace" font-size="16" font-weight="600" fill="#0071e3">7-ACA · β-LACTAM CORE</text>
+  <text x="688" y="505" text-anchor="end" font-family="'SF Mono',monospace" font-size="16" font-weight="600" fill="#6e6e73">DEDICATED CONTAINMENT</text>
+</svg>

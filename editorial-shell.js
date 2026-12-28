@@ -58,7 +58,7 @@
   }
   refresh();document.addEventListener('lento:language',()=>{refresh();if(dialog.open)draw()});
   if(header.dataset.shellStatic==='yes'){
-    const narrow=matchMedia('(max-width:1150px)');
+    const narrow=matchMedia('(max-width:880px)');
     const setOpen=open=>{menu.hidden=!narrow.matches;nav.hidden=narrow.matches&&!open;menu.setAttribute('aria-expanded',String(open));document.body.classList.toggle('swiss-menu-open',narrow.matches&&open)};
     setOpen(false);narrow.addEventListener('change',()=>setOpen(false));menu.addEventListener('click',()=>setOpen(nav.hidden));
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&narrow.matches&&!nav.hidden){setOpen(false);menu.focus()}});

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 933" width="1400" height="933" role="img" aria-label="兰途科技上海运营中心直连中国四大核心医药 GMP 制造集群网络图">
+  <defs>
+    <linearGradient id="nbgz" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e14"/>
+      <stop offset="100%" stop-color="#132238"/>
+    </linearGradient>
+    <linearGradient id="nlinez" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0071e3"/>
+      <stop offset="100%" stop-color="#5ac8fa"/>
+    </linearGradient>
+    <pattern id="ndotsz" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#ffffff" fill-opacity="0.08"/>
+    </pattern>
+  </defs>
+
+  <rect width="1400" height="933" rx="28" fill="url(#nbgz)"/>
+  <rect width="1400" height="933" rx="28" fill="url(#ndotsz)"/>
+
+  <text x="64" y="76" font-family="'SF Mono',ui-monospace,monospace" font-size="16" font-weight="600" fill="#5ac8fa" letter-spacing="0.08em">CHINA PHARMACEUTICAL SUPPLY-CHAIN ARCHITECTURE</text>
+  <text x="64" y="122" font-family="'PingFang SC','Noto Sans SC',-apple-system,sans-serif" font-size="36" font-weight="600" fill="#ffffff">上海运营枢纽 · 协同中国全谱系 GMP 制药集群</text>
+  <line x1="64" y1="154" x2="1336" y2="154" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.2"/>
+
+  <g fill="none" stroke="url(#nlinez)" stroke-width="2.5" stroke-dasharray="7 6" stroke-opacity="0.8">
+    <path d="M 450 470 C 560 470, 590 284, 710 284"/>
+    <path d="M 450 470 C 560 470, 590 426, 710 426"/>
+    <path d="M 450 470 C 560 470, 590 568, 710 568"/>
+    <path d="M 450 470 C 560 470, 590 710, 710 710"/>
+  </g>
+
+  <g transform="translate(64, 278)">
+    <rect width="388" height="384" rx="24" fill="#162338" stroke="#5ac8fa" stroke-opacity="0.45" stroke-width="1.8"/>
+    <circle cx="42" cy="48" r="8" fill="#1d8348"/>
+    <text x="62" y="54" font-family="'SF Mono',monospace" font-size="14" font-weight="600" fill="#5ac8fa">SHANGHAI HUB · GMT+8</text>
+    <text x="34" y="106" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="32" font-weight="600" fill="#ffffff">上海运营中心</text>
+    <text x="34" y="142" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="20" fill="#a1a1a6">技术寻源与质量合规协同</text>
+    <line x1="34" y1="172" x2="354" y2="172" stroke="#ffffff" stroke-opacity="0.12"/>
+    <text x="34" y="212" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="16" fill="#f5f5f7">01 · 24 小时技术需求初评与分流</text>
+    <text x="34" y="250" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="16" fill="#f5f5f7">02 · 真实 GMP 场地与产能预筛查</text>
+    <text x="34" y="288" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="16" fill="#f5f5f7">03 · CoA / MOA / DMF 及 CEP 对接</text>
+    <text x="34" y="326" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="16" fill="#f5f5f7">04 · 跨境储运协调与长期稳定交付</text>
+  </g>
+
+  <g transform="translate(710, 218)">
+    <rect width="626" height="128" rx="20" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14"/>
+    <circle cx="0" cy="66" r="7" fill="#5ac8fa"/>
+    <text x="32" y="42" font-family="'SF Mono',monospace" font-size="14" font-weight="600" fill="#5ac8fa">CLUSTER 01 · 浙江（台州 / 绍兴）</text>
+    <text x="32" y="76" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="23" font-weight="600" fill="#ffffff">特色原料药与关键医药中间体</text>
+    <text x="32" y="106" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="16" fill="#a1a1a6">多步化学合成 · 手性砌块 · 外向型合规 GMP 生产基地</text>
+  </g>
+
+  <g transform="translate(710, 360)">
+    <rect width="626" height="128" rx="20" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14"/>
+    <circle cx="0" cy="66" r="7" fill="#5ac8fa"/>
+    <text x="32" y="42" font-family="'SF Mono',monospace" font-size="14" font-weight="600" fill="#5ac8fa">CLUSTER 02 · 江苏与长三角</text>
+    <text x="32" y="76" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="23" font-weight="600" fill="#ffffff">CDMO 放大、吸入原料药与制剂协同</text>
+    <text x="32" y="106" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="16" fill="#a1a1a6">工艺技术转移 · 微粉化粒径控制 · 口服与无菌制剂产线</text>
+  </g>
+
+  <g transform="translate(710, 502)">
+    <rect width="626" height="128" rx="20" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14"/>
+    <circle cx="0" cy="66" r="7" fill="#5ac8fa"/>
+    <text x="32" y="42" font-family="'SF Mono',monospace" font-size="14" font-weight="600" fill="#5ac8fa">CLUSTER 03 · 山东 · 内蒙古 · 河北</text>
+    <text x="32" y="76" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="23" font-weight="600" fill="#ffffff">大型微生物发酵与半合成基座</text>
+    <text x="32" y="106" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="16" fill="#a1a1a6">多烯类 · 棘白菌素 · 利福霉素系列 · 月均 100 吨网络参考产能</text>
+  </g>
+
+  <g transform="translate(710, 644)">
+    <rect width="626" height="128" rx="20" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14"/>
+    <circle cx="0" cy="66" r="7" fill="#5ac8fa"/>
+    <text x="32" y="42" font-family="'SF Mono',monospace" font-size="14" font-weight="600" fill="#5ac8fa">CLUSTER 04 · 四川与西南制造集群</text>
+    <text x="32" y="76" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="23" font-weight="600" fill="#ffffff">头孢类母核、侧链与无菌原料药</text>
+    <text x="32" y="106" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="16" fill="#a1a1a6">7-ACA / 7-ADCA / 6-APA · β-内酰胺专用隔离设施 · 商业化稳定供货</text>
+  </g>
+
+  <line x1="64" y1="836" x2="1336" y2="836" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.2"/>
+  <text x="64" y="882" font-family="'PingFang SC','Noto Sans SC',sans-serif" font-size="16" fill="#a1a1a6">ICH Q7 原厂可追溯 · 双向 NDA 保密机制 · 依托中国全产业链支持目录外精准寻源落地</text>
+</svg>

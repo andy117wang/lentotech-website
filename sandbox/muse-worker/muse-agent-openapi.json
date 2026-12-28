@@ -1,0 +1,138 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "LentoTech Muse synthetic queue — agent only",
+    "version": "1.0.0",
+    "description": "Isolated fictional-record test, expires after three days. No customer records, external outreach, pricing or reviewer actions."
+  },
+  "servers": [
+    {
+      "url": "https://lentotech-muse-sandbox-20261228.zj-wang117.workers.dev"
+    }
+  ],
+  "security": [
+    {
+      "agentBearer": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "agentBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Use ONLY the owner-provided expiring agent credential via secure entry. Never send credentials in conversation or issue."
+      }
+    }
+  },
+  "paths": {
+    "/api/muse-sandbox": {
+      "get": {
+        "operationId": "listSyntheticTasks",
+        "description": "List bounded synthetic tasks in one lane; inspect id, status and current version. Never include personal or real commercial information.",
+        "parameters": [
+          {
+            "name": "lane",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "buyer",
+                "supplier"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic task list"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Disabled or expired sandbox"
+          },
+          "429": {
+            "description": "Retry after response header"
+          }
+        }
+      },
+      "post": {
+        "operationId": "transitionSyntheticTask",
+        "description": "Agent may claim a queued task, start a claimed task, then submit a processing task for owner review. Do not retry a conflict without re-reading; never attempt owner approval, seed, close, outreach or commercial actions.",
+        "parameters": [
+          {
+            "name": "lane",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "buyer",
+                "supplier"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "action",
+                  "id",
+                  "version"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "claim",
+                      "start",
+                      "submit"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transition complete; use returned new version"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden operation"
+          },
+          "404": {
+            "description": "Task not found or sandbox disabled"
+          },
+          "409": {
+            "description": "Conflict or invalid state; re-read and do not duplicate work"
+          },
+          "429": {
+            "description": "Retry after response header"
+          }
+        }
+      }
+    }
+  }
+}

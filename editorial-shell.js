@@ -8,7 +8,54 @@
   const words=()=>copy[code()]||copy.en;
   const footerCopy={en:["Pharmaceutical sourcing, technical documentation and CDMO partner coordination.","© 2026 LentoTech. Information is for business discussion only; listings do not establish stock, approval or qualification. Not regulatory or medical advice."],zh:["医药原料药寻源、技术资料与CDMO项目协调。","© 2026 LentoTech。信息仅用于商务讨论，不代表现货、注册批准或资质确认，亦不构成法规或医疗建议。"],ja:["医薬品の調達、技術資料、CDMO パートナーの調整。","© 2026 LentoTech。本情報は商談用です。在庫、承認、資格を保証せず、規制・医療上の助言ではありません。"],es:["Suministro farmacéutico, documentación técnica y coordinación CDMO.","© 2026 LentoTech. Información para conversaciones comerciales; no acredita existencias, aprobación ni cualificación. No es asesoramiento médico ni regulatorio."],pt:["Fornecimento farmacêutico, documentação técnica e coordenação CDMO.","© 2026 LentoTech. Informação para discussão comercial; não comprova estoque, aprovação ou qualificação. Não constitui aconselhamento médico ou regulatório."]};
   function refresh(){const w=words();const f=footerCopy[code()]||footerCopy.en;const a=document.querySelector('[data-shell-brandcopy]'),b=document.querySelector('[data-shell-disclaimer]');if(a)a.textContent=f[0];if(b)b.textContent=f[1];field.placeholder=w[0];field.setAttribute('aria-label',w[0]);results.setAttribute('aria-label',w[1]);close.setAttribute('aria-label',w[4]);opener.setAttribute('aria-label',w[5]);for(const n of document.querySelectorAll('[data-shell-word]')){const j=Number(n.dataset.shellWord);n.textContent=w[j]||n.textContent}}
-  for(const a of header.querySelectorAll('[data-static-lang]'))a.addEventListener('click',()=>{try{localStorage.setItem('lentotech-language',a.dataset.staticLang)}catch{}});
+  // Copy only public routing parameters. Keep draft fields out of URLs and persistent storage.
+  const transferable=new Set(['q','type','area','stage','vertical','product','cas','item','topic','trade_code','focus','source','intent','role','ref']);
+  const draftKey='lentotech:locale-draft';
+  const form=/^\/(?:zh\/)?contact\/?$/.test(location.pathname)?document.querySelector('#inquiry-form'):null;
+  const fields=['type','product','company','name','email','stage','market','quantity','specification','documents','requirement'];
+  const control=name=>form?.elements.namedItem(name);
+  function route(a){
+    const next=new URL(a.getAttribute('href'),location.href);
+    next.search='';
+    for(const [key,value] of new URLSearchParams(location.search))if(transferable.has(key))next.searchParams.append(key,value);
+    return next.pathname+next.search;
+  }
+  try{
+    const raw=sessionStorage.getItem(draftKey);
+    if(raw){
+      sessionStorage.removeItem(draftKey);
+      const draft=JSON.parse(raw);
+      if(form&&draft.target===location.pathname+location.search&&draft.until>Date.now()){
+        for(const key of fields){
+          const input=control(key),value=draft.values[key];
+          if(!input||typeof value!=='string')continue;
+          input.value=key==='requirement'&&form.querySelector('.selected-materials')?
+            value.replace(/^(Requested products|询价产品)\n/,code()==='zh'?'询价产品\n':'Requested products\n'):value;
+        }
+        if(draft.open)form.querySelector('.sourcing-brief-fields')?.setAttribute('open','');
+      }
+    }
+  }catch{}
+  for(const a of header.querySelectorAll('[data-static-lang]')){
+    a.setAttribute('href',route(a));
+    a.addEventListener('click',event=>{
+      const target=route(a);
+      a.setAttribute('href',target);
+      if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      if(a.dataset.staticLang===code()){event.preventDefault();return}
+      try{localStorage.setItem('lentotech-language',a.dataset.staticLang)}catch{}
+      if(!form)return;
+      const values={};
+      for(const key of fields)if(control(key))values[key]=control(key).value;
+      const open=!!form.querySelector('.sourcing-brief-fields[open]');
+      try{
+        sessionStorage.setItem(draftKey,JSON.stringify({target,until:Date.now()+60000,values,open}));
+      }catch{
+        // If storage is disabled leave the draft intact unless the buyer agrees to navigate.
+        if(!window.confirm(code()==='zh'?'切换语言会清空已填写的内容。继续吗？':'Switching languages will clear your draft. Continue?'))event.preventDefault();
+      }
+    });
+  }
   refresh();document.addEventListener('lento:language',()=>{refresh();if(dialog.open)draw()});
   if(header.dataset.shellStatic==='yes'){
     const narrow=matchMedia('(max-width:1150px)');

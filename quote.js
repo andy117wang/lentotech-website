@@ -94,7 +94,7 @@
   if (new URLSearchParams(location.search).get('intent') === 'documents') {
     docs.closest('details').open = true;
     const field = form.elements.requirement;
-    if (!field.value) field.value = 'Please confirm which quality and regulatory documents are available for this product.';
+    if (!field.value) field.value = document.documentElement.lang.startsWith('zh') ? '请确认该产品可提供哪些质量和注册资料。' : 'Please confirm which quality and regulatory documents are available for this product.';
   }
   if (items.length) form.addEventListener('reset', () => {
     try { sessionStorage.removeItem('lentotech:inquiry-paths'); sessionStorage.removeItem('lentotech:inquiry-selection-v2'); } catch {}

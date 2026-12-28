@@ -10,6 +10,23 @@ const visible=h=>h.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>|<s
 assert.equal(new Set(sitemap).size,sitemap.length);
 const css=new Set(),failures=[];let en=0,cn=0,imgs=0,links=0;
 for(const u of sitemap){const route=new URL(u);const p=route.pathname,f=fileFor(p);if(!f){failures.push('missing route '+p);continue}const h=read(f);
+ if(['/','/zh/','/products','/zh/products'].includes(p)){
+   const isHome=p.endsWith('/');
+   const rows=[...h.matchAll(/<article class="(?:catalog-card|featured-molecule)[^>]*>([\s\S]*?)<\/article>/g)];
+   if(rows.length!==(isHome?8:95))failures.push('material count '+p);
+   for(const [,row] of rows){
+     const raw=row.match(/href="([^"]*\/contact\?[^"]+)"/)?.[1]||'';
+     const url=new URL(raw.replaceAll('&amp;','&'),host);
+     const cas=row.match(/class="cas"[^>]*>CAS ([\d-]+)/)?.[1];
+     if(!url.searchParams.get('product')||url.pathname!==(p.startsWith('/zh/')?'/zh/contact':'/contact')||
+       /&amp;amp;/.test(raw)||(cas&&url.searchParams.get('cas')!==cas))failures.push('RFQ identity '+p+' '+raw);
+   }
+   if(isHome){
+     const records=JSON.parse(h.match(/id="sourcing-index">([\s\S]*?)<\/script>/)[1]);
+     if(new Set(records.map(x=>x.path)).size!==95||records.some(x=>!fileFor(x.path)))failures.push('search coverage '+p);
+     if(!h.includes('data-buyer-news><article>'))failures.push('missing news '+p);
+   }
+ }
  const c=[...h.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(x=>x[1]);if(c.length!==1||c[0]!==u)failures.push('canonical '+p+' '+c);
  const cssLinks=[...h.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(x=>x[1]);if(cssLinks.length!==1)failures.push('css '+p);cssLinks.forEach(x=>css.add(x));
  for(const x of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)){try{JSON.parse(x[1])}catch{failures.push('invalid JSON-LD '+p)}}

@@ -55,18 +55,18 @@ export function home(html, zh, all, focus, molecules, cnName) {
     ['/contact?topic=Supplier%20search', t('Unlisted CAS Sourcing ›', '目录外 CAS 定制寻源 ›')]
   ];
   const slaSteps = zh ? [
-    ['01', '24h 技术界定', '核对化学形态、盐型晶型、药典标准与目标法规市场。'],
+    ['01', '技术界定', '核对化学形态、盐型晶型、药典标准与目标法规市场。'],
     ['02', 'GMP 产线筛查', '在浙、苏、鲁蒙及川渝合规工厂中匹配产能与许可范围。'],
     ['03', 'NDA 与批次档案', '签署双向 NDA 后披露实体厂址，对接原厂 COA、MOA 与 DMF/CEP。'],
     ['04', '样品与持续供货', '协调评估批次、现场审计、质量协议与商业化连续交付。']
   ] : [
-    ['01', '24h Technical Scope', 'Confirm chemical form, pharmacopoeia, batch scale and target market.'],
+    ['01', 'Technical Scope', 'Confirm chemical form, pharmacopoeia, batch scale and target market.'],
     ['02', 'GMP Site Screening', 'Match qualified lines across Zhejiang, Jiangsu, Shandong/Inner Mongolia and Sichuan.'],
     ['03', 'NDA & Batch Dossiers', 'Disclose physical site under NDA with original COA, MOA and DMF/CEP scope.'],
     ['04', 'Samples & Supply', 'Coordinate evaluation lots, audits, quality agreements and commercial continuity.']
   ];
   const faqs = zh ? [
-    ['目录外的原料药或中间体可以委托寻源吗？', '可以。公开的 95 项为核心常备品种；凭准确 CAS 号、等级、数量与目标市场，即可依托中国 GMP 制造网络启动定向寻源。'],
+    ['目录外的原料药或中间体可以委托寻源吗？', '可以。公开的 95 项为核心寻源品种；凭准确 CAS 号、等级、数量与目标市场，即可依托中国 GMP 制造网络启动定向寻源。'],
     ['如何保障原厂可追溯性与商业保密？', '遵循 ICH Q7 追溯原则。初筛阶段隔离买卖双方隐私；签署双向 NDA 后向授权 QA 团队完整披露实体厂址与原厂批次 COA。'],
     ['可以协调哪些质量与注册文件？', '按具体产品与厂址范围，协调原厂批次 COA、分析方法（MOA）、杂质谱、稳定性数据及 US DMF、EDQM CEP 或 NMPA CDE 引用支持。'],
     ['支持哪些采购规模与 CDMO 阶段？', '覆盖克级/公斤级研发样品、中试批次、二供验证直至吨级商业化连续供货，以及原料药与制剂技术转移。'],
@@ -80,10 +80,16 @@ export function home(html, zh, all, focus, molecules, cnName) {
   ];
   const heroMols = [
     ['amphotericin-b', t('Amphotericin B', '两性霉素 B'), '1397-89-3', 'C47H73NO17', '924.1', '/molecules/5280965.svg', t('Fermentation Polyene API', '发酵多烯原料药')],
-    ['caspofungin-acetate', t('Caspofungin', '卡泊芬净'), '179463-17-3', 'C56H96N10O19', '1213.4', '/molecules/6850808.svg', t('Semi-Synthetic Echinocandin', '半合成棘白菌素')],
+    ['caspofungin-acetate', t('Caspofungin acetate', '醋酸卡泊芬净'), '179463-17-3', 'C56H96N10O19', '1213.4', '/molecules/6850808.svg', t('Semi-Synthetic Echinocandin', '半合成棘白菌素')],
     ['budesonide', t('Budesonide', '布地奈德'), '51333-22-3', 'C25H34O6', '430.5', '/molecules/5281004.svg', t('Micronized Inhalation API', '微粉化吸入原料药')],
     ['7-aca', '7-ACA', '957-68-6', 'C10H12N2O5S', '272.28', '/molecules/441328.svg', t('Core β-Lactam Nucleus', '头孢核心母核')]
   ];
+  // Fail closed if the hero's curated identity ever diverges from the public catalog.
+  for(const [slug,,cas,formula,mw,svg] of heroMols){
+    const record={...all.get('/products/'+slug),...focus.get('/products/'+slug)};
+    const identity=molecules[cas];
+    if(record.cas!==cas||!identity||identity.formula!==formula||String(identity.molecularWeight)!==mw||svg!=='/molecules/'+identity.cid+'.svg')throw Error('Hero molecule identity mismatch: '+slug);
+  }
   const m0 = heroMols[0];
   const heroConsole = `<aside class="hero-console" data-hero-console aria-label="${t('Interactive molecular technical preview','交互式分子技术预览')}">
     <div class="hc-top">
@@ -93,32 +99,33 @@ export function home(html, zh, all, focus, molecules, cnName) {
     </div>
     <div class="hc-tabs" role="tablist" aria-label="${t('Select molecule','切换核心分子')}">${heroMols.map(([slug, label, cas, formula, mw, svg, badge], idx) => {
       const pUrl = local('/products/' + slug);
-      const qUrl = local('/contact') + '?' + new URLSearchParams({product: label, cas, role: 'buy'}).toString();
-      return `<button type="button" role="tab" aria-selected="${idx===0?'true':'false'}" data-hero-mol="${slug}" data-name="${escape(label)}" data-cas="${cas}" data-formula="${formula}" data-mw="${mw}" data-svg="${svg}" data-badge="${escape(badge)}" data-href="${escape(pUrl)}" data-quote="${escape(qUrl)}">${escape(label)}</button>`;
+      const product = {...all.get('/products/'+slug),...focus.get('/products/'+slug)};
+      const qUrl = local('/contact') + '?' + new URLSearchParams({product: product.name, cas, role: 'buy'}).toString();
+      return `<button type="button" role="tab" id="hc-tab-${slug}" aria-controls="hc-panel" aria-label="${escape(label)}" tabindex="${idx===0?0:-1}" aria-selected="${idx===0?'true':'false'}" data-hero-mol="${slug}" data-name="${escape(label)}" data-cas="${cas}" data-formula="${formula}" data-mw="${mw}" data-svg="${svg}" data-badge="${escape(badge)}" data-href="${escape(pUrl)}" data-quote="${escape(qUrl)}">${escape(slug==='caspofungin-acetate'?t('Caspofungin','卡泊芬净'):label)}</button>`;
     }).join('')}</div>
-    <div class="hc-visual">
-      <div class="hc-visual-head"><span class="hc-badge" data-hc-badge>${escape(m0[6])}</span><span class="hc-pill">${t('ICH Q7 · DMF / CEP','ICH Q7 · DMF / CEP')}</span></div>
-      <div class="hc-mol-frame"><img data-hc-img src="${m0[5]}" alt="${escape(m0[1])}" width="320" height="190" decoding="async"></div>
+    <div id="hc-panel" role="tabpanel" aria-labelledby="hc-tab-${m0[0]}"><div class="hc-visual">
+      <div class="hc-visual-head"><span class="hc-badge" data-hc-badge>${escape(m0[6])}</span><span class="hc-pill">${t('Documentation on request','按项目核对文件')}</span></div>
+      <div class="hc-mol-frame"><img data-hc-img src="${m0[5]}" alt="${escape(m0[1])}" width="320" height="190" decoding="async"><span data-hc-fallback role="status" hidden></span></div>
       <div class="hc-title-row"><strong data-hc-title>${escape(m0[1])}</strong><button type="button" class="hc-cas-btn" data-hc-cas data-copy-val="${m0[2]}" title="${t('Click to copy CAS','点击复制 CAS')}">CAS ${m0[2]}</button></div>
     </div>
     <div class="hc-specs">
       <div><span>${t('FORMULA','分子式')}</span><strong data-hc-formula>${m0[3]}</strong></div>
       <div><span>${t('MOL. WEIGHT','分子量')}</span><strong data-hc-mw>${m0[4]} g/mol</strong></div>
-      <div class="hc-spec-dark"><span>${t('SCALE','供货规模')}</span><strong>g → kg → MT</strong></div>
+      <div class="hc-spec-dark"><span>${t('ENQUIRY SCALE','询单规模')}</span><strong>g → kg → MT</strong></div>
     </div>
     <div class="hc-foot">
-      <a class="quiet-link" data-hc-view href="${escape(local('/products/'+m0[0]))}">${t('View technical dossier ›','查看完整技术档案 ›')}</a>
+      <a class="quiet-link" data-hc-view href="${escape(local('/products/'+m0[0]))}">${t('View material profile ›','查看物料档案 ›')}</a>
       <a class="hc-quote-pill" data-hc-quote href="${escape(local('/contact?product=Amphotericin+B&cas=1397-89-3&role=buy'))}">${t('Request quote','索取报价')}</a>
     </div>
-  </aside>`;
+  </div></aside>`;
   const main = `<main id="main" class="sourcing-home">
     <section class="crystal" id="top" aria-labelledby="portal-title">
       <img class="crystal-art" src="/hero-precision-stage.svg" alt="${t('Ambient precision studio backdrop','极简科研视觉背景')}" width="1650" height="760" fetchpriority="high">
       <div class="wrap hero-stage-grid">
         <div class="hero-copy">
           <p class="hero-kicker">${t('Shanghai · China GMP Supply Chain','中国上海 · 医药供应链与 CDMO 协同')}</p>
-          <h1 id="portal-title">${t('China Pharma Sourcing.<br><span class="hero-muted">Verified at the Source.</span>','中国医药供应链。<br><span class="hero-muted">原厂直连，合规可溯。</span>')}</h1>
-          <p>${t('Direct access to qualified Chinese API, intermediate and CDMO manufacturers — with traceable batch dossiers and single-desk execution.','立足上海，直连中国合规 GMP 原料药、中间体与 CDMO 工厂，统筹原厂质量文件、样品验证与商业交付。')}</p>
+          <h1 id="portal-title">${t('China Pharma Sourcing.<br><span class="hero-muted">Traceable to the Source.</span>','中国医药供应链。<br><span class="hero-muted">原厂寻源，质量可溯。</span>')}</h1>
+          <p>${t('Connect with Chinese API, intermediate and CDMO manufacturers through a documented qualification path, from original batch records to commercial coordination.','立足上海，协调中国原料药、中间体与 CDMO 工厂，按项目核验生产资质与原厂质量文件，推进样品验证及商业交付。')}</p>
           <div class="lead-actions">${link('/products',t('Explore API catalog','浏览原料药目录'),'lead-link')}${link('/contact?topic=Supplier%20search',t('Custom CAS sourcing ›','目录外定制寻源 ›'))}${link('/services',t('CDMO transfer ›','CDMO 技术转移 ›'))}</div>
         </div>
         ${heroConsole}
@@ -126,10 +133,10 @@ export function home(html, zh, all, focus, molecules, cnName) {
     </section>
     <section class="trust-ribbon" aria-label="${t('Core supply-chain capabilities','核心供应链指标')}">
       <div class="wrap trust-ribbon-grid">
-        <div><strong>${all.size}+</strong><span>${t('Published APIs · Unlisted CAS sourcing¹','公开核心品种 · 支持目录外寻源¹')}</span></div>
-        <div><strong>04</strong><span>${t('China GMP manufacturing clusters','中国四大核心医药制造产业带')}</span></div>
+        <div><strong>${all.size}+</strong><span>${t('Published materials · Unlisted CAS sourcing¹','公开核心品种 · 支持目录外寻源¹')}</span></div>
+        <div><strong>04</strong><span>${t('China manufacturing clusters','中国四大核心医药制造产业带')}</span></div>
         <div><strong>ICH Q7</strong><span>${t('Original-site traceability · DMF / CEP²','原厂批次可溯 · 主流药政文件对齐²')}</span></div>
-        <div><strong>&lt;24h</strong><span>${t('Shanghai technical desk response','上海技术专席工作日人工响应')}</span></div>
+        <div><strong>24h</strong><span>${t('Shanghai response target · business hours','上海技术专席人工响应目标（工作小时）')}</span></div>
       </div>
     </section>
     <section class="wrap lookup" id="api-panel">
@@ -190,7 +197,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
     </section>
     <section class="wrap apple-footnotes" aria-label="${t('Qualification notes','合规与项目核验注释')}">
       <ol>
-        <li>${t('Catalog entries reflect core specialties; unlisted APIs, intermediates and CDMO routes are sourced across China upon technical brief.', '公开目录为核心常备品种；目录外原料药、中间体与 CDMO 工艺凭技术简报定向寻源。')}</li>
+        <li>${t('Catalog entries reflect core specialties; unlisted APIs, intermediates and CDMO routes are sourced across China upon technical brief.', '公开目录为核心寻源范围；目录外原料药、中间体与 CDMO 工艺凭技术简报定向寻源。')}</li>
         <li>${t('Physical site identity, GMP scope, batch COA, DMF/CEP authorization and commercial terms are confirmed per project.', '实际厂址、GMP 范围、批次 COA、DMF/CEP 引用授权及商业条款均按具体项目核验确认。')}</li>
       </ol>
     </section></main>`;

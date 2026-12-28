@@ -44,33 +44,51 @@
     const viewLink=heroConsole.querySelector('[data-hc-view]');
     const quoteLink=heroConsole.querySelector('[data-hc-quote]');
     const stage=heroConsole.querySelector('.hc-visual');
-    /* Warm the molecule cache so text and structure swap together. */
-    tabs.forEach(b=>{if(b.dataset.svg){const pre=new Image();pre.decoding='async';pre.src=b.dataset.svg}});
-    const activate=(btn)=>{
-      tabs.forEach(b=>b.setAttribute('aria-selected',String(b===btn)));
-      const d=btn.dataset;
-      if(stage&&!reduced){stage.classList.add('is-switching')}
-      const apply=()=>{
-        if(img&&d.svg&&img.getAttribute('src')!==d.svg){const next=new Image();next.onload=next.onerror=()=>{img.src=d.svg;img.alt=d.name||''};next.src=d.svg}
-        if(title)title.textContent=d.name||'';
-        if(badge)badge.textContent=d.badge||'';
-        if(casBtn){casBtn.dataset.copyVal=d.cas||'';casBtn.textContent='CAS '+(d.cas||'')}
-        if(formula)formula.textContent=d.formula||'';
-        if(mw)mw.textContent=(d.mw||'')+' g/mol';
-        if(viewLink&&d.href)viewLink.href=d.href;
-        if(quoteLink&&d.quote)quoteLink.href=d.quote;
-        if(stage)stage.classList.remove('is-switching');
-      };
-      if(reduced)apply();else setTimeout(apply,130);
-    };
+    const panel=heroConsole.querySelector('#hc-panel');
+    const fallback=heroConsole.querySelector('[data-hc-fallback]');
+    const cache=new Map();
+    function loadStructure(src){
+      if(!cache.has(src))cache.set(src,new Promise(resolve=>{
+        const pre=new Image();pre.decoding='async';
+        const timer=setTimeout(()=>resolve(false),8000);
+        const finish=ok=>{clearTimeout(timer);resolve(ok)};
+        pre.onload=()=>finish(true);pre.onerror=()=>finish(false);pre.src=src;
+      }));
+      return cache.get(src);
+    }
+    // Load ahead, but never let delayed images replace the active molecule.
+    tabs.forEach(b=>{if(b.dataset.svg)loadStructure(b.dataset.svg)});
+    let revision=0;
+    function activate(btn){
+      const current=++revision,d=btn.dataset;
+      tabs.forEach(b=>{b.setAttribute('aria-selected',String(b===btn));b.tabIndex=b===btn?0:-1});
+      if(panel)panel.setAttribute('aria-labelledby',btn.id);
+      if(title)title.textContent=d.name||'';
+      if(badge)badge.textContent=d.badge||'';
+      if(casBtn){casBtn.dataset.copyVal=d.cas||'';casBtn.textContent='CAS '+(d.cas||'')}
+      if(formula)formula.textContent=d.formula||'';
+      if(mw)mw.textContent=(d.mw||'')+' g/mol';
+      if(viewLink&&d.href)viewLink.href=d.href;
+      if(quoteLink&&d.quote)quoteLink.href=d.quote;
+      if(!img||!d.svg)return;
+      img.hidden=true;img.alt=d.name||'';
+      if(fallback){fallback.hidden=false;fallback.textContent=t('Loading structure…','正在加载结构图…')}
+      if(stage)stage.setAttribute('aria-busy','true');
+      loadStructure(d.svg).then(ok=>{
+        if(current!==revision)return;
+        if(stage)stage.removeAttribute('aria-busy');
+        if(ok){img.src=d.svg;img.hidden=false;if(fallback)fallback.hidden=true}
+        else if(fallback){fallback.textContent=t('Structure unavailable. Refer to the material profile.','结构图暂不可用，请查看物料档案。')}
+      });
+    }
     tabs.forEach((btn,i)=>{
       btn.addEventListener('click',()=>activate(btn));
       btn.addEventListener('keydown',e=>{
-        if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
-          e.preventDefault();
-          const next=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];
-          next.focus();activate(next);
-        }
+        let next;
+        if(e.key==='ArrowRight'||e.key==='ArrowLeft')next=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];
+        if(e.key==='Home')next=tabs[0];
+        if(e.key==='End')next=tabs[tabs.length-1];
+        if(next){e.preventDefault();next.focus();activate(next)}
       });
     });
     if(casBtn){
@@ -189,7 +207,7 @@
           <div class="qv-badges">
             <span>${t('CoA & MOA Coordination','原厂 CoA / MOA 协调')}</span>
             <span>${t('ICH Q7 Traceable Origin','ICH Q7 原厂可追溯')}</span>
-            <span>${t('<24h Shanghai Desk','上海专席 24h 响应')}</span>
+            <span>${t('Response target: 24 business hours','人工响应目标：24 个工作小时')}</span>
           </div>
           <div class="qv-actions">
             <a class="button" data-qv-quote href="/contact">${t('Request quote','索取报价')}</a>

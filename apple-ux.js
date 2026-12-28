@@ -148,7 +148,7 @@
         b.type='button';
         b.className='lt-chip';
         b.dataset.val=opt.value;
-        b.textContent=opt.textContent.trim();
+        b.textContent=zh?({'':'全部专业领域','Fermentation APIs':'发酵与半合成','Cephalosporins':'头孢类','Quinolones':'喹诺酮类','Inhalation APIs':'吸入相关','Key Intermediates':'重点中间体','Extended Catalog':'其他原料药'}[opt.value]||opt.textContent.trim()):opt.textContent.trim();
         b.setAttribute('aria-pressed',String(opt.value===verticalSelect.value));
         b.addEventListener('click',()=>{
           verticalSelect.value=opt.value;
@@ -162,6 +162,8 @@
       verticalSelect.addEventListener('change',syncChips);
       window.addEventListener('popstate',()=>setTimeout(syncChips,20));
       filterRow.after(chipBar);
+      const originalLabel=verticalSelect.closest('label');
+      if(originalLabel)originalLabel.hidden=true;
       syncChips();
     }
 

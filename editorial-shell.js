@@ -65,7 +65,7 @@
   }
   if(header.dataset.shellStatic==='yes'||document.querySelector('link[rel=alternate][hreflang="zh-CN"]'))lang?.addEventListener('change',()=>{const choice=lang.value,alt=document.querySelector('link[rel=alternate][hreflang="'+(choice==='zh'?'zh-CN':choice)+'"]');if(alt||header.dataset.shellStatic==='yes')location.href=alt?.href||('/?lang='+encodeURIComponent(choice));});
   let data=null,loading=null;const norm=x=>String(x||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
-  async function load(){if(data)return data;if(!loading)loading=fetch('/public-search.json',{cache:'force-cache'}).then(r=>r.ok?r.json():[]).then(x=>{data=Array.isArray(x)?x:[];return data}).catch(()=>{data=[];return data});return loading}
+  async function load(){if(data)return data;if(!loading)loading=fetch('/public-search.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(x=>{data=Array.isArray(x)?x:[];return data}).catch(()=>{data=[];return data});return loading}
   let tick=0;
   function safePath(x){return typeof x==='string'&&x.startsWith('/')&&!x.startsWith('//')}
   async function draw(){const my=++tick,q=norm(field.value);const w=words();results.replaceChildren();if(q.length<2){const a=document.createElement('a');a.href=code()==='zh'?'/zh/products':'/products';a.textContent=w[2]+' ›';results.append(a);return}const all=await load();if(my!==tick)return;

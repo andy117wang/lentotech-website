@@ -1,0 +1,213 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "LentoTech owner-reviewed operations — Muse agent only",
+    "version": "1.0.0",
+    "description": "Only owner-approved minimized public product task and broad fields. No personal information, confidential attachments, price or commercial actions."
+  },
+  "servers": [
+    {
+      "url": "https://lentotech-muse-ops.zj-wang117.workers.dev"
+    }
+  ],
+  "security": [
+    {
+      "agentBearer": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "agentBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Production agent secret via owner secure entry only; never the reviewer secret or test credential."
+      }
+    }
+  },
+  "paths": {
+    "/api/muse-ops": {
+      "get": {
+        "operationId": "listApprovedTasks",
+        "description": "Poll buyer or supplier lane. Select an available queued task, or recover claimed/processing records. No release/approve/close permission.",
+        "parameters": [
+          {
+            "name": "lane",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "buyer",
+                "supplier"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Minimized task list"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Disabled/expired"
+          },
+          "429": {
+            "description": "Respect Retry-After"
+          }
+        }
+      },
+      "post": {
+        "operationId": "processApprovedTask",
+        "description": "Claim queued task, start claimed task, submit bounded research result. For submit include result, questions and evidence; no free text. Public sources only; no real identity, direct communication, price or automatic approval. Prepare rich research drafts only in owner private Muse chat. 409 means re-read and avoid duplicate execution.",
+        "parameters": [
+          {
+            "name": "lane",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "buyer",
+                "supplier"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "action",
+                      "id",
+                      "version"
+                    ],
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "claim",
+                          "start"
+                        ]
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "action",
+                      "id",
+                      "version",
+                      "result",
+                      "questions",
+                      "evidence"
+                    ],
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "submit"
+                        ]
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "result": {
+                        "type": "string",
+                        "enum": [
+                          "research-ready",
+                          "missing-coa",
+                          "coa-mismatch",
+                          "qualification-needed",
+                          "insufficient-evidence"
+                        ]
+                      },
+                      "questions": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "confirm-identity",
+                            "confirm-grade-lot",
+                            "request-coa",
+                            "request-specification",
+                            "request-sds",
+                            "request-gmp",
+                            "request-registration",
+                            "request-sample",
+                            "request-capacity",
+                            "request-lead-time",
+                            "request-pricing",
+                            "confirm-manufacturing-site",
+                            "confirm-impurity-profile",
+                            "confirm-stability",
+                            "review-evidence"
+                          ]
+                        }
+                      },
+                      "evidence": {
+                        "type": "array",
+                        "uniqueItems": true,
+                        "maxItems": 5,
+                        "items": {
+                          "type": "string",
+                          "format": "uri",
+                          "description": "HTTPS official public regulatory links from FDA/EMA/EDQM/NMPA/PubChem/ICH/WHO/EU health only, no query, fragment or private data."
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transition success; use returned version"
+          },
+          "400": {
+            "description": "Invalid fields"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Unknown task or disabled"
+          },
+          "409": {
+            "description": "Conflict, reload"
+          },
+          "429": {
+            "description": "Retry later"
+          }
+        }
+      }
+    }
+  }
+}

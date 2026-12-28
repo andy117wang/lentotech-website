@@ -16,3 +16,5 @@
 .rfq-draft textarea{display:block;margin:12px 0;white-space:pre-wrap}
 .rfq-draft textarea[hidden],.rfq-draft button[hidden]{display:none}
 @media(max-width:620px){.rfq-draft .rfq-fields{grid-template-columns:1fr}}
+
+.muse-ops-draft{background:#eef6fa;border:1px solid #aac6d5;margin:12px 0;padding:12px 16px;border-radius:6px}.muse-ops-draft>summary{font-weight:700;cursor:pointer;color:#164f70}.muse-ops-draft label{display:block;margin:8px 0}.muse-ops-draft select,.muse-ops-draft input:not([type=checkbox]){width:100%;max-width:100%;margin-top:4px}.muse-ops-draft fieldset{border:1px solid #c2d6df;padding:8px 12px;margin:8px 0}.muse-ops-draft fieldset label{display:inline-flex;gap:5px;margin-right:12px}.muse-ops-draft input[type=checkbox]{width:auto!important}.muse-ops-draft button{margin:6px 8px 6px 0}

@@ -12,7 +12,7 @@ test('rejects inbox access without repository authorization',async()=>{
 });
 test('requires write access to the intended GitHub repository',async()=>{
   const original=globalThis.fetch;const request=()=>new Request(base,{headers:{Authorization:'Bearer '+('x'.repeat(30))}});const db={prepare(){return{async all(){return{results:[]}}}}};
-  try{globalThis.fetch=async()=>Response.json({full_name:'andy117wang/lentotech-website',permissions:{push:false}});assert.equal((await api.onRequestGet({request:request(),env:{FEEDBACK_DB:db}})).status,401);globalThis.fetch=async()=>Response.json({full_name:'andy117wang/lentotech-website',permissions:{push:true}});assert.equal((await api.onRequestGet({request:request(),env:{FEEDBACK_DB:db}})).status,200)}finally{globalThis.fetch=original}
+  try{globalThis.fetch=async u=>Response.json(u.endsWith('/user')?{login:'andy117wang'}:{full_name:'andy117wang/lentotech-website',permissions:{push:false}});assert.equal((await api.onRequestGet({request:request(),env:{FEEDBACK_DB:db}})).status,401);globalThis.fetch=async u=>Response.json(u.endsWith('/user')?{login:'delegated-app'}:{full_name:'andy117wang/lentotech-website',permissions:{push:true}});assert.equal((await api.onRequestGet({request:request(),env:{FEEDBACK_DB:db}})).status,401);globalThis.fetch=async u=>Response.json(u.endsWith('/user')?{login:'andy117wang'}:{full_name:'andy117wang/lentotech-website',permissions:{push:true}});assert.equal((await api.onRequestGet({request:request(),env:{FEEDBACK_DB:db}})).status,200)}finally{globalThis.fetch=original}
 });
 test('validates Turnstile before storing an inquiry',async()=>{
   const original=globalThis.fetch;let writes=0;

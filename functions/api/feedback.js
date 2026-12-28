@@ -3,9 +3,9 @@ const limit=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
 async function authorized(request){
   const auth=request.headers.get('Authorization')||'';
   if(!/^Bearer [A-Za-z0-9_]{20,255}$/.test(auth))return false;
-  const response=await fetch('https://api.github.com/repos/andy117wang/lentotech-website',{headers:{Authorization:auth,'User-Agent':'LentoTech-feedback','Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
-  if(!response.ok)return false;
-  const repo=await response.json();return repo.full_name==='andy117wang/lentotech-website'&&repo.permissions?.push===true;
+  // Repository write access alone never authorizes private inbound records.
+  const headers={Authorization:auth,'User-Agent':'LentoTech-feedback','Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  try{const user=await fetch('https://api.github.com/user',{headers});if(!user.ok)return false;const identity=await user.json();if(String(identity.login||'').toLowerCase()!=='andy117wang')return false;const response=await fetch('https://api.github.com/repos/andy117wang/lentotech-website',{headers});if(!response.ok)return false;const repo=await response.json();return repo.full_name==='andy117wang/lentotech-website'&&repo.permissions?.push===true}catch{return false}
 }
 export async function onRequestGet({request,env}){
   if(new URL(request.url).searchParams.get('config')==='1')return json({available:!!(env.FEEDBACK_DB&&env.TURNSTILE_SITE_KEY&&env.TURNSTILE_SECRET),siteKey:env.TURNSTILE_SITE_KEY||''});

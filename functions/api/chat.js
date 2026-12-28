@@ -3,12 +3,13 @@
 const MAX_BODY=8192, MAX_MESSAGE=800;
 const buckets=new Map(),WINDOW=60_000,MAX_BUCKETS=512;
 let globalWindow=0,globalHits=0,knowledgeCache=null,knowledgeTime=0;
-const salt=crypto.getRandomValues(new Uint8Array(16));
+let salt;
 // An optional edge rate limiter may be bound later; the fallback is bounded
 // per isolate and deliberately non-persistent. No user IPs are stored in clear text.
 async function allowRequest(request,env){
  const now=Date.now();if(now-globalWindow>=WINDOW){globalWindow=now;globalHits=0}
  if(globalHits>=180)return false;globalHits++;
+ salt||=crypto.getRandomValues(new Uint8Array(16));
  const ip=request.headers.get('CF-Connecting-IP')||'anonymous';const bytes=new TextEncoder().encode(ip.slice(0,80));const keyBytes=new Uint8Array(salt.length+bytes.length);keyBytes.set(salt);keyBytes.set(bytes,salt.length);
  const key=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',keyBytes)),x=>x.toString(16).padStart(2,'0')).join('');
  if(env?.CHAT_RATE_LIMITER?.limit){try{if(!(await env.CHAT_RATE_LIMITER.limit({key})).success)return false}catch{return false}}

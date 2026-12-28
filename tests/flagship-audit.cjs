@@ -38,6 +38,27 @@ for(const u of sitemap){const route=new URL(u);const p=route.pathname,f=fileFor(
  for(const x of h.matchAll(/<script\b[^>]+src="([^"]+)"|<link\b[^>]*rel="(?:shortcut )?icon"[^>]*href="([^"]+)"/gi)){let v;try{v=new URL(x[1]||x[2],u)}catch{continue}if(v.origin!==host)continue;if(!fileFor(v.pathname))failures.push('missing executable/icon asset '+p+' -> '+v.pathname)}
  for(const x of h.matchAll(/<img\b[^>]+src="([^"]+)"/gi)){let v;try{v=new URL(x[1],u)}catch{continue}if(v.origin!==host)continue;imgs++;if(!fileFor(v.pathname))failures.push('missing image '+p+' -> '+v.pathname)}
 }
+// Every catalog identity appears once in the shared public indexes, and a route
+// intermediate may not be presented as a finished API in either locale.
+for(const asset of ['public-search.json','service-knowledge.json']){
+ const data=JSON.parse(read(path.join(root,asset))),records=Array.isArray(data)?data:data.records;
+ assert.equal(new Set(records.map(x=>x.path)).size,records.length,asset+' duplicate canonical route');
+ const products=records.filter(x=>x.path.startsWith('/products/'));
+ assert.equal(products.length,95);
+ for(const x of products){assert.match(x.cas,/^\d{2,7}-\d{2}-\d$/);const n=x.cas.replaceAll('-','');const check=[...n.slice(0,-1)].reverse().reduce((a,d,i)=>a+Number(d)*(i+1),0)%10;assert.equal(check,Number(n.at(-1)),x.name)}
+ assert.equal(products.find(x=>x.path==='/products/nemonoxacin-malate').cas,'951313-26-1');
+ assert.ok(!JSON.stringify(records).includes('953089-77-5'));
+}
+for(const prefix of ['', 'zh/']){
+ const h=read(path.join(root,prefix,'products.html'));
+ for(const [row] of h.matchAll(/<article class="catalog-card[^>]*>[\s\S]*?<\/article>/g)){
+  const kind=row.match(/data-kind="([^"]*)"/)?.[1],label=row.match(/class="kind">([^<]*)/)?.[1];
+  if(kind&&/intermediate/i.test(kind))assert.match(label||'',/intermediate|中间体/i,row.slice(0,150));
+ }
+ const row=[...h.matchAll(/<article class="catalog-card[^>]*>[\s\S]*?<\/article>/g)].find(([r])=>r.includes('CAS 551-16-6'))?.[0];
+ assert.match(row||'',/data-vertical="Fermentation APIs"/);
+ assert.match(row||'',/Penicillin intermediate|青霉素中间体/);
+}
 const stable=fs.readFileSync(path.join(root,'assets/css/lentotech-v2.css'));
 const revision=require('node:crypto').createHash('sha256').update(stable).digest('hex').slice(0,12);
 const versioned='/assets/css/lentotech-v2-'+revision+'.css';

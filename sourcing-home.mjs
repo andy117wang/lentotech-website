@@ -133,7 +133,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
     </section>
     <section class="trust-ribbon" aria-label="${t('Core supply-chain capabilities','核心供应链指标')}">
       <div class="wrap trust-ribbon-grid">
-        <div><strong>${all.size}+</strong><span>${t('Published materials · Unlisted CAS sourcing¹','公开核心品种 · 支持目录外寻源¹')}</span></div>
+        <div><strong>${all.size}</strong><span>${t('Published materials · Unlisted CAS sourcing¹','公开核心品种 · 支持目录外寻源¹')}</span></div>
         <div><strong>04</strong><span>${t('China manufacturing clusters','中国四大核心医药制造产业带')}</span></div>
         <div><strong>ICH Q7</strong><span>${t('Original-site traceability · DMF / CEP²','原厂批次可溯 · 主流药政文件对齐²')}</span></div>
         <div><strong>24h</strong><span>${t('Shanghai response target · business hours','上海技术专席人工响应目标（工作小时）')}</span></div>

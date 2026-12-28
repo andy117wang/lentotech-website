@@ -49,9 +49,19 @@
   input.addEventListener('focus',loadIntent,{once:true});
   const tr=(key,fallback)=>typeof root.lentoTranslate==='function'?root.lentoTranslate(key,fallback):fallback;
   const el=(tag,cls,txt)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(txt!==undefined)node.textContent=txt;return node};
-  const link=(label,href,cls)=>{const a=el('a',cls,label);a.href=href;return a};
+  function local(href){
+    if(!document.documentElement?.lang?.startsWith('zh'))return href;
+    const path=href.replace(/^\/sourcing\/zh\//,'/zh/sourcing/');
+    return /^\/(?:contact|products|supplier-partners|sourcing|services|news)(?:[/?#]|$)/.test(path)?'/zh'+path:path;
+  }
+  const link=(label,href,cls)=>{const a=el('a',cls,label);a.href=local(href);return a};
   const validDetail=item=>/^\/(?:catalog-|product-|products\/)[a-z0-9-]+$/.test(item.path||'')?item.path:'/products';
-  const validInquiry=item=>String(item.inquiry||'').startsWith('/contact?')?item.inquiry:requestURL(item.name);
+  const validInquiry=item=>{
+    const params=new URLSearchParams(String(item.inquiry||'').replace(/^\/(?:zh\/)?contact\?/,''));
+    params.set('product',item.name);
+    if(item.cas)params.set('cas',item.cas);
+    return '/contact?'+params;
+  };
   const labels={
     en:['Sourcing materials','Related industry intelligence','Explore material','Request a quote','Request documents','Discuss a CDMO project','Submit supply capability privately','No matching material. Tell LentoTech what you need.','Open industry news','Material sourcing scope','No confirmed availability is implied.'],
     zh:['重点采购物料','相关产业情报','查看物料','申请报价','申请质量资料','提出 CDMO 项目','私下提交供应能力','未找到匹配物料，请向 LentoTech 说明需求。','查看行业资讯','采购范围','不代表已确认供货。'],
@@ -68,11 +78,12 @@
     const group=(title,rows)=>{if(!rows.length)return;const box=el('section','intent-result-group');box.append(el('h3','',title));for(const row of rows){const r=el('div','intent-result-row');r.append(link(row.label,row.href),el('span','',row.meta||''));box.append(r)}panel.append(box)};
     if(parsed.kind==='supplier'){const possible=intentMatches(intent.scope||[],parsed.term,query);const exact=possible.length===1?possible[0].item:null;action(exact?.name||'',t[6],'/supplier-partners'+(exact?'?product='+encodeURIComponent(exact.name):''));return}
     if(parsed.kind==='cdmo'){action('',t[5],'/contact?source=sourcing-cdmo&topic=CDMO%20project');const base='/sourcing/'+(zh?'zh/':'')+'cdmo/';group(tr('spHeading','Explore by specialty'),[{label:zh?'五类合作工厂与产能对接':'Manufacturing partner network & capacity',href:base+'manufacturing-network/'},{label:zh?'发酵 CDMO 与中试放大':'Fermentation CDMO and scale-up',href:base+'fermentation-cdmo/'},{label:zh?'精制、制备色谱和半合成 CDMO':'API purification and semi-synthesis CDMO',href:base+'api-purification/'},...specialties]);const material=intentMatches(intent.scope||[],parsed.term,query);group(t[0],material.slice(0,5).map(({item})=>({label:zh&&item.zh?item.zh:item.name,href:zh&&item.zhPath?item.zhPath:item.path,meta:item.cas?'CAS '+item.cas:''})));group(t[1],[{label:tr('buyerGuide','Manufacturing and qualification guide'),href:'/cdmo-guide'},{label:tr('partnerScope','Explore capabilities'),href:'/services'}]);return}
-    const scope=intentMatches(Array.isArray(intent.scope)?intent.scope:[],parsed.term,query);
     const catalog=intentMatches(index,parsed.term,query);
+    const scope=intentMatches(Array.isArray(intent.scope)?intent.scope:[],parsed.term,query)
+      .filter(x=>!catalog.some(y=>y.item.path===x.item.path));
     const candidates=[...scope,...catalog];const exact=candidates.filter(x=>x.score>=90),distinct=rows=>[...new Map(rows.map(x=>[normalize(x.item.name),x.item])).values()];const selected=distinct(exact).length===1?distinct(exact)[0]:distinct(candidates).length===1?distinct(candidates)[0]:null;
     if(parsed.kind==='documents'||parsed.kind==='quote'){
-      action(selected?selected.name:candidates.length?'':t[7],parsed.kind==='documents'?t[4]:t[3],intentLink(selected?.name,parsed.kind,selected?.inquiry));
+      action(selected?selected.name:candidates.length?'':t[7],parsed.kind==='documents'?t[4]:t[3],intentLink(selected?.name,parsed.kind,selected?validInquiry(selected):undefined));
     }
     if(parsed.kind!=='news'){
       group(t[0],scope.slice(0,5).map(({item})=>({label:zh&&item.zh?item.zh:item.name,href:zh&&item.zhPath?item.zhPath:item.path,meta:[item.cas?'CAS '+item.cas:'',(zh?String(item.category||'').split(' / ')[1]||String(item.category||'').split(' / ')[0]:String(item.category||'').split(' / ')[0])].filter(Boolean).join(' · ')})));
@@ -83,7 +94,7 @@
     const recent=(Array.isArray(intent.news)?intent.news:[]).filter(n=>!term&&parsed.kind==='news'||term.length>=3&&normalize(n.title+' '+n.terms).includes(term));
     group(t[1],recent.slice(0,4).map(n=>({label:n.title,href:n.path,meta:n.date})));
     if(parsed.kind==='news')action('',t[8],'/news');
-    else if(!scope.length&&!catalog.length&&!recent.length&&!specialties.length&&parsed.kind==='discover'){action(t[7],t[3],'/contact?topic=Supplier%20search')}
+    else if(!scope.length&&!catalog.length&&!recent.length&&!specialties.length&&parsed.kind==='discover'){action(t[7],t[3],requestURL(query))}
     else if(parsed.kind==='discover'){if(selected)action(t[10],t[3],intentLink(selected.name,'quote',selected.inquiry));else if(!specialties.length)action('',t[8],'/news')}
   }
   function render(){
@@ -94,7 +105,7 @@
     const grid=el('div','matcher-results-list');
     for(const {item,reason} of matches.slice(0,3)){
       const row=el('article','matcher-result');const main=el('div','matcher-result-main');const label=el('span','matcher-match-label',tr(reason,({matchCAS:'Exact CAS',matchName:'Exact product name',matchAlias:'Exact synonym',matchFormula:'Exact formula',matchPartial:'Name / synonym match'})[reason]));
-      main.append(label,link(item.name,withCAS(validDetail(item),query),'matcher-product'),el('span','matcher-result-meta',[item.category,item.cas?'CAS '+item.cas:''].filter(Boolean).join(' · ')));
+      main.append(label,link(document.documentElement?.lang?.startsWith('zh')&&item.zh?item.zh:item.name,withCAS(validDetail(item),query),'matcher-product'),el('span','matcher-result-meta',[item.category,item.cas?'CAS '+item.cas:''].filter(Boolean).join(' · ')));
       const evidence=el('div','matcher-result-evidence');evidence.append(el('span',item.specification?'ev-present':'ev-request',item.specification?tr('specListed','Specification listed'):tr('specRequest','Specification on request')),el('span',item.documentation?'ev-present':'ev-request',item.documentation?tr('docsListed','Documentation listed'):tr('docsRequest','Documentation on request')));
       const actions=el('div','matcher-result-actions');actions.append(link(tr('matcherDetails','Details ↗'),withCAS(validDetail(item),query),'matcher-detail'),link(tr('matcherInquiry','Request info ↗'),withCAS(validInquiry(item),query),'matcher-request'));
       row.append(main,evidence,actions);grid.append(row);
@@ -102,5 +113,10 @@
     panel.append(grid,link(tr('matcherAll','Full catalog ↗'),withCAS('/products?q='+encodeURIComponent(query),query),'matcher-all-results'));if(intent){const associated=(intent.news||[]).filter(n=>normalize(n.title+' '+n.terms).includes(normalize(matches[0].item.name))).slice(0,3);if(associated.length){const section=el('section','intent-result-group');section.append(el('h3','',copy()[1]));for(const n of associated){const row=el('div','intent-result-row');row.append(link(n.title,n.path),el('span','',n.date));section.append(row)}panel.append(section)}}
   }
   const examples=document.querySelector('[data-sourcing-examples]');if(examples){examples.replaceChildren();const first=index[0];if(first){for(const value of [...new Set([first.name,first.cas,index[1]?.name].filter(Boolean))].slice(0,3)){const b=el('button','matcher-example',value);b.type='button';b.addEventListener('click',()=>{input.value=value;render();input.focus()});examples.append(b)}}}
-  input.addEventListener('input',render);form.addEventListener('submit',event=>{if(!input.value.trim())return;event.preventDefault();render();panel.scrollIntoView?.({block:'nearest'})});document.addEventListener('lento:language',render);render();
+  input.addEventListener('input',render);form.addEventListener('submit',event=>{if(!input.value.trim())return;event.preventDefault();
+    const query=input.value.trim(),matches=rankProducts(index,query);
+    if(casQuery(query)&&matches.length===1&&matches[0].score===110){
+      root.location.assign(local(withCAS(validDetail(matches[0].item),query)));return;
+    }
+    render();panel.scrollIntoView?.({block:'nearest'})});document.addEventListener('lento:language',render);render();
 })(typeof window!=='undefined'?window:globalThis);

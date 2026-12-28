@@ -27,7 +27,10 @@ jobs:
       - name: Install browser driver for the runner's Chrome
         run: npm install --prefix "$RUNNER_TEMP/driver" --ignore-scripts --no-audit --no-fund playwright-core@1.58.2
       - name: Test the local build at four widths in static English and Chinese
-        run: NODE_PATH="$RUNNER_TEMP/driver/node_modules" node tests/swiss-browser.cjs
+        run: |
+          NODE_PATH="$RUNNER_TEMP/driver/node_modules" node tests/swiss-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/driver/node_modules" node tests/rfq-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/driver/node_modules" node tests/muse-ops-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

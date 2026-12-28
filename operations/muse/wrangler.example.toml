@@ -1,0 +1,19 @@
+# Standalone production operations Worker. Never bind FEEDBACK_DB or use the sandbox credential.
+name = "lentotech-muse-ops"
+main = "worker.mjs"
+compatibility_date = "2026-12-28"
+workers_dev = true
+preview_urls = false
+[observability]
+enabled = false
+[vars]
+OPS_MODE = "owner-reviewed-v1"
+# OPS_EXPIRES_AT must be UTC and within 31 days. No actual secret in config.
+[[d1_databases]]
+binding = "OPS_DB"
+database_name = "lentotech-muse-operations"
+database_id = "REPLACE_WITH_SEPARATE_OPERATIONS_DATABASE_ID"
+[[ratelimits]]
+name = "OPS_EDGE_LIMIT"
+namespace_id = "202612281"
+simple = { limit = 60, period = 60 }

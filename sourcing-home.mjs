@@ -6,10 +6,10 @@ export function home(html, zh, all, focus, molecules, cnName) {
   const local = path => zh ? '/zh' + path : path;
   const link = (path, label, cls='') => `<a class="${cls}" href="${escape(local(path))}">${escape(label)}</a>`;
   const platform = [
-    ['fermentation','fermentation-apis','Fermentation & semi-synthesis','发酵与半合成','Polyenes, echinocandins and rifamycins — 100 MT/mo network reference','多烯类、棘白菌素与利福霉素系列 · 月均 100 吨合作发酵参考产能'],
-    ['cephalosporins','cephalosporin-apis','Cephalosporins','头孢类原料药','Dedicated β-lactam sites, sterile & oral APIs and core nuclei','β-内酰胺专用产线、无菌及口服原料药与核心母核'],
-    ['inhalation','inhalation-apis','Inhalation APIs','吸入用原料药','Micronized PSD (D10/D50/D90), solid form and moisture control','微粉化粒径分布（D10/D50/D90）、晶型与水分控制'],
-    ['quinolones','quinolone-apis','Quinolones','喹诺酮类','Chiral fluoroquinolone APIs and key route intermediates','手性氟喹诺酮原料药与关键合成中间体']
+    ['fermentation','fermentation-apis','Fermentation & semi-synthesis','发酵与半合成','Polyenes, echinocandins & rifamycins · 100 MT/mo ref.','多烯类、棘白菌素与利福霉素 · 月均 100 吨参考产能'],
+    ['cephalosporins','cephalosporin-apis','Cephalosporins','头孢类原料药','Dedicated β-lactam lines, sterile APIs & 7-ACA','β-内酰胺专用隔离产线、无菌原料药与核心母核'],
+    ['inhalation','inhalation-apis','Inhalation APIs','吸入用原料药','Micronized PSD (D10/D50/D90) & polymorph control','微粉化粒径分布（D10/D50/D90）与晶型控制'],
+    ['quinolones','quinolone-apis','Quinolones','喹诺酮类','Chiral fluoroquinolone APIs & route intermediates','手性氟喹诺酮原料药与关键合成中间体']
   ];
   const materials = [
     ['amphotericin-b',0,'Polyene API · Liposomal & Conventional','多烯类原料药 · 常规/脂质体级'],
@@ -55,28 +55,28 @@ export function home(html, zh, all, focus, molecules, cnName) {
     ['/contact?topic=Supplier%20search', t('Unlisted CAS Sourcing ›', '目录外 CAS 定制寻源 ›')]
   ];
   const slaSteps = zh ? [
-    ['01', '24 小时技术初评', '上海技术团队核对分子结构、盐型/晶型、目标药典与法规市场要求。'],
-    ['02', '中国 GMP 集群筛查', '对接浙江、江苏、山东/内蒙及四川核心合规产线，横向比对产能与文件范围。'],
-    ['03', 'NDA 披露与文件对接', '签署双向 NDA 后透明披露原厂主体，协调代表性 CoA、MOA、杂质谱与 DMF/CEP 路径。'],
-    ['04', '样品、审计与稳定交付', '全流程协调评估样品、质量协议、现场/远程审计以及商业化持续供应。']
+    ['01', '24h 技术界定', '核对化学形态、盐型晶型、药典标准与目标法规市场。'],
+    ['02', 'GMP 产线筛查', '在浙、苏、鲁蒙及川渝合规工厂中匹配产能与许可范围。'],
+    ['03', 'NDA 与批次档案', '签署双向 NDA 后披露实体厂址，对接原厂 COA、MOA 与 DMF/CEP。'],
+    ['04', '样品与持续供货', '协调评估批次、现场审计、质量协议与商业化连续交付。']
   ] : [
-    ['01', '24h Technical Triage', 'Our Shanghai technical desk aligns chemical form, grade, pharmacopoeia and target regulatory market.'],
-    ['02', 'China GMP Cluster Screening', 'Screen qualified manufacturing lines across Zhejiang, Jiangsu, Shandong/Inner Mongolia and Sichuan.'],
-    ['03', 'NDA Disclosure & Dossiers', 'Transparent manufacturer disclosure under NDA with representative CoA, MOA, impurities and DMF/CEP path.'],
-    ['04', 'Samples, Audit & Continuity', 'Coordinate evaluation samples, quality agreements, audit support and multi-ton commercial continuity.']
+    ['01', '24h Technical Scope', 'Confirm chemical form, pharmacopoeia, batch scale and target market.'],
+    ['02', 'GMP Site Screening', 'Match qualified lines across Zhejiang, Jiangsu, Shandong/Inner Mongolia and Sichuan.'],
+    ['03', 'NDA & Batch Dossiers', 'Disclose physical site under NDA with original COA, MOA and DMF/CEP scope.'],
+    ['04', 'Samples & Supply', 'Coordinate evaluation lots, audits, quality agreements and commercial continuity.']
   ];
   const faqs = zh ? [
-    ['目录里没有的原料药或中间体，兰途科技能寻源落地吗？', '可以。网站展示 95+ 个核心精选品种作为能力示范；依托中国完整的 GMP 原料药与中间体制造集群，只要您提供真实 CAS 号、目标等级、数量与目标市场，我们的上海技术团队即可启动全产业链定向寻源。'],
-    ['兰途科技如何保障原厂可追溯性与合规安全？', '我们严格对标 ICH Q7 供应链追溯原则。初筛阶段严格保护买卖双方商业隐私；进入正式资质评估并签署 NDA 后，向获授权的买方 QA 团队透明披露实际生产企业、场地资质及原厂批次 CoA。'],
-    ['可以协调哪些质量与注册支持文件？', '按具体项目与生产方范围，可协调代表性批次 CoA、分析方法（MOA）、杂质谱、稳定性概要、GMP 证明以及适用的 US DMF、EDQM CEP、NMPA CDE 或 WC 登记对接支持。'],
-    ['支持从研发样品到吨级商业供货的哪些阶段？', '覆盖克级/公斤级研发评估样品、中试放大批次、二供验证批次直至吨级商业化连续供应，并可承接 CDMO 工艺开发与技术转移协调。'],
-    ['提交询价后多久能收到回复？', '上海技术寻源专席目标在 24 个工作小时内给出人工技术响应，并根据需求复杂度在数个工作日内输出候选制造方案与文件评估清单。']
+    ['目录外的原料药或中间体可以委托寻源吗？', '可以。公开的 95 项为核心常备品种；凭准确 CAS 号、等级、数量与目标市场，即可依托中国 GMP 制造网络启动定向寻源。'],
+    ['如何保障原厂可追溯性与商业保密？', '遵循 ICH Q7 追溯原则。初筛阶段隔离买卖双方隐私；签署双向 NDA 后向授权 QA 团队完整披露实体厂址与原厂批次 COA。'],
+    ['可以协调哪些质量与注册文件？', '按具体产品与厂址范围，协调原厂批次 COA、分析方法（MOA）、杂质谱、稳定性数据及 US DMF、EDQM CEP 或 NMPA CDE 引用支持。'],
+    ['支持哪些采购规模与 CDMO 阶段？', '覆盖克级/公斤级研发样品、中试批次、二供验证直至吨级商业化连续供货，以及原料药与制剂技术转移。'],
+    ['提交需求后多久响应？', '上海技术专席目标在 24 个工作小时内给出人工技术回复，并推进候选产线与文件清单核对。']
   ] : [
-    ['Can LentoTech source APIs or intermediates not listed in the 95-entry catalog?', 'Yes. The 95 published profiles highlight our core specialties. Backed by China’s full-spectrum GMP pharmaceutical manufacturing network, our Shanghai team executes targeted custom sourcing for any verified CAS, grade, scale and destination market.'],
-    ['How does LentoTech ensure manufacturer traceability and confidentiality?', 'We operate under ICH Q7 traceability principles. Initial briefs keep buyer and supplier identities private; upon NDA and technical qualification, authorized QA teams receive direct manufacturer identity, site credentials and original batch CoAs.'],
-    ['Which quality and regulatory documents can be coordinated?', 'Depending on the product and manufacturing site, we coordinate representative batch CoAs, analytical methods (MOA), impurity profiles, stability summaries, GMP certificates and applicable US DMF, EDQM CEP or NMPA CDE reference pathways.'],
-    ['What project scales and CDMO stages do you support?', 'From gram- and kilogram-scale R&D evaluation samples to pilot validation lots, second-source qualification and multi-metric-ton commercial supply, plus API and finished dosage form CDMO technology transfer.'],
-    ['How quickly does the Shanghai technical desk respond?', 'Our Shanghai technical and sourcing team targets a human technical response within 24 business hours, followed by structured candidate-site screening and documentation alignment.']
+    ['Can LentoTech source APIs or intermediates outside the 95-entry catalog?', 'Yes. Beyond our 95 published specialties, we run targeted custom sourcing across China’s GMP network for any verified CAS, grade, scale and destination market.'],
+    ['How are manufacturer traceability and confidentiality handled?', 'Aligned with ICH Q7: initial briefs keep identities private, and authorized QA teams receive direct manufacturer identity and original batch COAs under mutual NDA.'],
+    ['Which quality and regulatory documents are available?', 'Per site and product scope: original batch COAs, analytical methods (MOA), impurity profiles, stability data, GMP records and applicable US DMF, EDQM CEP or NMPA CDE access.'],
+    ['What batch scales and CDMO stages do you support?', 'Gram-to-kilogram evaluation samples, pilot lots, second-source qualification, multi-metric-ton commercial supply and API/dosage-form technology transfer.'],
+    ['What is the response time after submitting an inquiry?', 'Our Shanghai technical desk targets a human response within 24 business hours, followed by candidate-site and dossier screening.']
   ];
   const heroMols = [
     ['amphotericin-b', t('Amphotericin B', '两性霉素 B'), '1397-89-3', 'C47H73NO17', '924.1', '/molecules/5280965.svg', t('Fermentation Polyene API', '发酵多烯原料药')],
@@ -116,20 +116,20 @@ export function home(html, zh, all, focus, molecules, cnName) {
       <img class="crystal-art" src="/hero-precision-stage.svg" alt="${t('Ambient precision studio backdrop','极简科研视觉背景')}" width="1650" height="760" fetchpriority="high">
       <div class="wrap hero-stage-grid">
         <div class="hero-copy">
-          <p class="hero-kicker">${t('SHANGHAI OPERATIONS HUB · CHINA PHARMA SUPPLY CHAIN','上海运营中心 · 中国医药供应链枢纽')}</p>
-          <h1 id="portal-title">${t('China’s Pharma Supply Chain.<br><span class="hero-muted">Engineered for Global Compliance.</span>','中国医药供应链枢纽。<br><span class="hero-muted">直连全球合规交付。</span>')}</h1>
-          <p>${t('Headquartered in Shanghai, LentoTech integrates China’s premier GMP manufacturing clusters — delivering verified APIs, custom unlisted sourcing, regulatory dossiers and CDMO technology transfer from gram-scale evaluation to multi-ton commercial supply.','立足上海，深度整合中国核心 GMP 原料药与 CDMO 制造集群。覆盖 95+ 精选核心品种与全产业链定制寻源，为您提供从克级样品评估、DMF/CEP 文件对接到吨级商业化稳定供货的一站式履约。')}</p>
-          <div class="lead-actions">${link('/products',t('Explore API catalog','浏览原料药目录'),'lead-link')}${link('/contact?topic=Supplier%20search',t('Custom China sourcing ›','目录外定制寻源 ›'))}${link('/services',t('CDMO services ›','CDMO 技术转移 ›'))}</div>
+          <p class="hero-kicker">${t('Shanghai · China GMP Supply Chain','中国上海 · 医药供应链与 CDMO 协同')}</p>
+          <h1 id="portal-title">${t('China Pharma Sourcing.<br><span class="hero-muted">Verified at the Source.</span>','中国医药供应链。<br><span class="hero-muted">原厂直连，合规可溯。</span>')}</h1>
+          <p>${t('Direct access to qualified Chinese API, intermediate and CDMO manufacturers — with traceable batch dossiers and single-desk execution.','立足上海，直连中国合规 GMP 原料药、中间体与 CDMO 工厂，统筹原厂质量文件、样品验证与商业交付。')}</p>
+          <div class="lead-actions">${link('/products',t('Explore API catalog','浏览原料药目录'),'lead-link')}${link('/contact?topic=Supplier%20search',t('Custom CAS sourcing ›','目录外定制寻源 ›'))}${link('/services',t('CDMO transfer ›','CDMO 技术转移 ›'))}</div>
         </div>
         ${heroConsole}
       </div>
     </section>
     <section class="trust-ribbon" aria-label="${t('Core supply-chain capabilities','核心供应链指标')}">
       <div class="wrap trust-ribbon-grid">
-        <div><strong>${all.size}+</strong><span>${t('Core catalog APIs · Full China custom sourcing¹','核心目录分子 · 支持全产业链定制寻源¹')}</span></div>
-        <div><strong>04</strong><span>${t('GMP manufacturing clusters across China','深耕中国四大核心医药制造产业带')}</span></div>
-        <div><strong>ICH Q7</strong><span>${t('Traceable origin · US DMF / CEP / CDE alignment²','原厂可追溯 · 全球主流药政文件对齐²')}</span></div>
-        <div><strong>&lt;24h</strong><span>${t('Direct Shanghai technical sourcing desk','上海技术寻源专席 24 小时人工响应')}</span></div>
+        <div><strong>${all.size}+</strong><span>${t('Published APIs · Unlisted CAS sourcing¹','公开核心品种 · 支持目录外寻源¹')}</span></div>
+        <div><strong>04</strong><span>${t('China GMP manufacturing clusters','中国四大核心医药制造产业带')}</span></div>
+        <div><strong>ICH Q7</strong><span>${t('Original-site traceability · DMF / CEP²','原厂批次可溯 · 主流药政文件对齐²')}</span></div>
+        <div><strong>&lt;24h</strong><span>${t('Shanghai technical desk response','上海技术专席工作日人工响应')}</span></div>
       </div>
     </section>
     <section class="wrap lookup" id="api-panel">
@@ -158,21 +158,21 @@ export function home(html, zh, all, focus, molecules, cnName) {
       <div class="wrap">
         <div class="obsidian-head">
           <div>
-            <p class="obsidian-kicker">${t('EXECUTION & CDMO TRANSFER','供应链落地与 CDMO 技术转移')}</p>
-            <h2>${t('From verified brief to qualified commercial supply.','从真实需求出发，直达合规商业化交付。')}</h2>
-            <p>${t('Share your dosage form, target grade, scale and destination market. Our Shanghai hub coordinates vetted Chinese manufacturing partners under strict NDA — from R&D transfer to multi-ton commercial continuity.','提供您的剂型、质量等级、目标批量与目标法规市场。兰途上海枢纽在严格 NDA 框架下匹配中国合规 GMP 产线，贯通研发转移至吨级商业化连续供货。')}</p>
+            <p class="obsidian-kicker">${t('Execution Workflow','项目落地流程')}</p>
+            <h2>${t('From technical brief to commercial batch.','从技术简报到商业化批次交付。')}</h2>
+            <p>${t('Share material, grade, scale and target market. Manufacturing identity and batch records follow mutual NDA.','提交物料、等级、规模与目标市场；签署双向 NDA 后披露实体厂址与原厂批次档案。')}</p>
           </div>
-          <div class="lead-actions">${link(cdmo,t('Discuss a CDMO project','提交 CDMO 需求'),'lead-link')}${link('/sourcing/cdmo/manufacturing-network/',t('Manufacturing network ›','合作生产网络 ›'),'obsidian-link')}${link('/supplier-partners',t('For verified manufacturers ›','中国优质工厂入网合作 ›'),'obsidian-link')}</div>
+          <div class="lead-actions">${link(cdmo,t('Discuss a CDMO project','提交 CDMO 需求'),'lead-link')}${link('/sourcing/cdmo/manufacturing-network/',t('Manufacturing network ›','合作制造网络 ›'),'obsidian-link')}${link('/supplier-partners',t('Manufacturer intake ›','工厂入网合作 ›'),'obsidian-link')}</div>
         </div>
         <ol class="sla-grid">${slaSteps.map(([num,title,body]) => `<li><span class="sla-num">${num}</span><h3>${escape(title)}</h3><p>${escape(body)}</p></li>`).join('')}</ol>
       </div>
     </section>
     <section class="qualification"><div class="wrap">
       <div>
-        <p class="hero-kicker">${t('QUALITY & TRACEABILITY PROTOCOL','质量与原厂追溯协议')}</p>
-        <h2>${t('Auditable supplier qualification, built for QA & CMC teams.','面向 QA 与 CMC 团队的可审计资质核查体系。')}</h2>
-        <p>${t('Use our structured LT-QA-01 evidence protocol to benchmark candidate manufacturing sites, original batch records, impurity comparability and DMF/CEP regulatory scope against your market requirements.','使用兰途标准 LT-QA-01 证据核查协议，对照目标法规市场要求，系统核验候选生产场地、原厂批次记录、杂质可比性与 DMF/CEP 注册支持范围。')}</p>
-        <div class="lead-actions"><a class="lead-link" href="${pdf}">${t('Open qualification checklist (PDF)','下载资质核查清单（PDF）')}</a>${link('/quality/',t('Quality & traceability ›','查看质量与追溯体系 ›'))}</div>
+        <p class="hero-kicker">${t('LT-QA-01 Protocol','LT-QA-01 核查标准')}</p>
+        <h2>${t('Evidence before commitment.','先核验证据，再进入商务承诺。')}</h2>
+        <p>${t('A practical checklist for QA, CMC and procurement teams to verify manufacturer origin, original batch COAs and DMF/CEP readiness.','供 QA、CMC 与采购团队在商务承诺前核对原厂身份、批次 COA 与 DMF/CEP 支持范围的实用清单。')}</p>
+        <div class="lead-actions"><a class="lead-link" href="${pdf}">${t('Open checklist (PDF)','下载核查清单（PDF）')}</a>${link('/quality/',t('Quality governance ›','查看质量与追溯体系 ›'))}</div>
       </div>
       <a class="paper" href="${pdf}"><img src="/qa-${t('en','zh')}.png" alt="${t('Preview of the buyer qualification checklist','采购方资质核查清单预览')}" width="636" height="900" decoding="async"></a>
     </div></section>
@@ -190,8 +190,8 @@ export function home(html, zh, all, focus, molecules, cnName) {
     </section>
     <section class="wrap apple-footnotes" aria-label="${t('Qualification notes','合规与项目核验注释')}">
       <ol>
-        <li>${t('Published catalog profiles represent high-frequency specialties; additional APIs, advanced intermediates and CDMO routes are sourced across China’s GMP network upon technical brief.', '公开目录为高频核心品种精选；其他原料药、高级中间体及 CDMO 工艺可凭真实技术需求依托中国 GMP 制造网络定制寻源。')}</li>
-        <li>${t('Actual manufacturing site identity, GMP inspection scope, batch-specific CoA, DMF/CEP reference authorization, lead times and commercial terms are verified and contracted per project.', '实际生产场地、GMP 检查范围、批次 CoA、DMF/CEP 引用授权、交期及商业条款均按具体项目与生产方核验确认。')}</li>
+        <li>${t('Catalog entries reflect core specialties; unlisted APIs, intermediates and CDMO routes are sourced across China upon technical brief.', '公开目录为核心常备品种；目录外原料药、中间体与 CDMO 工艺凭技术简报定向寻源。')}</li>
+        <li>${t('Physical site identity, GMP scope, batch COA, DMF/CEP authorization and commercial terms are confirmed per project.', '实际厂址、GMP 范围、批次 COA、DMF/CEP 引用授权及商业条款均按具体项目核验确认。')}</li>
       </ol>
     </section></main>`;
   const title = escape(t('China API & Intermediate Sourcing & CDMO Hub | LentoTech','中国原料药与中间体供应链及 CDMO 枢纽 | 兰途科技 LentoTech'));

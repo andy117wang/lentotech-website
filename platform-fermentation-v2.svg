@@ -1,69 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 724 543" width="724" height="543" role="img" aria-label="Fermentation and semi-synthesis API manufacturing architecture">
-  <defs>
-    <linearGradient id="fbg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0d1522"/>
-      <stop offset="100%" stop-color="#15243b"/>
-    </linearGradient>
-    <linearGradient id="fbar" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#0071e3"/>
-      <stop offset="100%" stop-color="#5ac8fa"/>
-    </linearGradient>
-  </defs>
-  <rect width="724" height="543" rx="20" fill="url(#fbg)"/>
-  <!-- Subtle technical grid -->
-  <g stroke="#ffffff" stroke-opacity="0.05" stroke-width="1">
-    <line x1="0" y1="136" x2="724" y2="136"/>
-    <line x1="0" y1="272" x2="724" y2="272"/>
-    <line x1="0" y1="408" x2="724" y2="408"/>
-    <line x1="181" y1="0" x2="181" y2="543"/>
-    <line x1="362" y1="0" x2="362" y2="543"/>
-    <line x1="543" y1="0" x2="543" y2="543"/>
-  </g>
-  <!-- Top eyebrow & metric badge -->
-  <text x="42" y="54" font-family="'SF Mono',ui-monospace,monospace" font-size="13" fill="#5ac8fa" letter-spacing="0.08em">01 · FERMENTATION &amp; SEMI-SYNTHESIS</text>
-  <rect x="498" y="34" width="184" height="32" rx="16" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.16"/>
-  <text x="590" y="55" text-anchor="middle" font-family="'SF Mono',ui-monospace,monospace" font-size="12" fill="#f5f5f7">100 MT/mo Network Ref.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 724 543" width="724" height="543" role="img" aria-label="Fermentation and semi-synthesis API bioprocess schematic">
+  <rect width="724" height="543" rx="20" fill="#f5f5f7"/>
 
-  <!-- Four-stage precision bioprocess schematic -->
-  <g transform="translate(42, 130)">
-    <line x1="80" y1="88" x2="560" y2="88" stroke="url(#fbar)" stroke-width="2.5" stroke-dasharray="6 5"/>
-    <!-- Stage 1 -->
-    <rect x="0" y="20" width="144" height="148" rx="18" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14"/>
-    <circle cx="72" cy="74" r="24" fill="#0071e3" fill-opacity="0.22" stroke="#5ac8fa" stroke-width="1.8"/>
-    <circle cx="65" cy="70" r="4" fill="#5ac8fa"/><circle cx="79" cy="79" r="3.5" fill="#5ac8fa"/><circle cx="74" cy="65" r="2.5" fill="#ffffff"/>
-    <text x="72" y="124" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-size="14" font-weight="600" fill="#ffffff">Strain &amp; Seed</text>
-    <text x="72" y="145" text-anchor="middle" font-family="'SF Mono',monospace" font-size="11" fill="#a1a1a6">MCB / WCB</text>
-    <!-- Stage 2 -->
-    <rect x="166" y="20" width="144" height="148" rx="18" fill="#ffffff" fill-opacity="0.08" stroke="#5ac8fa" stroke-opacity="0.45"/>
-    <rect x="218" y="48" width="40" height="54" rx="12" fill="none" stroke="#5ac8fa" stroke-width="2"/>
-    <line x1="238" y1="42" x2="238" y2="90" stroke="#5ac8fa" stroke-width="1.8"/>
-    <line x1="226" y1="76" x2="250" y2="76" stroke="#ffffff" stroke-width="1.8"/>
-    <text x="238" y="124" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-size="14" font-weight="600" fill="#ffffff">Fermentation</text>
-    <text x="238" y="145" text-anchor="middle" font-family="'SF Mono',monospace" font-size="11" fill="#5ac8fa">High-Titer Broth</text>
-    <!-- Stage 3 -->
-    <rect x="332" y="20" width="144" height="148" rx="18" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14"/>
-    <path d="M 380 96 L 392 96 L 399 56 L 407 96 L 415 72 L 422 96 L 430 96" fill="none" stroke="#5ac8fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="404" y="124" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-size="14" font-weight="600" fill="#ffffff">DSP &amp; Semi-Syn</text>
-    <text x="404" y="145" text-anchor="middle" font-family="'SF Mono',monospace" font-size="11" fill="#a1a1a6">Congener Control</text>
-    <!-- Stage 4 -->
-    <rect x="498" y="20" width="142" height="148" rx="18" fill="#0071e3" fill-opacity="0.22" stroke="#0071e3" stroke-width="1.6"/>
-    <path d="M 555 76 L 565 86 L 585 62" fill="none" stroke="#5ac8fa" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="569" y="124" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-size="14" font-weight="600" fill="#ffffff">cGMP API</text>
-    <text x="569" y="145" text-anchor="middle" font-family="'SF Mono',monospace" font-size="11" fill="#d2e9ff">CoA · DMF · CEP</text>
+  <!-- Subtle architectural paper grid matching sibling platform graphics -->
+  <g stroke="#1d1d1f" stroke-opacity="0.05" stroke-width="1">
+    <line x1="0" y1="181" x2="724" y2="181"/>
+    <line x1="0" y1="362" x2="724" y2="362"/>
+    <line x1="241" y1="0" x2="241" y2="543"/>
+    <line x1="482" y1="0" x2="482" y2="543"/>
   </g>
 
-  <!-- Bottom flagship compound tags -->
-  <g transform="translate(42, 370)">
-    <rect x="0" y="0" width="640" height="126" rx="18" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.1"/>
-    <text x="24" y="34" font-family="-apple-system,Inter,sans-serif" font-size="13" font-weight="600" fill="#a1a1a6">CORE FERMENTATION LINEAGES</text>
-    <rect x="24" y="54" width="184" height="44" rx="12" fill="#ffffff" fill-opacity="0.07"/>
-    <text x="38" y="74" font-family="-apple-system,Inter,sans-serif" font-size="13.5" font-weight="600" fill="#ffffff">Polyenes</text>
-    <text x="38" y="90" font-family="'SF Mono',monospace" font-size="11" fill="#a1a1a6">Amphotericin B · Nystatin</text>
-    <rect x="224" y="54" width="194" height="44" rx="12" fill="#ffffff" fill-opacity="0.07"/>
-    <text x="238" y="74" font-family="-apple-system,Inter,sans-serif" font-size="13.5" font-weight="600" fill="#ffffff">Echinocandins</text>
-    <text x="238" y="90" font-family="'SF Mono',monospace" font-size="11" fill="#a1a1a6">Caspofungin · Micafungin</text>
-    <rect x="434" y="54" width="182" height="44" rx="12" fill="#ffffff" fill-opacity="0.07"/>
-    <text x="448" y="74" font-family="-apple-system,Inter,sans-serif" font-size="13.5" font-weight="600" fill="#ffffff">Rifamycins</text>
-    <text x="448" y="90" font-family="'SF Mono',monospace" font-size="11" fill="#a1a1a6">Rifamycin O/S · Rifaximin</text>
+  <!-- Safe-framed 3-stage bioprocess schematic (centered cleanly inside 16:10 & 4:3 crop zones) -->
+  <g transform="translate(58, 128)">
+    <!-- Solid orthogonal flow axis -->
+    <line x1="176" y1="118" x2="432" y2="118" stroke="#86868b" stroke-width="2"/>
+
+    <!-- Stage 1: Microbial Fermentation Vessel -->
+    <rect x="0" y="18" width="180" height="200" rx="16" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.11" stroke-width="1.5"/>
+    <g transform="translate(90, 88)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-26" y="-34" width="52" height="68" rx="16" stroke="#1d1d1f" stroke-width="2.4" fill="#f5f5f7"/>
+      <line x1="0" y1="-44" x2="0" y2="16" stroke="#0071e3" stroke-width="2.4"/>
+      <line x1="-14" y1="4" x2="14" y2="4" stroke="#0071e3" stroke-width="2.4"/>
+      <line x1="-12" y1="-14" x2="12" y2="-14" stroke="#0071e3" stroke-width="2.2"/>
+    </g>
+    <text x="90" y="164" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="16" font-weight="600" fill="#1d1d1f">Fermentation</text>
+    <text x="90" y="188" text-anchor="middle" font-family="'SF Mono',ui-monospace,monospace" font-size="12" fill="#6e6e73">100 MT/mo Ref.</text>
+
+    <!-- Stage 2: Downstream Purification & Chromatographic Profile -->
+    <rect x="214" y="18" width="180" height="200" rx="16" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.11" stroke-width="1.5"/>
+    <g transform="translate(304, 92)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="-42" y1="22" x2="42" y2="22" stroke="#1d1d1f" stroke-opacity="0.25" stroke-width="1.8"/>
+      <path d="M -38 22 L -22 22 L -12 6 L -4 22 L 8 -28 L 20 22 L 28 12 L 38 22" stroke="#0071e3" stroke-width="2.6"/>
+    </g>
+    <text x="304" y="164" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="16" font-weight="600" fill="#1d1d1f">Purification</text>
+    <text x="304" y="188" text-anchor="middle" font-family="'SF Mono',ui-monospace,monospace" font-size="12" fill="#6e6e73">Congener Control</text>
+
+    <!-- Stage 3: Semi-Synthetic / cGMP API -->
+    <rect x="428" y="18" width="180" height="200" rx="16" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.14" stroke-width="1.5"/>
+    <g transform="translate(518, 88)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="0,-32 28,-16 28,16 0,32 -28,16 -28,-16" stroke="#1d1d1f" stroke-width="2.4" fill="#0071e3" fill-opacity="0.06"/>
+      <path d="M -10 1 L -3 8 L 12 -8" stroke="#0071e3" stroke-width="2.6"/>
+    </g>
+    <text x="518" y="164" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="16" font-weight="600" fill="#1d1d1f">cGMP API</text>
+    <text x="518" y="188" text-anchor="middle" font-family="'SF Mono',ui-monospace,monospace" font-size="12" fill="#6e6e73">COA · DMF · CEP</text>
   </g>
+
+  <!-- Quiet bottom lineage caption inside safe zone -->
+  <text x="362" y="424" text-anchor="middle" font-family="'SF Mono',ui-monospace,monospace" font-size="13.5" font-weight="500" fill="#6e6e73" letter-spacing="0.04em">POLYENES  ·  ECHINOCANDINS  ·  RIFAMYCINS</text>
 </svg>

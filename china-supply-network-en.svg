@@ -1,82 +1,91 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 933" width="1400" height="933" role="img" aria-label="LentoTech Shanghai Operations Hub connected to China pharmaceutical GMP manufacturing clusters">
-  <defs>
-    <linearGradient id="nbg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0b0e14"/>
-      <stop offset="100%" stop-color="#132238"/>
-    </linearGradient>
-    <linearGradient id="nline" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#0071e3"/>
-      <stop offset="100%" stop-color="#5ac8fa"/>
-    </linearGradient>
-    <pattern id="ndots" width="32" height="32" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.2" fill="#ffffff" fill-opacity="0.08"/>
-    </pattern>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 933" width="1400" height="933" role="img" aria-label="LentoTech Shanghai Desk connected to four China pharmaceutical GMP manufacturing clusters">
+  <rect width="1400" height="933" fill="#f5f5f7"/>
 
-  <rect width="1400" height="933" rx="28" fill="url(#nbg)"/>
-  <rect width="1400" height="933" rx="28" fill="url(#ndots)"/>
-
-  <!-- Header bar -->
-  <text x="64" y="76" font-family="'SF Mono',ui-monospace,monospace" font-size="17" font-weight="600" fill="#5ac8fa" letter-spacing="0.1em">CHINA PHARMACEUTICAL SUPPLY-CHAIN ARCHITECTURE</text>
-  <text x="64" y="122" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,sans-serif" font-size="36" font-weight="600" fill="#ffffff">Shanghai Hub · Full-Spectrum GMP Cluster Coverage</text>
-  <line x1="64" y1="154" x2="1336" y2="154" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.2"/>
-
-  <!-- Precision hub-and-spoke connecting curves -->
-  <g fill="none" stroke="url(#nline)" stroke-width="2.5" stroke-dasharray="7 6" stroke-opacity="0.8">
-    <path d="M 450 470 C 560 470, 590 284, 710 284"/>
-    <path d="M 450 470 C 560 470, 590 426, 710 426"/>
-    <path d="M 450 470 C 560 470, 590 568, 710 568"/>
-    <path d="M 450 470 C 560 470, 590 710, 710 710"/>
+  <!-- Subtle architectural paper grid -->
+  <g stroke="#1d1d1f" stroke-opacity="0.045" stroke-width="1">
+    <line x1="88" y1="0" x2="88" y2="933"/>
+    <line x1="536" y1="0" x2="536" y2="933"/>
+    <line x1="680" y1="0" x2="680" y2="933"/>
+    <line x1="1312" y1="0" x2="1312" y2="933"/>
   </g>
 
-  <!-- Central Shanghai Operations Hub Card -->
-  <g transform="translate(64, 278)">
-    <rect width="388" height="384" rx="24" fill="#162338" stroke="#5ac8fa" stroke-opacity="0.45" stroke-width="1.8"/>
-    <circle cx="42" cy="48" r="8" fill="#1d8348"/>
-    <text x="62" y="54" font-family="'SF Mono',monospace" font-size="14" font-weight="600" fill="#5ac8fa">HEADQUARTERS · GMT+8</text>
-    <text x="34" y="106" font-family="-apple-system,Inter,sans-serif" font-size="32" font-weight="600" fill="#ffffff">Shanghai</text>
-    <text x="34" y="142" font-family="-apple-system,Inter,sans-serif" font-size="22" font-weight="500" fill="#a1a1a6">Operations &amp; QA Desk</text>
-    <line x1="34" y1="172" x2="354" y2="172" stroke="#ffffff" stroke-opacity="0.12"/>
-    <text x="34" y="212" font-family="'SF Mono',monospace" font-size="15" fill="#f5f5f7">01 · Technical Sourcing Triage (&lt;24h)</text>
-    <text x="34" y="250" font-family="'SF Mono',monospace" font-size="15" fill="#f5f5f7">02 · Manufacturer &amp; Site Pre-Screening</text>
-    <text x="34" y="288" font-family="'SF Mono',monospace" font-size="15" fill="#f5f5f7">03 · CoA / MOA / DMF &amp; CEP Alignment</text>
-    <text x="34" y="326" font-family="'SF Mono',monospace" font-size="15" fill="#f5f5f7">04 · Cross-Border Logistics &amp; Continuity</text>
+  <!-- Minimal top architectural header -->
+  <text x="88" y="88" font-family="'SF Mono',ui-monospace,Menlo,monospace" font-size="16" font-weight="600" fill="#6e6e73" letter-spacing="0.08em">OPERATING ARCHITECTURE · CHINA GMP NETWORK</text>
+  <text x="1312" y="88" text-anchor="end" font-family="'SF Mono',ui-monospace,Menlo,monospace" font-size="16" font-weight="500" fill="#86868b">ICH Q7 TRACEABLE</text>
+  <line x1="88" y1="116" x2="1312" y2="116" stroke="#1d1d1f" stroke-opacity="0.12" stroke-width="1.5"/>
+
+  <!-- Orthogonal solid precision connectors (no neon dashed lines) -->
+  <g fill="none" stroke="#86868b" stroke-width="1.75">
+    <line x1="488" y1="472" x2="600" y2="472"/>
+    <line x1="600" y1="242" x2="600" y2="702"/>
+    <line x1="600" y1="242" x2="680" y2="242"/>
+    <line x1="600" y1="395" x2="680" y2="395"/>
+    <line x1="600" y1="548" x2="680" y2="548"/>
+    <line x1="600" y1="702" x2="680" y2="702"/>
+  </g>
+  <g fill="#1d1d1f">
+    <circle cx="488" cy="472" r="4.5"/>
+    <circle cx="680" cy="242" r="4.5"/>
+    <circle cx="680" cy="395" r="4.5"/>
+    <circle cx="680" cy="548" r="4.5"/>
+    <circle cx="680" cy="702" r="4.5"/>
   </g>
 
-  <!-- Four Real China Pharma Manufacturing Clusters -->
-  <g transform="translate(710, 218)">
-    <rect width="626" height="128" rx="20" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14"/>
-    <circle cx="0" cy="66" r="7" fill="#5ac8fa"/>
-    <text x="32" y="42" font-family="'SF Mono',monospace" font-size="14" font-weight="600" fill="#5ac8fa">CLUSTER 01 · ZHEJIANG (TAIZHOU / SHAOXING)</text>
-    <text x="32" y="76" font-family="-apple-system,Inter,sans-serif" font-size="23" font-weight="600" fill="#ffffff">Specialty APIs &amp; Key Intermediates</text>
-    <text x="32" y="106" font-family="-apple-system,Inter,sans-serif" font-size="16" fill="#a1a1a6">Multi-step synthesis · Chiral building blocks · Export-oriented cGMP sites</text>
+  <!-- Left Anchor: Shanghai Operations & QA Desk -->
+  <g transform="translate(88, 224)">
+    <rect width="400" height="496" rx="16" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.12" stroke-width="1.5"/>
+    <text x="40" y="58" font-family="'SF Mono',ui-monospace,monospace" font-size="15" font-weight="600" fill="#6e6e73" letter-spacing="0.06em">SINGLE ACCOUNTABLE DESK</text>
+    <text x="40" y="114" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,sans-serif" font-size="42" font-weight="600" fill="#1d1d1f" letter-spacing="-0.02em">Shanghai</text>
+    <text x="40" y="152" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="21" font-weight="400" fill="#6e6e73">Operations, QA &amp; Sourcing</text>
+
+    <line x1="40" y1="190" x2="360" y2="190" stroke="#1d1d1f" stroke-opacity="0.1" stroke-width="1.2"/>
+
+    <text x="40" y="236" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#86868b">01</text>
+    <text x="82" y="236" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="19" font-weight="500" fill="#1d1d1f">&lt;24h Technical Triage</text>
+    <line x1="40" y1="264" x2="360" y2="264" stroke="#1d1d1f" stroke-opacity="0.08"/>
+
+    <text x="40" y="310" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#86868b">02</text>
+    <text x="82" y="310" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="19" font-weight="500" fill="#1d1d1f">NDA Site Disclosure</text>
+    <line x1="40" y1="338" x2="360" y2="338" stroke="#1d1d1f" stroke-opacity="0.08"/>
+
+    <text x="40" y="384" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#86868b">03</text>
+    <text x="82" y="384" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="19" font-weight="500" fill="#1d1d1f">Original Batch COA &amp; DMF</text>
+    <line x1="40" y1="412" x2="360" y2="412" stroke="#1d1d1f" stroke-opacity="0.08"/>
+
+    <text x="40" y="456" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#86868b">04</text>
+    <text x="82" y="456" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="19" font-weight="500" fill="#1d1d1f">Samples &amp; Export Continuity</text>
   </g>
 
-  <g transform="translate(710, 360)">
-    <rect width="626" height="128" rx="20" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14"/>
-    <circle cx="0" cy="66" r="7" fill="#5ac8fa"/>
-    <text x="32" y="42" font-family="'SF Mono',monospace" font-size="14" font-weight="600" fill="#5ac8fa">CLUSTER 02 · JIANGSU &amp; YANGTZE RIVER DELTA</text>
-    <text x="32" y="76" font-family="-apple-system,Inter,sans-serif" font-size="23" font-weight="600" fill="#ffffff">CDMO Scale-Up, Inhalation &amp; Formulations</text>
-    <text x="32" y="106" font-family="-apple-system,Inter,sans-serif" font-size="16" fill="#a1a1a6">Process transfer · Micronization &amp; solid form · Oral &amp; sterile FDF lines</text>
+  <!-- Right 4 GMP Manufacturing Clusters -->
+  <g transform="translate(680, 178)">
+    <rect width="632" height="128" rx="14" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.1" stroke-width="1.5"/>
+    <text x="34" y="44" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#6e6e73" letter-spacing="0.05em">01 · ZHEJIANG (TAIZHOU · SHAOXING)</text>
+    <text x="34" y="80" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="25" font-weight="600" fill="#1d1d1f">Specialty APIs &amp; Chiral Intermediates</text>
+    <text x="34" y="108" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="17" fill="#6e6e73">Multi-step synthesis · Export-inspected cGMP plants</text>
   </g>
 
-  <g transform="translate(710, 502)">
-    <rect width="626" height="128" rx="20" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14"/>
-    <circle cx="0" cy="66" r="7" fill="#5ac8fa"/>
-    <text x="32" y="42" font-family="'SF Mono',monospace" font-size="14" font-weight="600" fill="#5ac8fa">CLUSTER 03 · SHANDONG · INNER MONGOLIA · HEBEI</text>
-    <text x="32" y="76" font-family="-apple-system,Inter,sans-serif" font-size="23" font-weight="600" fill="#ffffff">Large-Scale Microbial Fermentation Bases</text>
-    <text x="32" y="106" font-family="-apple-system,Inter,sans-serif" font-size="16" fill="#a1a1a6">Polyenes · Echinocandins · Rifamycins · 100 MT/mo network reference</text>
+  <g transform="translate(680, 331)">
+    <rect width="632" height="128" rx="14" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.1" stroke-width="1.5"/>
+    <text x="34" y="44" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#6e6e73" letter-spacing="0.05em">02 · JIANGSU &amp; YANGTZE DELTA</text>
+    <text x="34" y="80" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="25" font-weight="600" fill="#1d1d1f">CDMO Scale-Up &amp; Micronized Inhalation</text>
+    <text x="34" y="108" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="17" fill="#6e6e73">Process transfer · PSD &amp; polymorph control · Dosage forms</text>
   </g>
 
-  <g transform="translate(710, 644)">
-    <rect width="626" height="128" rx="20" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14"/>
-    <circle cx="0" cy="66" r="7" fill="#5ac8fa"/>
-    <text x="32" y="42" font-family="'SF Mono',monospace" font-size="14" font-weight="600" fill="#5ac8fa">CLUSTER 04 · SICHUAN &amp; SOUTHWEST CHINA</text>
-    <text x="32" y="76" font-family="-apple-system,Inter,sans-serif" font-size="23" font-weight="600" fill="#ffffff">Cephalosporins, Nuclei &amp; Sterile APIs</text>
-    <text x="32" y="106" font-family="-apple-system,Inter,sans-serif" font-size="16" fill="#a1a1a6">7-ACA / 7-ADCA / 6-APA · Dedicated β-lactam controls · Commercial supply</text>
+  <g transform="translate(680, 484)">
+    <rect width="632" height="128" rx="14" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.1" stroke-width="1.5"/>
+    <text x="34" y="44" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#6e6e73" letter-spacing="0.05em">03 · SHANDONG · INNER MONGOLIA · HEBEI</text>
+    <text x="34" y="80" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="25" font-weight="600" fill="#1d1d1f">Microbial Fermentation &amp; Semi-Synthesis</text>
+    <text x="34" y="108" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="17" fill="#6e6e73">Polyenes · Echinocandins · Rifamycins · 100 MT/mo network ref.</text>
   </g>
 
-  <!-- Bottom footer strip -->
-  <line x1="64" y1="836" x2="1336" y2="836" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.2"/>
-  <text x="64" y="882" font-family="'SF Mono',monospace" font-size="15" fill="#a1a1a6">ICH Q7 TRACEABILITY · NDA-FIRST DISCLOSURE · UNLISTED CUSTOM SOURCING AVAILABLE ACROSS CHINA</text>
+  <g transform="translate(680, 638)">
+    <rect width="632" height="128" rx="14" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.1" stroke-width="1.5"/>
+    <text x="34" y="44" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#6e6e73" letter-spacing="0.05em">04 · SICHUAN &amp; SOUTHWEST CHINA</text>
+    <text x="34" y="80" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="25" font-weight="600" fill="#1d1d1f">Cephalosporins &amp; Dedicated β-Lactam Nuclei</text>
+    <text x="34" y="108" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="17" fill="#6e6e73">7-ACA · 7-ADCA · 6-APA · Segregated sterile &amp; oral lines</text>
+  </g>
+
+  <!-- Quiet bottom rule -->
+  <line x1="88" y1="826" x2="1312" y2="826" stroke="#1d1d1f" stroke-opacity="0.12" stroke-width="1.5"/>
+  <text x="88" y="868" font-family="'SF Mono',ui-monospace,monospace" font-size="15" fill="#6e6e73">95 PUBLISHED PROFILES  ·  UNLISTED CAS CUSTOM SOURCING  ·  SITE VERIFIED PER PROJECT</text>
 </svg>

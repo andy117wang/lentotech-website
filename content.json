@@ -145,7 +145,12 @@
       "alias": "Daraxonrasib 甲基哌嗪高级中间体",
       "cas": "3128541-27-2",
       "description": "Daraxonrasib (RMC-6236) intermediate series. Confirm structure and project-specific specifications before use.",
-      "image": "", "specification": "", "therapeuticArea": "", "developmentStage": "", "file": "", "publication": ""
+      "image": "",
+      "specification": "",
+      "therapeuticArea": "",
+      "developmentStage": "",
+      "file": "",
+      "publication": ""
     }
   ],
   "products": [
@@ -845,32 +850,34 @@
     {
       "id": "product-47",
       "category": "API",
-      "search": "ensifentrine  恩司芬群 ",
+      "search": "ensifentrine 1884461-72-6 恩塞芬汀 rpl554",
       "name": "Ensifentrine",
-      "alias": "恩司芬群",
-      "cas": "Not supplied",
+      "alias": "恩塞芬汀;恩司芬群;RPL554",
+      "cas": "1884461-72-6",
       "description": "",
       "image": "",
       "specification": "",
-      "therapeuticArea": "",
+      "therapeuticArea": "Respiratory",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "formula": "C26H31N5O4"
     },
     {
       "id": "product-48",
       "category": "API",
-      "search": "asundexian  阿松德昔安 ",
+      "search": "asundexian 2064121-65-7 阿松德昔安",
       "name": "Asundexian",
       "alias": "阿松德昔安",
-      "cas": "Not supplied",
+      "cas": "2064121-65-7",
       "description": "",
       "image": "",
       "specification": "",
-      "therapeuticArea": "",
+      "therapeuticArea": "Cardiovascular",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "formula": "C26H21ClF4N6O4"
     },
     {
       "id": "product-49",
@@ -1230,6 +1237,18 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
+      "publication": ""
+    },
+    {
+      "id": "product-levofloxacin",
+      "category": "API",
+      "name": "Levofloxacin",
+      "alias": "左氧氟沙星;Levofloxacin anhydrous",
+      "cas": "100986-85-4",
+      "formula": "C18H20FN3O4",
+      "search": "levofloxacin 100986-85-4 左氧氟沙星 quinolone",
+      "description": "Fluoroquinolone API reference. Specify anhydrous or other defined form and applicable impurity and chiral purity requirements.",
+      "therapeuticArea": "Anti-infective",
       "publication": ""
     }
   ],

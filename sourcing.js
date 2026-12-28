@@ -43,8 +43,10 @@
   if(typeof document==='undefined')return;
   const form=document.querySelector('.hero-search-form'),input=document.querySelector('#catalog-query'),panel=document.querySelector('#sourcing-results'),data=document.querySelector('#sourcing-index');if(!form||!input||!panel||!data)return;
   let index;try{index=JSON.parse(data.textContent);if(!Array.isArray(index))return}catch{return}
-  let intent=null;
-  try{const d=document.querySelector('#intent-index');if(d)intent=JSON.parse(d.textContent)}catch{}
+  let intent=null,intentLoading=null;const intentNode=document.querySelector('#intent-index');
+  try{if(intentNode?.textContent.trim())intent=JSON.parse(intentNode.textContent)}catch{}
+  function loadIntent(){if(intent||intentLoading||!intentNode?.dataset.src)return intentLoading;const u=intentNode.dataset.src;if(!/^\/intent-index-(?:en|zh)-[a-f0-9]{12}\.json$/.test(u))return null;intentLoading=fetch(u,{cache:'force-cache'}).then(r=>r.ok?r.json():null).then(v=>{if(v&&Array.isArray(v.scope)){intent=v;if(input.value.trim())render()}}).catch(()=>{});return intentLoading}
+  input.addEventListener('focus',loadIntent,{once:true});
   const tr=(key,fallback)=>typeof root.lentoTranslate==='function'?root.lentoTranslate(key,fallback):fallback;
   const el=(tag,cls,txt)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(txt!==undefined)node.textContent=txt;return node};
   const link=(label,href,cls)=>{const a=el('a',cls,label);a.href=href;return a};
@@ -86,8 +88,8 @@
   }
   function render(){
     const query=input.value.trim(),key=compact(query);panel.replaceChildren();
-    if(key.length<2){const row=el('div','matcher-idle');row.append(el('span','matcher-idle-mark','◎'),el('span','',tr('matcherIdle','Search the published catalog. No external AI or live supplier availability is implied.')));panel.append(row);return}
-    const matches=rankProducts(index,query);if(intent&&(intentQuery(query).hasIntent||!matches.length)){renderIntent(query);return}const status=el('div','matcher-status');status.append(el('strong','',String(matches.length)),el('span','',matches.length===1 ? tr('matcherSingle','catalog match') : tr('matcherResults','catalog matches')));panel.append(status);
+    if(key.length<2)return;
+    if(!intent)loadIntent();const matches=rankProducts(index,query);if(intent&&(intentQuery(query).hasIntent||!matches.length)){renderIntent(query);return}const status=el('div','matcher-status');status.append(el('strong','',String(matches.length)),el('span','',matches.length===1 ? tr('matcherSingle','catalog match') : tr('matcherResults','catalog matches')));panel.append(status);
     if(!matches.length){const empty=el('div','matcher-empty');empty.append(el('p','',tr('matcherNoMatch','No catalog match found. We can review your requirement without claiming supply.')),link(tr('matcherRequest','Send a sourcing request ↗'),withCAS(requestURL(query),query),'matcher-request'));panel.append(empty);return}
     const grid=el('div','matcher-results-list');
     for(const {item,reason} of matches.slice(0,3)){

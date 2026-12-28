@@ -42,7 +42,7 @@
       review.textContent = next + ' →';
       const params = new URLSearchParams();
       for (const value of chosen.values()) params.append('item', value);
-      review.href = '/contact?' + params;
+      review.href = (document.documentElement.lang.startsWith('zh')?'/zh/contact?':'/contact?') + params;
     }
     for (const card of grid.querySelectorAll('.catalog-card,.featured-molecule')) {
       const name = card.querySelector('h2 a,h3 a')?.textContent.trim();

@@ -191,7 +191,7 @@ document.addEventListener?.("lento:language",localizeSpecialtyLinks);
 window.lentoTranslate=(key,fallback='')=>messages[normalizeLanguage(document.documentElement.lang)||'en']?.[key]||fallback;
 if(languageSelect)languageSelect.addEventListener('change',event=>setLanguage(event.target.value));
 const requestedLanguage=new URLSearchParams(window.location.search).get('lang');
-setLanguage(document.documentElement.dataset?.staticLocale||requestedLanguage||languageStorage.get('lentotech-language')||'en');
+const staticLocale=document.documentElement.dataset?.staticLocale;const savedLanguage=languageStorage.get('lentotech-language');const legacyLocales=['ja','es','pt'];const selectedLocale=staticLocale==='zh'?'zh':legacyLocales.includes(requestedLanguage)?requestedLanguage:staticLocale==='en'&&legacyLocales.includes(savedLanguage)?savedLanguage:staticLocale||requestedLanguage||savedLanguage||'en';setLanguage(selectedLocale);
 localizeSpecialtyLinks();
 const yearElement=document.querySelector('#year');if(yearElement)yearElement.textContent=String(new Date().getFullYear());
 

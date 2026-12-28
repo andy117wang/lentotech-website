@@ -5,3 +5,16 @@
 @media(max-width:480px){.swiss-language{font-size:12px}.swiss-capability dl{grid-template-columns:1fr 1.5fr}.swiss-capability dt,.swiss-capability dd{padding:8px 5px}.swiss-dossier dl{grid-template-columns:1fr}.swiss-dossier dd{border-top:0;padding-top:0}}
 body.swiss-menu-open{overflow:hidden}
 @media(max-width:1150px){body.swiss-menu-open::after{content:"";position:fixed;inset:0;background:#0b1f3355;z-index:100;pointer-events:none}}
+
+/* Explicit shrink constraints across Chrome/OS font metrics: no clipping or hidden overflow. */
+.catalog-main{width:min(100%,1300px);box-sizing:border-box;min-width:0}
+.catalog-main :is(.catalog-grid,.catalog-card,.catalog-controls,.editorial-filter-row,.editorial-segment,.catalog-controls label,.catalog-controls input,.catalog-controls select){min-width:0;max-width:100%;box-sizing:border-box}
+.catalog-main .catalog-controls :is(select,input){width:100%}
+.catalog-main .editorial-segment{flex-wrap:wrap}
+.catalog-main .catalog-card :is(h2,a,p,.cas,.identity-data,.kind){overflow-wrap:anywhere;min-width:0;max-width:100%}
+.catalog-main .molecule-structure{min-width:0;max-width:100%}
+.catalog-main .molecule-structure img{max-width:100%;height:auto;object-fit:contain}
+.catalog-main .identity-placeholder{min-width:0;max-width:100%}
+.catalog-main .card-actions>*{min-width:0;max-width:100%;white-space:normal}
+@media(max-width:780px){.catalog-main .editorial-filter-row{display:flex;flex-direction:column;align-items:stretch}.catalog-main .editorial-filter-row .catalog-controls{width:100%;flex:auto}.catalog-main .editorial-filter-row .editorial-segment{align-self:flex-start}}
+.swiss-legacy-locale{font-size:12px;color:var(--ink-secondary)}

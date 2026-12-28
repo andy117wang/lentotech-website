@@ -44,12 +44,14 @@
     const viewLink=heroConsole.querySelector('[data-hc-view]');
     const quoteLink=heroConsole.querySelector('[data-hc-quote]');
     const stage=heroConsole.querySelector('.hc-visual');
+    /* Warm the molecule cache so text and structure swap together. */
+    tabs.forEach(b=>{if(b.dataset.svg){const pre=new Image();pre.decoding='async';pre.src=b.dataset.svg}});
     const activate=(btn)=>{
       tabs.forEach(b=>b.setAttribute('aria-selected',String(b===btn)));
       const d=btn.dataset;
       if(stage&&!reduced){stage.classList.add('is-switching')}
       const apply=()=>{
-        if(img&&d.svg){img.src=d.svg;img.alt=d.name||''}
+        if(img&&d.svg&&img.getAttribute('src')!==d.svg){const next=new Image();next.onload=next.onerror=()=>{img.src=d.svg;img.alt=d.name||''};next.src=d.svg}
         if(title)title.textContent=d.name||'';
         if(badge)badge.textContent=d.badge||'';
         if(casBtn){casBtn.dataset.copyVal=d.cas||'';casBtn.textContent='CAS '+(d.cas||'')}

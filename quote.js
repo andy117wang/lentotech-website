@@ -7,26 +7,18 @@
     pt: ['Adicionar à consulta','Selecionado','Rever consulta','Limpar','Produtos solicitados','Preparar e-mail','Até 5 produtos']
   };
   const words = () => labels[document.documentElement.lang.split('-')[0]] || labels.en;
-  const grid = document.querySelector('.catalog-grid');
+  const grid = document.querySelector('.catalog-grid,[data-buyer-list]');
   if (grid) {
     const chosen = new Map();
-    const storageKey = 'lentotech:inquiry-paths';
-    function savedPaths() {
-      try {
-        const paths = JSON.parse(sessionStorage.getItem(storageKey));
-        return Array.isArray(paths) ? paths.slice(0, 5) : [];
-      } catch { return []; }
-    }
+    const storageKey = 'lentotech:inquiry-selection-v2';
     function save() {
-      // Only public product paths are kept for the current browser tab.
-      const paths = entries.filter(entry => chosen.has(entry.card)).map(entry => entry.path);
-      try { sessionStorage.setItem(storageKey, JSON.stringify(paths)); } catch {}
+      try { sessionStorage.setItem(storageKey, JSON.stringify([...chosen.entries()].slice(0,5))); } catch {}
     }
     function restore() {
-      const paths = savedPaths();
-      for (const {path, card, value} of entries) {
-        if (paths.includes(path) && chosen.size < 5) chosen.set(card, value);
-      }
+      try {
+        const items=JSON.parse(sessionStorage.getItem(storageKey));
+        if(Array.isArray(items))for(const pair of items.slice(0,5)){if(Array.isArray(pair)&&typeof pair[0]==='string'&&/^[/](?:catalog-|product-|material-|sourcing[/])/.test(pair[0])&&typeof pair[1]==='string'&&pair[1].length<=200)chosen.set(pair[0],pair[1]);}
+      }catch{}
       render();
     }
     const bar = document.createElement('div');
@@ -37,8 +29,8 @@
     const entries = [];
     function render() {
       const [add, selected, next, reset, , , limit] = words();
-      for (const {button, card} of entries) {
-        const active = chosen.has(card);
+      for (const {button, card, path} of entries) {
+        const active = chosen.has(path);
         button.textContent = active ? '✓ ' + selected : '+ ' + add;
         button.setAttribute('aria-pressed', String(active));
         button.disabled = !active && chosen.size >= 5;
@@ -52,22 +44,22 @@
       for (const value of chosen.values()) params.append('item', value);
       review.href = '/contact?' + params;
     }
-    for (const card of grid.querySelectorAll('.catalog-card')) {
-      const name = card.querySelector('h2 a')?.textContent.trim();
-      const actions = card.querySelector('.card-actions');
+    for (const card of grid.querySelectorAll('.catalog-card,.featured-molecule')) {
+      const name = card.querySelector('h2 a,h3 a')?.textContent.trim();
+      const actions = card.querySelector('.card-actions,.molecule-bottom');
       if (!name || !actions) continue;
-      const code = new URL(actions.querySelector('.inquire').href).searchParams.get('trade_code');
-      const value = [name, card.querySelector('.cas')?.textContent.trim(), code].filter(Boolean).join(' · ');
+      const code = new URL(actions.querySelector('.inquire,.card-quote').href).searchParams.get('trade_code');
+      const value = [name, card.querySelector('.cas,.cas-tag')?.textContent.trim(), code].filter(Boolean).join(' · ');
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'quote-add';
       button.addEventListener('click', () => {
-        if (chosen.has(card)) chosen.delete(card);
-        else if (chosen.size < 5) chosen.set(card, value);
+        if (chosen.has(path)) chosen.delete(path);
+        else if (chosen.size < 5) chosen.set(path, value);
         save();
         render();
       });
-      const path = new URL(card.querySelector('h2 a').href).pathname;
+      const u=new URL(card.querySelector('h2 a,h3 a').href);const path=u.pathname+u.hash;
       entries.push({card, button, path, value});
       actions.append(button);
     }
@@ -102,7 +94,7 @@
     if (!field.value) field.value = 'Please confirm which quality and regulatory documents are available for this product.';
   }
   if (items.length) form.addEventListener('reset', () => {
-    try { sessionStorage.removeItem('lentotech:inquiry-paths'); } catch {}
+    try { sessionStorage.removeItem('lentotech:inquiry-paths'); sessionStorage.removeItem('lentotech:inquiry-selection-v2'); } catch {}
   });
   const options = document.createElement('div');
   options.className = 'quote-docs';

@@ -47,7 +47,7 @@ test('published summary news is discoverable and directs visitors to products an
   await promisify(execFile)(process.execPath,[join(dir,'build.mjs')]);
   const page=await readFile(join(dir,'dist/news-alpha.html'),'utf8'),home=await readFile(join(dir,'dist/index.html'),'utf8'),map=await readFile(join(dir,'dist/sitemap.xml'),'utf8');
   const about=await readFile(join(dir,'dist/about.html'),'utf8');
-  assert.match(page,/products\?q=A%26B&amp;source=news-alpha/);assert.match(page,/contact\?source=news-alpha/);assert.doesNotMatch(page,/noindex/);assert.match(map,/news-alpha/);assert.match(home,/src="\/uploads\/hero.png" alt=""/);assert.match(home,/name="q"/);assert.match(about,/data-metric="catalog">0/);assert.match(about,/data-metric="cas">0/);assert.match(about,/data-metric="insights">1/);assert.doesNotMatch(about,/data-metric="api"|data-metric="cdmo"|200\+|&lt;50&gt;/);assert.match(home,/data-site-theme="teal"/);assert.match(home,/data-managed-english="Your &lt;API&gt; \$&amp; partner"/);assert.match(home,/data-managed-english="Inquiry \$1 is welcome"/);
+  assert.match(page,/products\?q=A%26B&amp;source=news-alpha/);assert.match(page,/contact\?source=news-alpha/);assert.doesNotMatch(page,/noindex/);assert.match(map,/news-alpha/);assert.match(home,/src="\/uploads\/hero.png" alt=""/);assert.match(home,/name="q"/);assert.match(about,/100 t\/mo/);assert.match(about,/Manufacturing partner profiles/);assert.doesNotMatch(about,/data-metric="cas"/);assert.doesNotMatch(about,/data-metric="api"|data-metric="cdmo"|200\+|&lt;50&gt;/);assert.match(home,/data-site-theme="teal"/);assert.match(home,/data-managed-english="Your &lt;API&gt; \$&amp; partner"/);assert.match(home,/data-managed-english="Inquiry \$1 is welcome"/);
 });
 test('featured products and product details use managed data without inventing supply information',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'lento-featured-'));
@@ -94,9 +94,9 @@ test('news search preserves source titles, anchor destinations and inquiry attri
   const dir=await mkdtemp(join(tmpdir(),'lento-news-discovery-'));
   for(const f of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','material-coverage.mjs','index.html','news.html','products.html','services.html','manage.html','sitemap.xml'])
     await copyFile(new URL('../'+f,import.meta.url),join(dir,f));
-  const title='Rare disease $& </script> review';
+  const title='API manufacturing $& </script> review';
   const date='2026-12-13';
-  const stories=['New & <feed>','EMA'].map((source,i)=>({source,date,title:i?title:'Approval news',url:'https://example.org/'+i}));
+  const stories=['New & <feed>','EMA'].map((source,i)=>({source,date,title:i?title:'GMP approval news',url:'https://example.org/'+i}));
   await writeFile(join(dir,'content.json'),JSON.stringify({products:[],news:[]}));
   stories[1].summary='Study update <test> & context';
   await writeFile(join(dir,'industry-news.json'),JSON.stringify([{date,stories}]));
@@ -116,10 +116,10 @@ test('news search preserves source titles, anchor destinations and inquiry attri
   assert.ok(issue.includes('<h2>New &amp; &lt;feed&gt;</h2>'));
   assert.ok(issue.includes('<p>Study update &lt;test&gt; &amp; context</p>'));
   assert.ok(issue.indexOf('<h2>New &amp;') < issue.indexOf('<h2>EMA</h2>'));
-  assert.ok(list.includes('news-capsule.jpg'));
+  assert.ok(list.includes('lab-illustrative.jpg'));
 });
 
-test('the default hero ships responsive WebP files and JPEG fallback without shadowing a managed hero',async()=>{
+test('the default hero uses a text-first capability preview and preserves a managed hero',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'lento-hero-'));
   for(const file of ['build.mjs','news-content.js','specialties.mjs','fermentation-discovery.mjs','material-coverage.mjs','index.html','news.html','products.html','services.html','manage.html','specialty-crystals.jpg','specialty-crystals-960.webp','specialty-crystals.webp'])await copyFile(new URL('../'+file,import.meta.url),join(dir,file));
   const build=async(site={})=>{
@@ -128,8 +128,8 @@ test('the default hero ships responsive WebP files and JPEG fallback without sha
     return readFile(join(dir,'dist/index.html'),'utf8');
   };
   const home=await build();
-  assert.match(home,/<source type="image\/webp" srcset="specialty-crystals-960\.webp 960w, specialty-crystals\.webp 1650w"/);
-  assert.match(home,/<img data-hero-image src="specialty-crystals\.jpg"[^>]*fetchpriority="high"/);
+  assert.match(home,/precision-capability/);
+  assert.doesNotMatch(home,/<img data-hero-image src="specialty-crystals\.jpg"/);
   const baseline=(await readFile(join(dir,'dist/specialty-crystals.jpg'))).length;
   assert((await readFile(join(dir,'dist/specialty-crystals.webp'))).length<baseline);
   assert((await readFile(join(dir,'dist/specialty-crystals-960.webp'))).length<baseline/2);

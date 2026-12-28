@@ -13,7 +13,7 @@ test('daily discovery keeps original attribution, stable URLs and recorded times
   const latest={date:'2026-12-18',publishedAt:'2026-12-18T09:24:35+08:00',modifiedAt:'2026-12-18T16:44:35+08:00',
     stories:[{title:'API manufacturing & research $& <review>',source:'EMA',date:'2026-12-17',url:'https://example.org/new'}]};
   const previous={date:'2026-12-15',headline:'Earlier editorial headline',
-    stories:[{title:'Earlier announcement',source:'FDA',date:'2026-12-14',url:'https://example.org/old'}]};
+    stories:[{title:'Earlier GMP manufacturing announcement',source:'FDA',date:'2026-12-14',url:'https://example.org/old'}]};
   await writeFile(join(dir,'content.json'),'{"products":[],"news":[]}');
   await writeFile(join(dir,'industry-news.json'),JSON.stringify([latest,previous]));
   await promisify(execFile)(process.execPath,[join(dir,'build.mjs')]);

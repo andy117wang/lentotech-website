@@ -37,7 +37,7 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
     check(!result.length,label+' '+result.join(', '));
     if(await page.locator('#catalog-query').count()){const size=await page.locator('.hero-search-form button[type=submit]').boundingBox();check(size&&size.height>=44&&size.width>=44,label+' usable search button');check(!!await page.locator('.hero-search-form button[type=submit]').getAttribute('aria-label'),label+' accessible search label');check(await page.locator('.hero-search-form button[type=submit]').evaluate(n=>[...n.querySelectorAll('svg,.action-label,[data-i18n]')].some(a=>{const r=a.getBoundingClientRect();return r.width>8&&r.height>8&&getComputedStyle(a).clipPath==='none'&&getComputedStyle(a).visibility==='visible'})),label+' visible search label or icon');}
   };
-  for(const w of [1440,1151,1080,768,390,320]){
+  for(const w of [1440,1151,1024,768,390,320]){
     await go('',w);
     for(const lang of ['en','zh','ja','es','pt']){
       await page.selectOption('#language',lang);
@@ -49,7 +49,7 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
   }
   await page.selectOption('#language','en');
   for(const route of ['products','services','about','procurement-demand','news','contact','product-agomelatine','material-pneumocandin-b0','material-micafungin-sodium']){
-    for(const width of [1440,390]){
+    for(const width of [1440,1024,768,390]){
       await go(route,width);
       await layout(route+' '+width);
       await shot(route+'-'+width);
@@ -66,12 +66,12 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
   await page.waitForFunction(()=>document.querySelector('#inquiry-form [name=product]')?.value==='Pneumocandin B0');
   check(await page.locator('#inquiry-form [name=type]').inputValue()==='Product sourcing','buyer requirement path');
   check(await page.locator('#inquiry-form [name=product]').inputValue()==='Pneumocandin B0','exact product prefilled');
-  for(const width of [1440,390,320]){
+  for(const width of [1440,1024,768,390,320]){
     await go('supplier-partners?ref=LT-RFQ-ABC123&product=7-ACA',width);
     check(await page.locator('#inquiry-form [name=type]').inputValue()==='Supplier offer','supplier-only form');
     check(await page.locator('#supplier-reference').inputValue()==='LT-RFQ-ABC123','RFQ reference preserved');
     check(await page.locator('#supplier-product').inputValue()==='7-ACA','supplier product prefill');
-    check(await page.locator('#primary-links,.contact-assistant').count()===0,'supplier no buyer navigation');
+    check(await page.locator('#primary-links').count()===1&&await page.locator('.contact-assistant').count()===0,'supplier navigation without buyer widget');
     check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'supplier no horizontal overflow '+width);
     await shot('supplier-partners-'+width);
   }
@@ -127,17 +127,30 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
   await page.keyboard.press('Escape');
   check(!await page.locator('#primary-links').isVisible(),'close menu');
   await page.locator('[data-buyer-list] a[href*="contact"]').first().click();
-  check(new URL(page.url()).searchParams.get('product')==='Agomelatine','quote link');
+  check(new URL(page.url()).searchParams.get('product')==='Amphotericin B','curated featured quote link');
   check(await page.locator('#inquiry-form').count()===1,'native inquiry form');
   // Product-specific English/Chinese and focused CDMO routes, with genuine inquiry wiring.
   for(const route of ['material-rifamycin-o','material-amphotericin-b','material-nystatin','sourcing/zh/materials/rifamycin-o/','sourcing/zh/materials/nystatin/','sourcing/cdmo/fermentation-cdmo/','sourcing/zh/cdmo/fermentation-cdmo/','sourcing/cdmo/api-purification/','sourcing/zh/cdmo/api-purification/','sourcing/cdmo/manufacturing-network/','sourcing/zh/cdmo/manufacturing-network/']){
-    for(const width of [1440,390,320]){
+    for(const width of [1440,1024,768,390,320]){
       await go(route,width);check(await page.locator('h1').count()===1,route+' one heading');
       check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' no overflow '+width);
       check((await page.locator('link[rel=canonical]').getAttribute('href'))==='https://lentotech.com/'+route,route+' canonical');
       if(width===390||width===1440)await shot('geo-'+route.replace(/\//g,'-')+'-'+width);
     }
   }
+  await go('',390);await page.selectOption('#language','en');await page.keyboard.press('Control+k');check(await page.locator('#catalog-query').evaluate(x=>document.activeElement===x),'home keyboard search');
+  await page.locator('.featured-molecule .quote-add').first().click();check(await page.locator('.quote-bar:visible').count()===1,'home inquiry tray');await page.locator('.quote-bar a').click();check(new URL(page.url()).searchParams.getAll('item').length===1,'home multi-inquiry prefill');
+  await go('',390);await page.locator('.quote-bar button').click();
+  await go('',390);
+  await page.locator('.featured-molecule').last().scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>[...document.querySelectorAll('.featured-molecule .molecule-structure img')].every(i=>i.complete&&i.naturalWidth>0));
+  check(await page.locator('.featured-molecule .molecule-structure img').count()===6,'six verified core structure graphics');
+  check(await page.locator('header').count()===1,'one header');
+  check(!((await page.locator('body').textContent()).match(/Dose4Cure|Vietnamus\.store/)),'irrelevant retail warnings excluded from home');
+  const contrast=await page.locator('footer a').first().evaluate(el=>{const rgb=x=>(x.match(/[\d.]+/g)||[]).slice(0,3).map(Number);const l=x=>rgb(x).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);const a=l(getComputedStyle(el).color),b=l(getComputedStyle(el.closest('footer')).backgroundColor);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)});
+  check(contrast>=4.5,'footer text contrast AA');
+  await go('news',390);check(!((await page.locator('body').textContent()).match(/Dose4Cure|Vietnamus\.store/)),'irrelevant retail warnings excluded from news');
+  await go('supplier-partners',390);await page.locator('.site-menu').click();check(await page.locator('#primary-links:visible').count()===1,'supplier compact menu opens');await page.keyboard.press('Escape');check(await page.locator('#primary-links:visible').count()===0,'supplier compact menu closes');
   await go('products?q=14487-05-9',390);
   check(await page.locator('#scope-search-results a[href*="rifamycin-o"]').count()===1,'catalog CAS routes to Rifamycin O');
   check(!await page.locator('#no-results').isVisible(),'catalog scope results not falsely empty');
@@ -152,7 +165,7 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
   // All nested specialty landing pages at desktop and narrow mobile widths.
   for(const lang of ['', 'zh/'])for(const slug of ['', 'cdmo/','fermentation-apis/','inhalation-apis/','cephalosporin-apis/','pharmaceutical-intermediates/','cephalosporin-intermediates/','quinolone-apis/','priority-apis/']){
     const route='sourcing/'+lang+slug;
-    for(const width of [1440,390,320]){
+    for(const width of [1440,1024,768,390,320]){
       await go(route,width);
       check(await page.locator('h1').count()===1,route+' heading');
       check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' no overflow '+width);

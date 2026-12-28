@@ -1,0 +1,494 @@
+{
+  "138112-76-2": {
+    "cid": 82148,
+    "title": "Agomelatine",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/82148",
+    "verified": "2026-12-28"
+  },
+  "71675-85-9": {
+    "cid": 2159,
+    "title": "Amisulpride",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/2159",
+    "verified": "2026-12-28"
+  },
+  "33386-08-2": {
+    "cid": 36431,
+    "title": "Buspirone Hydrochloride",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/36431",
+    "verified": "2026-12-28"
+  },
+  "1083076-69-0": {
+    "cid": 25096873,
+    "title": "Cariprazine hydrochloride",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/25096873",
+    "verified": "2026-12-28"
+  },
+  "219861-08-2": {
+    "cid": 146571,
+    "title": "Escitalopram Oxalate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/146571",
+    "verified": "2026-12-28"
+  },
+  "61718-82-9": {
+    "cid": 9560989,
+    "title": "Fluvoxamine Maleate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/9560989",
+    "verified": "2026-12-28"
+  },
+  "367514-88-3": {
+    "cid": 11237860,
+    "title": "Lurasidone Hydrochloride",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/11237860",
+    "verified": "2026-12-28"
+  },
+  "21535-47-7": {
+    "cid": 68551,
+    "title": "Mianserin Hydrochloride",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/68551",
+    "verified": "2026-12-28"
+  },
+  "1138245-21-2": {
+    "cid": 81689826,
+    "title": "Mirogabalin Besylate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/81689826",
+    "verified": "2026-12-28"
+  },
+  "144598-75-4": {
+    "cid": 115237,
+    "title": "Paliperidone",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/115237",
+    "verified": "2026-12-28"
+  },
+  "202825-46-5": {
+    "cid": 3038502,
+    "title": "Safinamide Mesylate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/3038502",
+    "verified": "2026-12-28"
+  },
+  "112457-95-1": {
+    "cid": 60558,
+    "title": "4,7-Methano-1H-isoindole-1,3(2H)-dione, hexahydro-2-(4-(4-(2-pyrimidinyl)-1-piperazinyl)butyl)-, (3aR,4S,7R,7aS)-rel-, 2-hydroxy-1,2,3-propanetricarboxylate (1:1)",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/60558",
+    "verified": "2026-12-28"
+  },
+  "960203-27-4": {
+    "cid": 56843850,
+    "title": "Vortioxetine Hydrobromide",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/56843850",
+    "verified": "2026-12-28"
+  },
+  "152854-19-8": {
+    "cid": 71456,
+    "title": "Xanomeline Tartrate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/71456",
+    "verified": "2026-12-28"
+  },
+  "139264-17-8": {
+    "cid": 60857,
+    "title": "Zolmitriptan",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/60857",
+    "verified": "2026-12-28"
+  },
+  "5534-09-8": {
+    "cid": 21700,
+    "title": "Beclomethasone Dipropionate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/21700",
+    "verified": "2026-12-28"
+  },
+  "51333-22-3": {
+    "cid": 5281004,
+    "title": "Budesonide",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5281004",
+    "verified": "2026-12-28"
+  },
+  "397864-44-7": {
+    "cid": 9854489,
+    "title": "Fluticasone Furoate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/9854489",
+    "verified": "2026-12-28"
+  },
+  "80474-14-2": {
+    "cid": 444036,
+    "title": "Fluticasone Propionate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/444036",
+    "verified": "2026-12-28"
+  },
+  "83919-23-7": {
+    "cid": 441336,
+    "title": "Mometasone Furoate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/441336",
+    "verified": "2026-12-28"
+  },
+  "141646-00-6": {
+    "cid": 9893453,
+    "title": "Mometasone Furoate Monohydrate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/9893453",
+    "verified": "2026-12-28"
+  },
+  "200815-49-2": {
+    "cid": 9827062,
+    "title": "Arformoterol Tartrate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/9827062",
+    "verified": "2026-12-28"
+  },
+  "1000160-96-2": {
+    "cid": 24178422,
+    "title": "Indacaterol Acetate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/24178422",
+    "verified": "2026-12-28"
+  },
+  "753498-25-8": {
+    "cid": 9827599,
+    "title": "Indacaterol Maleate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/9827599",
+    "verified": "2026-12-28"
+  },
+  "50293-90-8": {
+    "cid": 123601,
+    "title": "Levalbuterol Hydrochloride",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/123601",
+    "verified": "2026-12-28"
+  },
+  "864750-70-9": {
+    "cid": 11753673,
+    "title": "Revefenacin",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/11753673",
+    "verified": "2026-12-28"
+  },
+  "51022-70-9": {
+    "cid": 9884233,
+    "title": "Salbutamol Sulfate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/9884233",
+    "verified": "2026-12-28"
+  },
+  "94749-08-3": {
+    "cid": 56801,
+    "title": "Salmeterol Xinafoate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/56801",
+    "verified": "2026-12-28"
+  },
+  "411207-31-3": {
+    "cid": 11431811,
+    "title": "Tiotropium Bromide Monohydrate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/11431811",
+    "verified": "2026-12-28"
+  },
+  "869113-09-7": {
+    "cid": 11519069,
+    "title": "Umeclidinium Bromide",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/11519069",
+    "verified": "2026-12-28"
+  },
+  "503070-58-4": {
+    "cid": 44482554,
+    "title": "Vilanterol Trifenatate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/44482554",
+    "verified": "2026-12-28"
+  },
+  "1392826-25-3": {
+    "cid": 73442840,
+    "title": "Deutetrabenazine",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/73442840",
+    "verified": "2026-12-28"
+  },
+  "496775-62-3": {
+    "cid": 135449331,
+    "title": "Eltrombopag olamine",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/135449331",
+    "verified": "2026-12-28"
+  },
+  "1210344-83-4": {
+    "cid": 57339449,
+    "title": "Ertugliflozin pidolate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/57339449",
+    "verified": "2026-12-28"
+  },
+  "1050477-31-0": {
+    "cid": 60150535,
+    "title": "Finerenone",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/60150535",
+    "verified": "2026-12-28"
+  },
+  "63610-08-2": {
+    "cid": 107641,
+    "title": "Indobufen",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/107641",
+    "verified": "2026-12-28"
+  },
+  "141505-33-1": {
+    "cid": 3033825,
+    "title": "Levosimendan",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/3033825",
+    "verified": "2026-12-28"
+  },
+  "38304-91-5": {
+    "cid": 4201,
+    "title": "Minoxidil",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/4201",
+    "verified": "2026-12-28"
+  },
+  "61318-91-0": {
+    "cid": 65495,
+    "title": "Sulconazole Nitrate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/65495",
+    "verified": "2026-12-28"
+  },
+  "131986-28-2": {
+    "cid": 10488164,
+    "title": "3-Chloro-4-(pyridin-3-yl)-1,2,5-thiadiazole",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/10488164",
+    "verified": "2026-12-28"
+  },
+  "131987-69-4": {
+    "cid": 15180135,
+    "title": "3-(4-(Hexyloxy)-1,2,5-thiadiazol-3-yl)pyridine",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/15180135",
+    "verified": "2026-12-28"
+  },
+  "61718-80-7": {
+    "cid": 527103,
+    "title": "5-Methoxy-4'-(trifluoromethyl)valerophenone",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/527103",
+    "verified": "2026-12-28"
+  },
+  "870-24-6": {
+    "cid": 9793737,
+    "title": "2-Chloroethylamine hydrochloride",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/9793737",
+    "verified": "2026-12-28"
+  },
+  "6836-19-7": {
+    "cid": 81276,
+    "title": "7-Methoxy-1,2,3,4-tetrahydronaphthalen-1-one",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/81276",
+    "verified": "2026-12-28"
+  },
+  "138113-08-3": {
+    "cid": 11264068,
+    "title": "2-(7-Methoxynaphthalen-1-yl)acetonitrile",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/11264068",
+    "verified": "2026-12-28"
+  },
+  "139525-77-2": {
+    "cid": 16050055,
+    "title": "2-(7-Methoxynaphthalen-1-yl)ethan-1-amine hydrochloride",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/16050055",
+    "verified": "2026-12-28"
+  },
+  "71675-87-1": {
+    "cid": 3018232,
+    "title": "4-Amino-5-(ethylsulphonyl)-o-anisic acid",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/3018232",
+    "verified": "2026-12-28"
+  },
+  "26116-12-1": {
+    "cid": 117295,
+    "title": "2-Aminomethyl-1-ethylpyrrolidine",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/117295",
+    "verified": "2026-12-28"
+  },
+  "1722-12-9": {
+    "cid": 74404,
+    "title": "2-Chloropyrimidine",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/74404",
+    "verified": "2026-12-28"
+  },
+  "1075-89-4": {
+    "cid": 136843,
+    "title": "8-Azaspiro(4.5)decane-7,9-dione",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/136843",
+    "verified": "2026-12-28"
+  },
+  "14805-29-9": {
+    "cid": 10749555,
+    "title": "(3aR,4S,7R,7aS)-Hexahydro-1H-4,7-methanoisoindole-1,3(2H)-dione",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/10749555",
+    "verified": "2026-12-28"
+  },
+  "103146-26-5": {
+    "cid": 16079686,
+    "title": "Benzonitrile, 4-(4-(dimethylamino)-1-(4-fluorophenyl)-1-hydroxybutyl)-3-(hydroxymethyl)-, hydrobromide (1:1)",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/16079686",
+    "verified": "2026-12-28"
+  },
+  "427-49-6": {
+    "cid": 98283,
+    "title": "alpha-Cyclopentylmandelic acid",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/98283",
+    "verified": "2026-12-28"
+  },
+  "13220-33-2": {
+    "cid": 93074,
+    "title": "1-Methyl-3-pyrrolidinol",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/93074",
+    "verified": "2026-12-28"
+  },
+  "618-88-2": {
+    "cid": 12069,
+    "title": "5-Nitroisophthalic acid",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/12069",
+    "verified": "2026-12-28"
+  },
+  "1235479-61-4": {
+    "cid": 71582576,
+    "title": "(1R,5S)-3-ethylbicyclo[3.2.0]hept-3-en-6-one",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/71582576",
+    "verified": "2026-12-28"
+  },
+  "538-09-0": {
+    "cid": 73480,
+    "title": "Nortropine",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/73480",
+    "verified": "2026-12-28"
+  },
+  "14487-05-9": {
+    "cid": 5280468,
+    "title": "Rifamycin, 4-O-(carboxymethyl)-1-deoxy-1,4-dihydro-4-hydroxy-1-oxo-, gamma-lactone",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5280468",
+    "verified": "2026-12-28"
+  },
+  "13929-35-6": {
+    "cid": 5459948,
+    "title": "Rifamycin B",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5459948",
+    "verified": "2026-12-28"
+  },
+  "13553-79-2": {
+    "cid": 6436726,
+    "title": "Rifamycin S",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6436726",
+    "verified": "2026-12-28"
+  },
+  "6998-60-3": {
+    "cid": 6324616,
+    "title": "Rifamycin",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6324616",
+    "verified": "2026-12-28"
+  },
+  "13292-46-1": {
+    "cid": 135398735,
+    "title": "Rifampicin",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/135398735",
+    "verified": "2026-12-28"
+  },
+  "80621-81-4": {
+    "cid": 6436173,
+    "title": "Rifaximin",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6436173",
+    "verified": "2026-12-28"
+  },
+  "166663-25-8": {
+    "cid": 166548,
+    "title": "Anidulafungin",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/166548",
+    "verified": "2026-12-28"
+  },
+  "7681-93-8": {
+    "cid": 5284447,
+    "title": "Natamycin",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5284447",
+    "verified": "2026-12-28"
+  },
+  "137071-32-0": {
+    "cid": 6509979,
+    "title": "Pimecrolimus",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6509979",
+    "verified": "2026-12-28"
+  },
+  "104987-12-4": {
+    "cid": 5282071,
+    "title": "Ascomycin",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5282071",
+    "verified": "2026-12-28"
+  },
+  "104987-11-3": {
+    "cid": 445643,
+    "title": "Tacrolimus",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/445643",
+    "verified": "2026-12-28"
+  },
+  "171500-79-1": {
+    "cid": 16134627,
+    "title": "Dalbavancin",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/16134627",
+    "verified": "2026-12-28"
+  },
+  "103060-53-3": {
+    "cid": 21585658,
+    "title": "Daptomycin",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/21585658",
+    "verified": "2026-12-28"
+  },
+  "957-68-6": {
+    "cid": 441328,
+    "title": "7-Aminocephalosporanic acid",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/441328",
+    "verified": "2026-12-28"
+  },
+  "551-16-6": {
+    "cid": 11082,
+    "title": "6-Aminopenicillanic acid",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/11082",
+    "verified": "2026-12-28"
+  },
+  "141195-77-9": {
+    "cid": 23690298,
+    "title": "Cefovecin Sodium",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/23690298",
+    "verified": "2026-12-28"
+  },
+  "179463-17-3": {
+    "cid": 6850808,
+    "title": "Caspofungin Acetate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6850808",
+    "verified": "2026-12-28"
+  },
+  "208538-73-2": {
+    "cid": 23666118,
+    "title": "Micafungin Sodium",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/23666118",
+    "verified": "2026-12-28"
+  },
+  "1397-89-3": {
+    "cid": 5280965,
+    "title": "Amphotericin B",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5280965",
+    "verified": "2026-12-28"
+  },
+  "135575-42-7": {
+    "cid": 16119739,
+    "title": "Pneumocandin B(0)",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/16119739",
+    "verified": "2026-12-28"
+  },
+  "144371-88-0": {
+    "cid": 9876882,
+    "title": "FR-901379",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/9876882",
+    "verified": "2026-12-28"
+  },
+  "85721-33-1": {
+    "cid": 2764,
+    "title": "Ciprofloxacin",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/2764",
+    "verified": "2026-12-28"
+  },
+  "100986-85-4": {
+    "cid": 149096,
+    "title": "Levofloxacin",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/149096",
+    "verified": "2026-12-28"
+  },
+  "82419-36-1": {
+    "cid": 4583,
+    "title": "Ofloxacin",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/4583",
+    "verified": "2026-12-28"
+  },
+  "70458-96-7": {
+    "cid": 4539,
+    "title": "Norfloxacin",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/4539",
+    "verified": "2026-12-28"
+  }
+}

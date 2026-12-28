@@ -1,5 +1,10 @@
 # LentoTech 公开网站视觉规范
 
+## 2026-12-28 Precision Life-Science 升级
+
+以 precision.css 为最终公共设计层，采用 #0B1F3A / #1D5FA7 / #F8FAFC / #0F172A / #475569 / #E2E8F0，数值使用等宽字体。首页以搜索和五类合作能力、100 t/mo 发酵参考值为主；保留原管理数据、产品 ID、382 项寻源范围、旧网址及询单双队列，不将询单规模视为真实可交付产能。公开分子图由 PubChem CAS 与名称同义词及唯一 CID 核验后，用 RDKit.js 离线渲染为 SVG；molecule-index.json 保留 CID、来源、核验日期；未确认身份、混合物或冲突 CAS 不绘制。新闻编辑展示聚焦生产、API、GMP、CDMO 和供应链，原始历史存档保留。SEO 路径保留；/sourcing/fermentation/ 永久跳转。新增隐私信息及使用说明，实际法律主体和监管资格按项目核实。
+
+
 ## 当前公开站设计（2026-12-21）
 
 公共模板由 `build.mjs` 最后加载 `lentotech.css` 和 `lentotech.js`。新版颜色、间距、字重、组件尺寸和动效以样式表开头的变量为准。主蓝 #0F8ECE，深蓝 #043156，浅蓝 #E6F4FA，新闻区 #F4F8FB。小号文字和按钮使用对比度更高的同系深蓝。桌面版心 1240 px，页头从 76 px 收至 64 px。1150 px 及以下使用折叠导航，菜单断点须与 app.js 和 assistant-widget.js 一致。

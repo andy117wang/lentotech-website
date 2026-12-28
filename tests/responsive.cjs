@@ -152,6 +152,7 @@ const check=(ok,why)=>{if(!ok) failures.push(why)};
   await go('news',390);check(!((await page.locator('body').textContent()).match(/Dose4Cure|Vietnamus\.store/)),'irrelevant retail warnings excluded from news');
   await go('supplier-partners',390);await page.locator('.site-menu').click();check(await page.locator('#primary-links:visible').count()===1,'supplier compact menu opens');await page.keyboard.press('Escape');check(await page.locator('#primary-links:visible').count()===0,'supplier compact menu closes');
   await go('products?q=14487-05-9',390);
+  check(await page.locator('#precision-catalog-suggestions option').count()>0,'catalog immediate CAS suggestions');
   check(await page.locator('#scope-search-results a[href*="rifamycin-o"]').count()===1,'catalog CAS routes to Rifamycin O');
   check(!await page.locator('#no-results').isVisible(),'catalog scope results not falsely empty');
   await go('',390);await page.selectOption('#language','zh');await page.fill('#catalog-query','利福霉素O COA');

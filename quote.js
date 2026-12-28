@@ -17,7 +17,7 @@
     function restore() {
       try {
         const items=JSON.parse(sessionStorage.getItem(storageKey));
-        if(Array.isArray(items))for(const pair of items.slice(0,5)){if(Array.isArray(pair)&&typeof pair[0]==='string'&&/^[/](?:catalog-|product-|material-|sourcing[/])/.test(pair[0])&&typeof pair[1]==='string'&&pair[1].length<=200)chosen.set(pair[0],pair[1]);}
+        if(Array.isArray(items))for(const pair of items.slice(0,5)){if(Array.isArray(pair)&&typeof pair[0]==='string'&&/^(?:cas:[0-9-]+|[/](?:catalog-|product-|material-|sourcing[/]))/.test(pair[0])&&typeof pair[1]==='string'&&pair[1].length<=200)chosen.set(pair[0],pair[1]);}
       }catch{}
       render();
     }
@@ -59,7 +59,7 @@
         save();
         render();
       });
-      const u=new URL(card.querySelector('h2 a,h3 a').href);const path=u.pathname+u.hash;
+      const u=new URL(card.querySelector('h2 a,h3 a').href),cas=card.querySelector('.cas,.cas-tag')?.textContent.match(/\d{2,7}-\d{2}-\d/)?.[0];const path=cas?'cas:'+cas:u.pathname+u.hash;
       entries.push({card, button, path, value});
       actions.append(button);
     }

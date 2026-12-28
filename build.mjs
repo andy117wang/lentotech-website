@@ -323,7 +323,7 @@ const canonical=file=>origin+(file==='index.html'?'/':'/'+file.replace(/\.html$/
 const org={'@type':'Organization',contactPoint:{'@type':'ContactPoint',contactType:'sales',email:'info@lentotech.com',url:origin+'/contact'},'@id':origin+'/#organization',name:'LentoTech',url:origin+'/',email:'info@lentotech.com',description:'Pharmaceutical product sourcing, industry intelligence and CDMO opportunity matching.'};
 const webSite={'@type':'WebSite','@id':origin+'/#website',name:'LentoTech',url:origin+'/',publisher:{'@id':org['@id']},inLanguage:'en'};
 const productByFile=new Map(activeProducts.map(x=>[productPath(x),x]));
-const newsByFile=new Map(newsItems.map(x=>[newsPath(x),editorialNews.find(y=>y.id===x.id)||x]));
+const newsByFile=new Map(newsItems.map(x=>[newsPath(x),x]));
 const materialByFile=new Map(focusProfiles.filter(p=>scopeIndex.some(x=>x.name.toLowerCase()===p[0].toLowerCase())).map(p=>['material-'+p[1]+'.html',p]));
 const publicPages={'index.html':'Home','products.html':'Products','news.html':'News & insights','services.html':'Services','cdmo-guide.html':'Manufacturing guide','api-second-source.html':'China API second-source assessment','procurement-demand.html':'Fermentation sourcing requirements','contact.html':'Contact','about.html':'About'};
 const decodeMeta=v=>String(v||'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');

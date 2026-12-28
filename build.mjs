@@ -14,6 +14,7 @@ for(const item of await readdir(root,{withFileTypes:true})){
   if(item.isFile()&&/\.(html|css|js|json|jpe?g|png|webp|svg|xml|txt)$/i.test(item.name)&&!['package-lock.json','tech-transfer-workbench.html','transfer-workbench.js'].includes(item.name))await copyFile(join(root,item.name),join(dist,item.name));
   if(item.isDirectory()&&['uploads','molecules'].includes(item.name))await cp(join(root,item.name),join(dist,item.name),{recursive:true});
 }
+try{await readFile(join(root,'assistant','chat-widget.js'));await mkdir(join(dist,'assistant'),{recursive:true});await copyFile(join(root,'assistant','chat-widget.js'),join(dist,'assistant','chat-widget.js'))}catch(e){if(e.code!=='ENOENT')throw e}
 const content=JSON.parse(await readFile(join(root,'content.json'),'utf8'));
 const esc=value=>String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let moleculeIndex={};try{moleculeIndex=JSON.parse(await readFile(join(root,'molecule-index.json'),'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}

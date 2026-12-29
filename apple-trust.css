@@ -290,7 +290,7 @@ body{font-variant-numeric:tabular-nums}html[lang^=zh] body{line-height:1.75}h1,h
 }
 @media(max-width:520px){
  .hero-console{padding:12px}
- .hero-routes{gap:0 12px}
+ .hero-routes{gap:0 clamp(8px,3vw,14px)}
  .hero-routes a{font-size:13px}
  .hc-mol-frame{height:128px}
  .hc-pill{display:none}
@@ -298,3 +298,4 @@ body{font-variant-numeric:tabular-nums}html[lang^=zh] body{line-height:1.75}h1,h
  .hc-cas-btn{min-height:34px}
  .hc-quote-pill{min-height:38px;display:inline-flex;align-items:center}
 }
+@media(max-width:380px){.hero-routes .route-verb{display:none}.hero-routes{justify-content:space-between;column-gap:4px}}

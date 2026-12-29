@@ -118,16 +118,16 @@ export function home(html, zh, all, focus, molecules, cnName) {
           <p>${t('We match your specification to manufacturers in China and coordinate samples, quality documents and CDMO projects.','从规格和目标市场出发，对接国内生产商，协调样品、原厂质量文件与 CDMO 项目。')}</p>
           <div class="lookup" id="api-panel">
       <form class="hero-search-form" action="${local('/products')}" method="get" role="search">
-        <label class="sr-only" for="catalog-query">${t('Product name, CAS number or CDMO service','产品名称、CAS 号或 CDMO')}</label>
+        <label class="sr-only" for="catalog-query">${t('Product name, CAS number, formula or CDMO service','产品名称、CAS 号、分子式或 CDMO')}</label>
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
-        <input type="search" name="q" id="catalog-query" maxlength="160" autocomplete="off" placeholder="${t('Name, CAS, formula or CDMO','品名、CAS 号、分子式或 CDMO')}" aria-controls="sourcing-results">
+        <input type="search" name="q" id="catalog-query" maxlength="160" autocomplete="off" placeholder="${t('Name, CAS or CDMO','品名、CAS 或 CDMO')}" aria-controls="sourcing-results">
         <button type="submit">${t('Search','搜索')}</button>
       </form>
             <div class="sourcing-results" id="sourcing-results" aria-live="polite"></div>
           </div>
           <div class="hero-routes">
-            <a href="${local('/products')}">${t('Browse','浏览')} <span data-product-count>${all.size}</span> ${t('materials','项物料')} ›</a>
-            ${link('/contact?topic=Supplier%20search',t('Unlisted material ›','目录外寻源 ›'))}
+            <a href="${local('/products')}">${t('<span class="route-verb">Browse</span>','浏览')} <span data-product-count>${all.size}</span> ${t('materials','项物料')} ›</a>
+            ${link('/contact?topic=Supplier%20search',t('Not listed? ›','目录外寻源 ›'))}
             ${link('/services',t('CDMO services ›','CDMO 服务 ›'))}
           </div>
         </div>

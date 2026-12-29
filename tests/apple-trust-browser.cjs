@@ -27,8 +27,22 @@ assert.ok(await p.locator('[data-buyer-news] time').count()>0);
 const aligned=await p.locator('.featured-molecule .card-quote').evaluateAll(links=>new Set(links.map(x=>Math.round(x.getBoundingClientRect().left))).size);
 assert.equal(aligned,1);
 // The search must be reachable before the long product preview, even on a phone.
-await p.setViewportSize({width:390,height:844});
-await p.goto('https://lentotech.com/zh/');
+for(const lang of ['','zh/']){
+  await p.goto('https://lentotech.com/'+lang);
+  await p.evaluate(()=>document.fonts.ready);
+  for(const width of [320,375,390]){
+    await p.setViewportSize({width,height:844});
+    const fits=await p.locator('#catalog-query').evaluate(input=>{
+      const ctx=document.createElement('canvas').getContext('2d');
+      const style=getComputedStyle(input);
+      ctx.font=style.fontSize+' '+style.fontFamily;
+      return ctx.measureText(input.placeholder).width+12<=input.clientWidth;
+    });
+    assert.ok(fits,'Clipped search hint at '+lang+width);
+    const rows=await p.locator('.hero-routes a').evaluateAll(links=>new Set(links.map(el=>Math.round(el.getBoundingClientRect().top))).size);
+    assert.equal(rows,1,'Wrapped search links at '+lang+width);
+  }
+}
 const box=await p.locator('#catalog-query').boundingBox();
 assert.ok(box&&box.y>0&&box.y+box.height<720,JSON.stringify(box));
 await p.locator('#catalog-query').fill('COA DMF 1397-89-3');

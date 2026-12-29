@@ -1,29 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 56" role="img" aria-label="LentoTech API Intermediates CDMO">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 60" role="img" aria-label="LentoTech API Intermediates CDMO">
   <title>LentoTech — API · Intermediates · CDMO</title>
   <defs>
-    <clipPath id="lt-n"><rect x="-2" y="0" width="180" height="19.5"/></clipPath>
+    <clipPath id="lt-nc"><rect x="-2" y="0" width="185" height="19.5"/></clipPath>
   </defs>
-  <!-- Zen Ensō ink arc cradling an aromatic benzene ring + single cinnabar hanko seal diamond -->
-  <g transform="translate(2, 2)">
-    <path d="M29 4 A25 25 0 1 0 51.5 34.2 C45.2 44.5, 31 50.2, 19.2 46.8 C30.5 48.2, 43.2 42.4, 49.4 33.2 A23.2 23.2 0 1 1 29 5.9 Z" fill="#002e6c"/>
-    <polygon points="27,13.5 38.2,20 38.2,33 27,39.5 15.8,33 15.8,20" fill="none" stroke="#002e6c" stroke-width="1.35"/>
-    <line x1="27" y1="17.2" x2="35" y2="21.8" stroke="#002e6c" stroke-width="1.15"/>
-    <line x1="35" y1="31.2" x2="27" y2="35.8" stroke="#002e6c" stroke-width="1.15"/>
-    <line x1="19" y1="31.2" x2="19" y2="21.8" stroke="#002e6c" stroke-width="1.15"/>
-    <polygon points="46.5,5.5 49.2,9.8 46.5,14.1 43.8,9.8" fill="#a61e36"/>
-    <!-- Serene hairline geometric wordmark: LENTOTECH -->
-    <g transform="translate(76, 12)" fill="none" stroke="#002e6c" stroke-width="1.95" stroke-linecap="butt" stroke-linejoin="miter" clip-path="url(#lt-n)">
-      <path d="M0 0 V18.5 H11.5"/>
-      <path d="M27.5 1 H17 V18.5 H27.5 M17 9.75 H25.2"/>
-      <path d="M34 19.5 V0.8 L48 18.7 V0"/>
-      <path d="M54 1 H68.5 M61.25 1 V19.5"/>
-      <circle cx="83" cy="9.75" r="8.8"/>
-      <path d="M97 1 H111.5 M104.25 1 V19.5"/>
-      <path d="M128 1 H117.5 V18.5 H128 M117.5 9.75 H125.7"/>
-      <path d="M149.2 4 A8.8 8.8 0 1 0 149.2 15.5"/>
-      <path d="M156 0 V19.5 M169 0 V19.5 M156 9.75 H169"/>
-    </g>
-    <line x1="76" y1="40.5" x2="245" y2="40.5" stroke="#cbd5e1" stroke-width="0.65"/>
-    <text x="76" y="51.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="6.85" font-weight="500" letter-spacing="2.35" fill="#526071">API · INTERMEDIATES · CDMO</text>
+  <!-- Exact C1-tangent continuous stroke: center (28.5,24.5), r=23.5 -> exact tangent at (28.5,48) -> flat baseline to H -->
+  <path d="M48.43 12.05 A23.5 23.5 0 1 0 28.5 48 H243" fill="none" stroke="#002e6c" stroke-width="1.85" stroke-linecap="butt"/>
+  <!-- Concentric aromatic benzene ring centered at (28.5,24.5), r=12.4 -->
+  <polygon points="28.5,12.1 39.24,18.3 39.24,30.7 28.5,36.9 17.76,30.7 17.76,18.3" fill="none" stroke="#002e6c" stroke-width="1.5" stroke-linejoin="miter"/>
+  <line x1="28.5" y1="15.8" x2="36.04" y2="20.15" stroke="#002e6c" stroke-width="1.15"/>
+  <line x1="36.04" y1="28.85" x2="28.5" y2="33.2" stroke="#002e6c" stroke-width="1.15"/>
+  <line x1="20.96" y1="28.85" x2="20.96" y2="20.15" stroke="#002e6c" stroke-width="1.15"/>
+  <!-- Radial covalent bond joining benzene vertex straight to cinnabar seal diamond locking the Ensō break -->
+  <line x1="39.24" y1="18.3" x2="48.43" y2="12.05" stroke="#002e6c" stroke-width="1.25"/>
+  <polygon points="48.43,6.7 52.7,12.05 48.43,17.4 44.16,12.05" fill="#a61e36"/>
+  <!-- Unified 1.85px hairline geometric wordmark: LENTOTECH -->
+  <g transform="translate(68, 19)" fill="none" stroke="#002e6c" stroke-width="1.85" stroke-linecap="butt" stroke-linejoin="miter" clip-path="url(#lt-nc)">
+    <path d="M0 0 V18.5 H11.5"/>
+    <path d="M27.5 1 H17 V18.5 H27.5 M17 9.75 H25.2"/>
+    <path d="M34 19.5 V0.8 L48 18.7 V0"/>
+    <path d="M54 1 H68.5 M61.25 1 V19.5"/>
+    <circle cx="83" cy="9.75" r="8.8"/>
+    <path d="M97 1 H111.5 M104.25 1 V19.5"/>
+    <path d="M128 1 H117.5 V18.5 H128 M117.5 9.75 H125.7"/>
+    <path d="M149.2 4 A8.8 8.8 0 1 0 149.2 15.5"/>
+    <path d="M156 0 V19.5 M169 0 V19.5 M156 9.75 H169"/>
   </g>
+  <!-- Subtle cinnabar terminal bond point closing the baseline under H -->
+  <circle cx="243" cy="48" r="1.45" fill="#a61e36"/>
+  <!-- Unified business capability subline -->
+  <text x="68" y="58" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="6.85" font-weight="500" letter-spacing="2.4" fill="#475569">API · INTERMEDIATES · CDMO</text>
 </svg>

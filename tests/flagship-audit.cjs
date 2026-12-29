@@ -14,7 +14,7 @@ for(const u of sitemap){const route=new URL(u);const p=route.pathname,f=fileFor(
    const isHome=p.endsWith('/');
    if(p==='/zh/products'&&(!h.includes('提交寻源需求</a>')||!h.includes('申请目录外寻源 ↗</a>')))failures.push('untranslated catalog help '+p);
    const rows=[...h.matchAll(/<article class="(?:catalog-card|featured-molecule)[^>]*>([\s\S]*?)<\/article>/g)];
-   if(rows.length!==(isHome?8:95))failures.push('material count '+p);
+   if(rows.length!==(isHome?9:95))failures.push('material count '+p);
    for(const [,row] of rows){
      const raw=row.match(/href="([^"]*\/contact\?[^"]+)"/)?.[1]||'';
      const url=new URL(raw.replaceAll('&amp;','&'),host);

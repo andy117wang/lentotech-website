@@ -88,7 +88,7 @@ const digestMarkup=stories=>[...new Set(stories.map(item=>item.source))].map(nam
 }).join('');
 const newsItems=[...(content.news||[]),...digestItems].filter(x=>x.title).sort((a,b)=>(b.pinned==='yes')-(a.pinned==='yes')||String(b.date||'').localeCompare(String(a.date||'')));
 const unsafeRetail=/dose4cure|vietnamus\.store|communitymedstore|usapainreliefstore|online pharmacy|illegal online|unapproved online|\bwww\.[^ ]+|\.store\b/i;
-const relevantManufacturing=/\b(?:api|apis|cdmo|cmo|gmp|cgmp|dmf|cep|cmc|manufactur\w*|ferment\w*|purification|supply chain|supply-chain|quality control|quality assurance|site inspection|drug shortages?|drug substance|drug product|active pharmaceutical|regulatory guidance|framework|process validation|process development|containment|technology transfer|user fee amendments|formulation|molecular glue partnership|drug application|PDUFA|CDER|biopharma|biotechs|Phase 3|ADC trials|investment trends|rebounding markets)\b|原料药|制剂|发酵|生产|供应链|质量|药品监管/i;
+const relevantManufacturing=/\b(?:api|apis|cdmo|cmo|gmp|cgmp|dmf|cep|cmc|manufactur\w*|ferment\w*|purification|supply chain|supply-chain|quality control|quality assurance|site inspection|drug shortages?|drug substance|drug product|active pharmaceutical|regulatory guidance|framework|process validation|process development|containment|technology transfer|user fee amendments|formulation|molecular glue partnership|drug application|PDUFA|GDUFA|CHMP|CDER|pharmaceutical legislation|rare disease drug|antimicrobial|biopharma|biotechs|Phase 3|ADC trials|investment trends|rebounding markets)\b|原料药|制剂|发酵|生产|供应链|质量|药品监管/i;
 const cleanHeadline=t=>String(t||'').replace(/\s+-\s+\d{5,8}\s+-\s+\d{1,2}\/\d{1,2}\/\d{4}\s*$/,'').replace(/https?:\/\/[^\s]+/g,'').replace(/\s{2,}/g,' ').trim();
 const editorialNews=newsItems.map(n=>{if(!n.stories)return unsafeRetail.test(n.title)?null:n;const stories=n.stories.filter(v=>!unsafeRetail.test(v.title)&&relevantManufacturing.test([v.title,v.summary].filter(Boolean).join(' '))).map(v=>({...v,title:cleanHeadline(v.title)}));if(!stories.length)return null;return {...n,stories,title:stories.length===n.stories.length&&!unsafeRetail.test(n.title)?cleanHeadline(n.title):stories[0].title};}).filter(Boolean);
 const sourcingIndex=activeProducts.map(x=>({name:String(x.name||''),cas:String(x.cas||''),alias:String(x.alias||''),formula:String(x.formula||x.molecularFormula||''),category:String(x.category||'Other'),path:semanticPath(x),inquiry:'/contact?product='+encodeURIComponent(x.name)+(x.tradeCode?'&trade_code='+encodeURIComponent(x.tradeCode):''),specification:!!String(x.specification||'').trim(),documentation:!!String(x.documentation||'').trim()}));
@@ -159,12 +159,12 @@ const actualCover=story=>{try{const c=story?.cover;if(!c||c.article!==story.url|
 const coverOf=edition=>actualCover(edition?.stories?.[0]||edition)?.url||'';
 const storyId = story => 'story-' + createHash('sha256').update(story.url || story.title).digest('hex').slice(0,12);
 const editionTitle = item => item.title;
-const newsPicture=(story,lead=false)=>{const c=actualCover(story);return c?`<span class="press-art source-cover"><img src="${esc(c.url)}" alt="${esc(c.alt||'Original source cover: '+story.title)}" width="1080" height="720" referrerpolicy="no-referrer" ${lead?'fetchpriority="high"':'loading="lazy" decoding="async"'}><span class="source-cover-credit">Original cover · ${esc(story.source)}</span></span>`:''};
+const newsPicture=(story,lead=false,editionNote=false)=>{const c=actualCover(story);return c?`<span class="press-art source-cover"><img src="${esc(c.url)}" alt="${esc(c.alt||'Original source cover: '+story.title)}" width="1080" height="720" referrerpolicy="no-referrer" ${lead?'fetchpriority="high"':'loading="lazy" decoding="async"'}><span class="source-cover-credit">Original cover · ${esc(story.source)}${editionNote?' — '+esc(story.title):''}</span></span>`:''};
 const kicker = item => `<span class="press-meta"><span>${esc(item.stories?.[0]?.source || item.category || 'News')}</span>${newsTime(item.date)?` <span class="press-sep" aria-hidden="true">·</span> ${newsTime(item.date)}`:''}</span>`;
-const newsRow = item => `<a class="press-row" href="${newsPath(item)}">${newsPicture(item.stories?.[0]||item)}
+const newsRow = item => {const primary=item.stories?.[0]||item;const coverStory=actualCover(primary)?primary:item.stories?.find(s=>actualCover(s));return `<a class="press-row" href="${newsPath(item)}">${coverStory?newsPicture(coverStory,false,coverStory!==primary):''}
   <span>${kicker(item.stories ? {category:item.category,date:item.date} : item)} <strong>${esc(editionTitle(item))}</strong></span>
   ${item.stories?` <span class="press-count">${item.stories.length} ${item.stories.length===1?'headline':'headlines'}</span>`:''}
-</a>`;
+</a>`;};
 function renderNewsroom(){
   const [latest,...earlier] = editorialNews.filter(x=>x.stories?.length);
   const insights = editorialNews.filter(x=>!x.stories);
@@ -203,7 +203,6 @@ function renderNewsroom(){
       ${analysis?'<a href="#insights">LentoTech insights</a>':''}
       ${archive?'<a href="#previous-editions">Previous editions</a>':''}
       <a href="#news-sources">News sources</a>
-      <a href="/news.xml" type="application/rss+xml">RSS feed</a>
     </nav>
     <div class="press-search" hidden role="search">
       <input type="search" aria-label="Search news by headline, source or date" placeholder="Search news" maxlength="160" autocomplete="off">

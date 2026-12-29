@@ -599,7 +599,12 @@
         "source": "EMA",
         "title": "Meeting highlights from the Committee for Medicinal Products for Human Use (CHMP) 7-10 December 2026",
         "url": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-7-10-december-2026",
-        "date": "2026-12-11"
+        "date": "2026-12-11",
+        "cover": {
+          "url": "https://www.ema.europa.eu/sites/default/files/styles/ema_smp_opengraph/public/2026-06/2026_CHMP_WEB_AD486628907_0.png.webp?itok=Qucz1sa3",
+          "alt": "A selection of pills to relate to EMA's work",
+          "article": "https://www.ema.europa.eu/en/news/meeting-highlights-committee-medicinal-products-human-use-chmp-7-10-december-2026"
+        }
       },
       {
         "source": "BioSpace",

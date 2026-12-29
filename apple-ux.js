@@ -150,7 +150,7 @@
         b.type='button';
         b.className='lt-chip';
         b.dataset.val=opt.value;
-        b.textContent=zh?({'':'全部专业领域','Fermentation APIs':'发酵与半合成','Cephalosporins':'头孢类','Quinolones':'喹诺酮类','Inhalation APIs':'吸入相关','Key Intermediates':'重点中间体','Extended Catalog':'其他原料药'}[opt.value]||opt.textContent.trim()):opt.textContent.trim();
+        b.textContent=zh?({'':'全部专业领域','Phase 3 Pipeline':'三期临床管线','Fermentation APIs':'发酵与半合成','Cephalosporins':'头孢类','Quinolones':'喹诺酮类','Inhalation APIs':'吸入相关','Key Intermediates':'重点中间体','Extended Catalog':'其他原料药'}[opt.value]||opt.textContent.trim()):opt.textContent.trim();
         b.setAttribute('aria-pressed',String(opt.value===verticalSelect.value));
         b.addEventListener('click',()=>{
           verticalSelect.value=opt.value;
@@ -276,7 +276,7 @@
       if(casMatch){qvCas.hidden=false;qvCas.dataset.copyVal=casMatch[1];qvCas.textContent='CAS '+casMatch[1]}else{qvCas.hidden=true}
       qvDesc.textContent=desc?.textContent?.trim()||'';
       const qvBadges=qv.querySelector('[data-qv-badges]');
-      if(qvBadges){const isInt=card.dataset.kind==='Intermediate';qvBadges.replaceChildren(...(isInt?[t('Original Batch COA','原厂批次 COA'),t('Route & Impurity Spec','工艺路线与杂质核对'),t('NDA Site Visit Available','支持 NDA 后实地核验')]:[t('CoA & MOA Coordination','原厂 CoA / MOA 协调'),t('GMP / DMF / CEP by Project','GMP / DMF / CEP 按项目核验'),t('NDA Site Visit Available','支持 NDA 后实地核验')]).map(lbl=>{const sp=document.createElement('span');sp.textContent=lbl;return sp}));}
+      if(qvBadges){const isP3=card.dataset.stage==='Phase 3',isInt=card.dataset.kind==='Intermediate';qvBadges.replaceChildren(...(isP3?[t('Phase 3 · R&D / CDMO','三期临床 · 研发与 CDMO'),t('Custom RSM & Intermediates','关键中间体/起始物料定制'),t('Verify Patent / Bolar Scope','须核实专利与研发合规边界')]:isInt?[t('Original Batch COA','原厂批次 COA'),t('Route & Impurity Spec','工艺路线与杂质核对'),t('NDA Site Visit Available','支持 NDA 后实地核验')]:[t('CoA & MOA Coordination','原厂 CoA / MOA 协调'),t('GMP / DMF / CEP by Project','GMP / DMF / CEP 按项目核验'),t('NDA Site Visit Available','支持 NDA 后实地核验')]).map(lbl=>{const sp=document.createElement('span');sp.textContent=lbl;return sp}));}
       qvQuote.href=quote?.getAttribute('href')||(zh?'/zh/contact':'/contact');
       qvDetail.href=titleLink?.getAttribute('href')||(zh?'/zh/products':'/products');
       qvVisual.replaceChildren();

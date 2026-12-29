@@ -860,5 +860,85 @@
     "identity": "salt-reference-only",
     "formula": "C24H31N3O9",
     "molecularWeight": "505.5"
+  },
+  "2212020-52-3": {
+    "cid": 137319706,
+    "title": "Orforglipron",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/137319706",
+    "verified": "2026-12-29",
+    "formula": "C48H48F2N10O5",
+    "molecularWeight": "883.0"
+  },
+  "2381089-83-2": {
+    "cid": 171934787,
+    "title": "Retatrutide",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/171934787",
+    "verified": "2026-12-29",
+    "formula": "C221H342N46O68",
+    "molecularWeight": "4731"
+  },
+  "2805997-46-8": {
+    "cid": 171378821,
+    "title": "Survodutide",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/171378821",
+    "verified": "2026-12-29",
+    "formula": "C192H289N47O61",
+    "molecularWeight": "4232"
+  },
+  "1415456-99-3": {
+    "cid": 171397054,
+    "title": "Cagrilintide",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/171397054",
+    "verified": "2026-12-29",
+    "formula": "C194H312N54O59S2",
+    "molecularWeight": "4409"
+  },
+  "2685823-26-9": {
+    "cid": 164809721,
+    "title": "Aleniglipron",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/164809721",
+    "verified": "2026-12-29",
+    "formula": "C49H55FN9O6P",
+    "molecularWeight": "916.0"
+  },
+  "2272904-53-5": {
+    "cid": 137441492,
+    "title": "Zasocitinib",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/137441492",
+    "verified": "2026-12-29",
+    "formula": "C23H24N8O3",
+    "molecularWeight": "460.5"
+  },
+  "2565656-70-2": {
+    "cid": 155369486,
+    "title": "Muvalaplin",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/155369486",
+    "verified": "2026-12-29",
+    "formula": "C42H54N4O6",
+    "molecularWeight": "710.9"
+  },
+  "1802425-99-5": {
+    "cid": 118277544,
+    "title": "Milvexian",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/118277544",
+    "verified": "2026-12-29",
+    "formula": "C28H23Cl2F2N9O2",
+    "molecularWeight": "626.4"
+  },
+  "2771246-13-8": {
+    "cid": 156472638,
+    "title": "Olomorasib",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/156472638",
+    "verified": "2026-12-29",
+    "formula": "C25H19ClF2N4O3S",
+    "molecularWeight": "529.0"
+  },
+  "1092977-61-1": {
+    "cid": 25105689,
+    "title": "Evenamide",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/25105689",
+    "verified": "2026-12-29",
+    "formula": "C16H26N2O2",
+    "molecularWeight": "278.39"
   }
 }

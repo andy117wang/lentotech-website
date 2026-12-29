@@ -14,7 +14,7 @@ for(const u of sitemap){const route=new URL(u);const p=route.pathname,f=fileFor(
    const isHome=p.endsWith('/');
    if(p==='/zh/products'&&(!h.includes('提交寻源需求</a>')||!h.includes('申请目录外寻源 ↗</a>')))failures.push('untranslated catalog help '+p);
    const rows=[...h.matchAll(/<article class="(?:catalog-card|featured-molecule)[^>]*>([\s\S]*?)<\/article>/g)];
-   if(rows.length!==(isHome?9:95))failures.push('material count '+p);
+   if(rows.length!==(isHome?9:105))failures.push('material count '+p);
    for(const [,row] of rows){
      const raw=row.match(/href="([^"]*\/contact\?[^"]+)"/)?.[1]||'';
      const url=new URL(raw.replaceAll('&amp;','&'),host);
@@ -24,7 +24,7 @@ for(const u of sitemap){const route=new URL(u);const p=route.pathname,f=fileFor(
    }
    if(isHome){
      const records=JSON.parse(h.match(/id="sourcing-index">([\s\S]*?)<\/script>/)[1]);
-     if(new Set(records.map(x=>x.path)).size!==95||records.some(x=>!fileFor(x.path)))failures.push('search coverage '+p);
+     if(new Set(records.map(x=>x.path)).size!==105||records.some(x=>!fileFor(x.path)))failures.push('search coverage '+p);
      if(!h.includes('data-buyer-news><article>'))failures.push('missing news '+p);
    }
  }
@@ -64,7 +64,7 @@ for(const asset of ['public-search.json','service-knowledge.json']){
  const data=JSON.parse(read(path.join(root,asset))),records=Array.isArray(data)?data:data.records;
  assert.equal(new Set(records.map(x=>x.path)).size,records.length,asset+' duplicate canonical route');
  const products=records.filter(x=>x.path.startsWith('/products/'));
- assert.equal(products.length,95);
+ assert.equal(products.length,105);
  for(const x of products){assert.match(x.cas,/^\d{2,7}-\d{2}-\d$/);const n=x.cas.replaceAll('-','');const check=[...n.slice(0,-1)].reverse().reduce((a,d,i)=>a+Number(d)*(i+1),0)%10;assert.equal(check,Number(n.at(-1)),x.name)}
  assert.equal(products.find(x=>x.path==='/products/nemonoxacin-malate').cas,'951313-26-1');
  assert.ok(!JSON.stringify(records).includes('953089-77-5'));

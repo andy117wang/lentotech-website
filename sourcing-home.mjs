@@ -1,4 +1,5 @@
 // Build the front page from the same public product records and dated stories as the catalog.
+import {PHASE3_TARGETS, PHASE3_HOME_SLUGS} from './phase3-hub.mjs';
 const escape = value => String(value).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 
 export function home(html, zh, all, focus, molecules, cnName) {
@@ -70,14 +71,27 @@ export function home(html, zh, all, focus, molecules, cnName) {
     ['如何核实生产商和批次来源？', '先约定保密与披露范围，再由授权质量人员核对生产场地、批号及原厂批次检验报告。'],
     ['可以申请哪些质量与注册资料？', '可以申请批次 COA、分析方法、杂质谱或稳定性资料。GMP 文件范围和 DMF、CEP 等注册支持需要逐个品种、逐个场地确认。'],
     ['如何评估 CDMO 项目？', '请先提供非保密的项目阶段、剂型、目标批量和销售市场。具体设备、可接批量及交期由候选生产商确认。'],
-    ['提交后多久能收到回复？', '上海团队的首次人工回复目标为 24 个工作小时。正式报价时间取决于规格、生产场地和资料核对进度。']
+    ['提交后多久能收到回复？', '上海团队的首次人工回复目标为 24 个工作小时。正式报价时间取决于规格、生产场地和资料核对进度。'],
+    ['目录中的三期临床产品是否属于商业现货？', '不是。三期临床分子（如奥氟格列隆、瑞他鲁肽、泽索昔替尼、奥洛莫拉西等）仅用于合规研发评估、分析参比、起始物料/中间体定制合成与 CDMO 可行性探讨；立项前请核实目标市场专利与合规边界。']
   ] : [
     ['Can I request a material outside the catalog?', 'Yes. Send the name or CAS number, specification, quantity and market. Our Shanghai team will check feasibility with Chinese manufacturers.'],
     ['How can my QA team verify the source?', 'We agree on confidentiality and disclosure first. Authorized reviewers can then request site identification and match the batch number against the original manufacturer’s certificate of analysis.'],
     ['Which documents can I request?', 'Ask for a batch COA, analytical methods, impurity data or stability information. The scope of GMP records and DMF or CEP support depends on the product and manufacturing site.'],
     ['What should I include in a CDMO brief?', 'Start with the project stage, dosage form, target batch size and market. Leave confidential details out of the initial request. The proposed manufacturer confirms equipment fit, scale and timing.'],
-    ['When will I hear back?', 'Our Shanghai team aims to respond within 24 business hours. A formal quotation follows review of the specification, site and document requirements.']
+    ['When will I hear back?', 'Our Shanghai team aims to respond within 24 business hours. A formal quotation follows review of the specification, site and document requirements.'],
+    ['Are Phase 3 clinical candidates stocked as commercial APIs?', 'No. Phase 3 targets (including Orforglipron, Retatrutide, Zasocitinib and Olomorasib) are listed solely for lawful R&D evaluation, analytical reference, custom RSM/intermediate synthesis and CDMO feasibility review. Buyers verify target-market patent eligibility.']
   ];
+  const phase3Spot = PHASE3_HOME_SLUGS.map(s => PHASE3_TARGETS.find(x => x.slug === s)).filter(Boolean).map(item => {
+    const pUrl = local('/products/' + item.slug);
+    const qUrl = local('/contact') + '?' + new URLSearchParams({product: item.name, cas: item.cas, topic: 'CDMO project', source: 'phase3-pipeline', role: 'buy'}).toString();
+    return `<article class="phase3-card">
+      <div class="phase3-head"><span class="phase3-badge">${t('Phase 3 · CDMO','三期临床 · CDMO')}</span><span class="phase3-code">${escape(item.code)}</span></div>
+      <h3>${link('/products/' + item.slug, zh ? item.zh : item.name)}</h3>
+      <p class="phase3-mod">${escape(zh ? item.modalityZh : item.modalityEn)}</p>
+      <p class="phase3-meta"><span class="cas">CAS ${escape(item.cas)}</span> <a href="https://clinicaltrials.gov/study/${item.nct[0]}" target="_blank" rel="noopener noreferrer">${item.nct[0]}</a></p>
+      <div class="phase3-foot">${link('/products/' + item.slug, t('View profile ›','查看档案 ›'), 'quiet-link')}<a class="card-quote" href="${escape(qUrl)}">${t('CDMO brief','CDMO 评估')}</a></div>
+    </article>`;
+  }).join('');
   const heroMols = [
     ['amphotericin-b', t('Amphotericin B', '两性霉素 B'), '1397-89-3', 'C47H73NO17', '924.1', '/molecules/5280965.svg', t('Fermentation Polyene API', '发酵多烯原料药')],
     ['caspofungin-acetate', t('Caspofungin acetate', '醋酸卡泊芬净'), '179463-17-3', 'C56H96N10O19', '1213.4', '/molecules/6850808.svg', t('Semi-synthetic Echinocandin', '半合成棘白菌素')],
@@ -147,12 +161,17 @@ export function home(html, zh, all, focus, molecules, cnName) {
     <section class="wrap division">
       <div class="section-line"><h2>${t('Sourcing specialties','重点寻源领域')}</h2>${link('/sourcing/',t('All specialties ›','查看全部领域 ›'))}</div>
       <div class="disciplines">${platform.map(([file,path,en,cn,desc,detail]) => `<a class="discipline" href="${local('/sourcing/'+path+'/')}"><img src="/specialty-${file}.jpg" alt="${escape(illustrations[file]+t(' (illustration)','（示意）'))}" loading="lazy" decoding="async" width="960" height="720"><div><h3>${escape(t(en,cn))} <span aria-hidden="true">›</span></h3><p>${escape(t(desc,detail))}</p></div></a>`).join('')}</div>
-      <div class="other-paths">${link('/sourcing/cephalosporin-intermediates/',t('Cephalosporin intermediates ›','头孢中间体 ›'))}${link('/sourcing/pharmaceutical-intermediates/',t('Other key intermediates ›','其他关键中间体 ›'))}${link('/sourcing/cdmo/manufacturing-network/',t('China manufacturing network ›','中国合作制造网络 ›'))}</div>
+      <div class="other-paths">${link('/sourcing/phase-3-pipeline/',t('Phase 3 CDMO pipeline ›','三期临床 CDMO 管线 ›'))}${link('/sourcing/cephalosporin-intermediates/',t('Cephalosporin intermediates ›','头孢中间体 ›'))}${link('/sourcing/pharmaceutical-intermediates/',t('Other key intermediates ›','其他关键中间体 ›'))}${link('/sourcing/cdmo/manufacturing-network/',t('China manufacturing network ›','中国合作制造网络 ›'))}</div>
     </section>
     <section class="wrap division">
       <div class="section-line"><h2>${t('Selected materials','精选物料')}</h2>${link('/products',t('Full catalog ›','完整产品目录 ›'))}</div>
       <div data-buyer-list class="selection-list">${rows}</div>
       ${heroConsole}
+    </section>
+    <section class="wrap division phase3-band">
+      <div class="section-line"><h2>${t('Phase 3 & late-stage CDMO pipeline','三期临床与后期研发 CDMO 管线')}</h2>${link('/sourcing/phase-3-pipeline/',t('All 10 Phase 3 targets ›','查看全部 10 个三期靶点 ›'))}</div>
+      <p class="phase3-intro">${t('Reference molecules for lawful R&D evaluation, custom intermediate/RSM synthesis and CDMO process-development discussion. Not commercial stock; verify target-market patent eligibility.','面向合规研发评估、关键中间体/起始物料定制合成与 CDMO 工艺可行性探讨；非商业现货，立项前请核实目标市场专利边界。')}</p>
+      <div class="phase3-grid">${phase3Spot}</div>
     </section>
     <section class="obsidian-cdmo">
       <div class="wrap">

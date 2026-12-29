@@ -7,8 +7,9 @@ await p.route('**/*',async r=>{const u=new URL(r.request().url());if(u.hostname!
 await require('./brand-preview.cjs')(b,fileFor);
 await p.goto('https://lentotech.com/');
 await p.evaluate(()=>document.fonts.ready);
-assert.equal(await p.locator('.featured-molecule').count(),8);
-assert.equal(await p.locator('[data-product-count]').textContent(),'95');
+assert.equal(await p.locator('.featured-molecule').count(),9);
+assert.equal(await p.locator('.phase3-card').count(),4);
+assert.equal(await p.locator('[data-product-count]').textContent(),'105');
 // Rapid selection must not retain a previous molecule's image or RFQ parameters.
 await p.locator('[data-hero-mol="caspofungin-acetate"]').click();
 await p.locator('[data-hero-mol="budesonide"]').click();
@@ -69,7 +70,7 @@ await p.locator('#clear-product-filters').click();
 assert.equal(await p.locator('.lt-chip[data-val=""]').getAttribute('aria-pressed'),'true');
 assert.equal(await p.locator('[data-catalog-segment=""]').getAttribute('aria-pressed'),'true');
 assert.equal(await p.locator('.lt-search-clear').isVisible(),false);
-assert.equal(await p.locator('.catalog-card:visible').count(),95);
+assert.equal(await p.locator('.catalog-card:visible').count(),105);
 await p.goto('https://lentotech.com/');
 await p.keyboard.press('Control+k');
 await p.locator('#spotlight-query').fill('CAS 1397-89-3');
@@ -93,12 +94,12 @@ assert.equal(await p.locator('#requirement').inputValue(),'Synthetic draft only'
 assert.equal(await p.locator('#privacy-consent').isChecked(),false);
 assert.ok(!p.url().includes('Synthetic'));
 assert.equal(await p.evaluate(()=>sessionStorage.getItem('lentotech:locale-draft')),null);
-await p.goto('https://lentotech.com/products');assert.equal(await p.locator('.catalog-card').count(),95);assert.equal(await p.locator('#core-vertical').isVisible(),false);
+await p.goto('https://lentotech.com/products');assert.equal(await p.locator('.catalog-card').count(),105);assert.equal(await p.locator('#core-vertical').isVisible(),false);
 await p.locator('.lt-chip[data-val="Quinolones"]').click();assert.equal(await p.locator('.lt-chip[data-val="Quinolones"]').getAttribute('aria-pressed'),'true');assert.equal(await p.locator('#core-vertical').inputValue(),'Quinolones');
 assert.ok(await p.locator('.catalog-card:visible').filter({hasText:'Nemonoxacin malate hemihydrate'}).count());
 await p.locator('.lt-chip[data-val=""]').click();assert.equal(await p.locator('#product-type option').count(),3);assert.equal(await p.locator('#area-filter').isVisible(),false);assert.equal(await p.locator('#stage-filter').isVisible(),false);assert.equal(await p.locator('.catalog-card .identity-visual').count(),0);await p.locator('[data-catalog-view=table]').click();assert.ok(await p.locator('.catalog-grid.compact-view').count());await p.locator('[data-catalog-view=grid]').click();let buttons=p.locator('.catalog-card .quote-add');for(let i=0;i<10;i++)await buttons.nth(i).click();assert.equal(await p.locator('.catalog-card.is-chosen').count(),10);assert.equal(await buttons.nth(10).isDisabled(),true);
 await p.locator('.quote-bar a').click();await p.locator('.selected-materials > button').first().waitFor();assert.equal(await p.locator('.selected-materials > button').count(),10);await p.locator('.selected-materials > button').first().click();assert.equal(await p.locator('.selected-materials > button').count(),9);assert.ok((await p.locator('#requirement').inputValue()).includes('Requested products'));assert.equal(await p.locator('label.consent a').getAttribute('href'),'/privacy');await p.reload();await p.locator('.selected-materials > button').first().waitFor();assert.equal(await p.locator('.selected-materials > button').count(),9);await p.goto('https://lentotech.com/products');await p.locator('.catalog-card .quote-add').first().waitFor();assert.equal(await p.locator('.catalog-card.is-chosen').count(),9);
 await p.goto('https://lentotech.com/zh/supplier-partners?ref=LT-RFQ-ABC123');assert.equal(await p.locator('[name=type]').inputValue(),'Supplier offer');assert.equal(await p.locator('[name=reference]').inputValue(),'LT-RFQ-ABC123');await p.locator('#supplier-query').fill('Pneumocandin B0');assert.equal(await p.locator('.supplier-family:visible').count(),1);
 await p.goto('https://lentotech.com/quality/');assert.equal(await p.locator('.quality-responsibility article').count(),3);assert.ok(await p.locator('a[href*="lentotech-company-quality-overview-en.pdf"]').count()>0);assert.ok(await p.locator('.quality-matrix tbody tr').count()>=5);await p.goto('https://lentotech.com/products/amphotericin-b');assert.equal(await p.locator('.buyer-product-matrix tbody tr').count(),3);await p.goto('https://lentotech.com/services');assert.equal(await p.locator('.service-evidence-grid article').count(),4);for(const route of ['/zh/quality/','/zh/privacy','/zh/terms','/zh/procurement-demand','/zh/supplier-partners']){await p.goto('https://lentotech.com'+route);assert.equal(await p.locator('html').getAttribute('lang'),'zh-CN');assert.equal(await p.locator('footer a[href="/zh/privacy"]').count(),1);}
-assert.equal(errs.length,0,errs.join('\n'));console.log('PASS: 8 aligned materials, 4 specialties, exact CAS lookup and bilingual RFQ draft, 95 unified catalog cards, 10-item cart and removal, separate Chinese supplier intake, localized compliance routes, no runtime errors.');
+assert.equal(errs.length,0,errs.join('\n'));console.log('PASS: 9 aligned materials, 4 Phase 3 spotlights, 4 specialties, exact CAS lookup and bilingual RFQ draft, 105 unified catalog cards, 10-item cart and removal, separate Chinese supplier intake, localized compliance routes, no runtime errors.');
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

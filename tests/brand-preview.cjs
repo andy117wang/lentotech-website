@@ -74,6 +74,9 @@ module.exports = async function brandPreview(browser, fileFor, variant = 'B') {
   if (variant==='B') {
     await page.setViewportSize({width:390,height:844});
     await page.goto('https://lentotech.com/');
+    await page.locator('.hc-top').click();
+    await page.locator('[data-hero-mol="budesonide"]').click();
+    assert.equal(await page.locator('[data-hc-cas]').getAttribute('data-copy-val'),'51333-22-3');
     await page.locator('.selection-list .quote-add').first().click();
     await page.goto('https://lentotech.com/products');
     await page.locator('.catalog-card:has(a[href="/products/nystatin"]) .quote-add').first().click();

@@ -89,11 +89,11 @@ export function home(html, zh, all, focus, molecules, cnName) {
     if(record.cas!==cas||!identity||identity.formula!==formula||String(identity.molecularWeight)!==mw||svg!=='/molecules/'+identity.cid+'.svg')throw Error('Hero molecule identity mismatch: '+slug);
   }
   const m0 = heroMols[0];
-  const heroConsole = `<aside class="hero-console" data-hero-console aria-label="${t('Interactive molecular technical preview','交互式分子技术预览')}">
-    <div class="hc-top">
+  const heroConsole = `<details open class="hero-console" data-hero-console aria-label="${t('Interactive molecular technical preview','交互式分子技术预览')}">
+    <summary class="hc-top">
       <span class="hc-label">${t('Material reference','物料参考')}</span>
       <span class="hc-zone">${t('Structure & identity','结构与标识')}</span>
-    </div>
+    </summary>
     <div class="hc-tabs" role="tablist" aria-label="${t('Select molecule','切换核心分子')}">${heroMols.map(([slug, label, cas, formula, mw, svg, badge], idx) => {
       const pUrl = local('/products/' + slug);
       const product = {...all.get('/products/'+slug),...focus.get('/products/'+slug)};
@@ -113,11 +113,11 @@ export function home(html, zh, all, focus, molecules, cnName) {
       <a class="quiet-link" data-hc-view href="${escape(local('/products/'+m0[0]))}">${t('View material profile ›','查看物料档案 ›')}</a>
       <a class="hc-quote-pill" data-hc-quote href="${escape(local('/contact?product=Amphotericin+B&cas=1397-89-3&role=buy'))}">${t('Request quote','索取报价')}</a>
     </div>
-  </div></aside>`;
+  </div></details>`;
   const main = `<main id="main" class="sourcing-home">
     <section class="crystal" id="top" aria-labelledby="portal-title">
       <figure class="process-scene">
-        <img class="crystal-art" src="/lab-process-1040.webp" alt="${t('Illustration of a laboratory operator beside a bioreactor','实验人员与生物反应器示意图')}" width="1040" height="693" fetchpriority="high">
+        <img class="crystal-art" src="/lab-process-1040.webp" srcset="/lab-process-640.webp 640w, /lab-process-1040.webp 1040w" sizes="(max-width: 960px) 100vw, 55vw" alt="${t('Illustration of a laboratory operator beside a bioreactor','实验人员与生物反应器示意图')}" width="1040" height="693" fetchpriority="high">
         <figcaption>${t('Illustrative laboratory scene','实验室场景示意')}</figcaption>
       </figure>
       <div class="wrap hero-stage-grid">

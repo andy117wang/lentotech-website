@@ -11,6 +11,12 @@ export function home(html, zh, all, focus, molecules, cnName) {
     ['inhalation','inhalation-apis','Inhalation APIs','吸入用原料药','Micronized PSD (D10/D50/D90) & polymorph control','微粉化粒径分布（D10/D50/D90）与晶型控制'],
     ['quinolones','quinolone-apis','Quinolones','喹诺酮类','Chiral fluoroquinolone APIs & route intermediates','手性氟喹诺酮原料药与关键合成中间体']
   ];
+  const illustrations = {
+    fermentation: t('Bench bioreactor with a sparger','带曝气装置的实验室反应器'),
+    cephalosporins: t('Sample powder and laboratory glassware','粉末样品与实验玻璃器皿'),
+    inhalation: t('Powder sample in a metal dish','金属样品盘中的粉末'),
+    quinolones: t('Laboratory columns and sample vials','实验室色谱柱与样品瓶')
+  };
   const materials = [
     ['amphotericin-b',0,'Polyene antifungal API','多烯类抗真菌原料药'],
     ['caspofungin-acetate',0,'Echinocandin API · Acetate salt','棘白菌素原料药 · 醋酸盐'],
@@ -110,18 +116,15 @@ export function home(html, zh, all, focus, molecules, cnName) {
   </div></aside>`;
   const main = `<main id="main" class="sourcing-home">
     <section class="crystal" id="top" aria-labelledby="portal-title">
-      <img class="crystal-art" src="/hero-precision-stage.svg" alt="" width="1650" height="760" fetchpriority="high">
+      <figure class="process-scene">
+        <img class="crystal-art" src="/lab-process-1040.webp" alt="${t('Illustration of a laboratory operator beside a bioreactor','实验人员与生物反应器示意图')}" width="1040" height="693" fetchpriority="high">
+        <figcaption>${t('Illustrative laboratory scene','实验室场景示意')}</figcaption>
+      </figure>
       <div class="wrap hero-stage-grid">
         <div class="hero-copy">
           <p class="hero-kicker">${t('LentoTech · Shanghai, China','兰途科技 · 中国上海')}</p>
-          <h1 id="portal-title">${t('Source APIs and <br>intermediates <span class="hero-muted">in China.</span>','中国原料药与 <br><span class="hero-muted">中间体寻源</span>')}</h1>
+          <h1 id="portal-title">${t('Source APIs and <br>intermediates <span class="hero-muted">in China.</span>','中国原料药与<br><span class="hero-muted">中间体寻源</span>')}</h1>
           <p>${t('We match your specification to manufacturers in China and coordinate samples, quality documents and CDMO projects.','从规格和目标市场出发，对接国内生产商，协调样品、原厂质量文件与 CDMO 项目。')}</p>
-          <ul class="hero-trust-strip" aria-label="${t('Core capabilities and quality scope','核心能力与质量范围')}">
-            <li>${t('Fermentation & CDMO','发酵与 CDMO')}</li>
-            <li>${t('CoA · MOA · GMP','CoA · MOA · GMP')}</li>
-            <li>${t('DMF / CEP screening','DMF / CEP 核验')}</li>
-            <li>${t('ICH Q7 traceable','ICH Q7 可追溯')}</li>
-          </ul>
           <div class="lookup" id="api-panel">
       <form class="hero-search-form" action="${local('/products')}" method="get" role="search">
         <label class="sr-only" for="catalog-query">${t('Product name, CAS number, formula or CDMO service','产品名称、CAS 号、分子式或 CDMO')}</label>
@@ -133,21 +136,21 @@ export function home(html, zh, all, focus, molecules, cnName) {
           </div>
           <div class="hero-routes">
             <a href="${local('/products')}">${t('<span class="route-verb">Browse</span>','浏览')} <span data-product-count>${all.size}</span> ${t('materials','项物料')} ›</a>
-            ${link('/contact?topic=Supplier%20search',t('Not listed? ›','目录外寻源 ›'))}
-            ${link('/services',t('CDMO services ›','CDMO 服务 ›'))}
+            ${link('/contact?topic=Supplier%20search',t('Get a quote ›','提交询价 ›'))}
+            ${link('/services',t('CDMO ›','CDMO 服务 ›'))}
           </div>
         </div>
-        ${heroConsole}
       </div>
     </section>
     <section class="wrap division">
       <div class="section-line"><h2>${t('Sourcing specialties','重点寻源领域')}</h2>${link('/sourcing/',t('All specialties ›','查看全部领域 ›'))}</div>
-      <div class="disciplines">${platform.map(([file,path,en,cn,desc,detail]) => `<a class="discipline" href="${local('/sourcing/'+path+'/')}"><img src="/specialty-${file}.jpg" alt="${escape(t(en+' biochemistry laboratory visual',cn+' 生物化学实验室图'))}" loading="lazy" decoding="async" width="960" height="720"><div><h3>${escape(t(en,cn))} <span aria-hidden="true">›</span></h3><p>${escape(t(desc,detail))}</p></div></a>`).join('')}</div>
+      <div class="disciplines">${platform.map(([file,path,en,cn,desc,detail]) => `<a class="discipline" href="${local('/sourcing/'+path+'/')}"><img src="/specialty-${file}.jpg" alt="${escape(illustrations[file]+t(' (illustration)','（示意）'))}" loading="lazy" decoding="async" width="960" height="720"><div><h3>${escape(t(en,cn))} <span aria-hidden="true">›</span></h3><p>${escape(t(desc,detail))}</p></div></a>`).join('')}</div>
       <div class="other-paths">${link('/sourcing/cephalosporin-intermediates/',t('Cephalosporin intermediates ›','头孢中间体 ›'))}${link('/sourcing/pharmaceutical-intermediates/',t('Other key intermediates ›','其他关键中间体 ›'))}${link('/sourcing/cdmo/manufacturing-network/',t('China manufacturing network ›','中国合作制造网络 ›'))}</div>
     </section>
     <section class="wrap division">
       <div class="section-line"><h2>${t('Selected materials','精选物料')}</h2>${link('/products',t('Full catalog ›','完整产品目录 ›'))}</div>
       <div data-buyer-list class="selection-list">${rows}</div>
+      ${heroConsole}
     </section>
     <section class="obsidian-cdmo">
       <div class="wrap">

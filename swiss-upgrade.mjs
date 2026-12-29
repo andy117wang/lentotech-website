@@ -190,7 +190,7 @@ export async function upgrade({root,dist,activeProducts,publicFocus,focusIdentit
    return html;
  };
  let newsArchive=[],contentNews=[];try{newsArchive=JSON.parse(await readFile(join(root,'industry-news.json'),'utf8'))}catch{}try{contentNews=JSON.parse(await readFile(join(root,'content.json'),'utf8')).news||[]}catch{}
- let chatTag='<script defer src="/assistant/chat-widget.js"></script>';try{const chatBytes=await readFile(join(root,'assistant','chat-widget.js'));chatTag='<script defer src="/assistant/chat-widget.js?v='+createHash('sha256').update(chatBytes).digest('hex').slice(0,12)+'"></script>';}catch{}
+ let chatTag='<script defer src="/assistant/chat-widget.js"></script>';try{const chatBytes=await readFile(join(root,'assistant','chat-widget.js'));const chatFile='assets/js/chat-widget-'+createHash('sha256').update(chatBytes).digest('hex').slice(0,12)+'.js';await put(chatFile,chatBytes);chatTag='<script defer src="/'+chatFile+'"></script>';}catch{}
  // Match the stylesheet URL to its bytes so returning buyers cannot mix two deployments.
  const styles=fontCss+'\n'+flagshipCss;
  const cssRevision=createHash('sha256').update(styles).digest('hex').slice(0,12);

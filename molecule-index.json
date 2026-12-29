@@ -770,5 +770,95 @@
     "formula": "C10H19NO",
     "molecularWeight": "169.26",
     "identity": "reference structure; exact form and grade checked per batch"
+  },
+  "1400-61-9": {
+    "cid": 6433272,
+    "title": "Nystatin A1 (reference component)",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6433272",
+    "verified": "2026-12-29",
+    "identity": "reference-component",
+    "formula": "C47H75NO17",
+    "molecularWeight": "926.1"
+  },
+  "name:nystatin": {
+    "cid": 6433272,
+    "title": "Nystatin A1 (reference component)",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/6433272",
+    "verified": "2026-12-29",
+    "identity": "reference-component",
+    "formula": "C47H75NO17",
+    "molecularWeight": "926.1"
+  },
+  "183814-30-4": {
+    "cid": 9919001,
+    "title": "Formoterol fumarate dihydrate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/9919001",
+    "verified": "2026-12-29",
+    "identity": "CAS-reference",
+    "formula": "C42H56N4O14",
+    "molecularWeight": "840.9"
+  },
+  "name:formoterolfumaratedihydrate": {
+    "cid": 9919001,
+    "title": "Formoterol fumarate dihydrate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/9919001",
+    "verified": "2026-12-29",
+    "identity": "CAS-reference",
+    "formula": "C42H56N4O14",
+    "molecularWeight": "840.9"
+  },
+  "942195-55-3": {
+    "cid": 23582846,
+    "title": "Tegoprazan",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/23582846",
+    "verified": "2026-12-29",
+    "identity": "CAS-reference",
+    "formula": "C20H19F2N3O3",
+    "molecularWeight": "387.4"
+  },
+  "name:tegoprazanforma": {
+    "cid": 23582846,
+    "title": "Tegoprazan",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/23582846",
+    "verified": "2026-12-29",
+    "identity": "CAS-reference",
+    "formula": "C20H19F2N3O3",
+    "molecularWeight": "387.4"
+  },
+  "37413-91-5": {
+    "cid": 10926647,
+    "title": "21-Hydroxypregna-1,4,9(11),16-tetraene-3,20-dione 21-acetate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/10926647",
+    "verified": "2026-12-29",
+    "identity": "CAS-reference",
+    "formula": "C23H26O4",
+    "molecularWeight": "366.4"
+  },
+  "name:21hydroxypregna1491116tetraene320dione21acetate": {
+    "cid": 10926647,
+    "title": "21-Hydroxypregna-1,4,9(11),16-tetraene-3,20-dione 21-acetate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/10926647",
+    "verified": "2026-12-29",
+    "identity": "CAS-reference",
+    "formula": "C23H26O4",
+    "molecularWeight": "366.4"
+  },
+  "951313-26-1": {
+    "cid": 49863435,
+    "title": "Nemonoxacin malate (reference salt)",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/49863435",
+    "verified": "2026-12-29",
+    "identity": "salt-reference-only",
+    "formula": "C24H31N3O9",
+    "molecularWeight": "505.5"
+  },
+  "name:nemonoxacinmalatehemihydrate": {
+    "cid": 49863435,
+    "title": "Nemonoxacin malate (reference salt)",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/49863435",
+    "verified": "2026-12-29",
+    "identity": "salt-reference-only",
+    "formula": "C24H31N3O9",
+    "molecularWeight": "505.5"
   }
 }

@@ -176,7 +176,21 @@ export async function upgrade({root,dist,activeProducts,publicFocus,focusIdentit
  const cssName='assets/css/lentotech-v2-'+cssRevision+'.css';
  await put(cssName,styles);
  await put('assets/css/lentotech-v2.css',styles); // Existing HTML and bookmarks.
- const bundle=async html=>html.replace(/<link\s+rel="stylesheet"[^>]*>/gi,'').replace('</head>','<link rel="stylesheet" href="/'+cssName+'"></head>');
+ // Use immutable paths as well as keeping the stable files for older HTML.
+ // Some downstream caches serve stale JavaScript even when ?v= changes.
+ const scriptPaths=new Map();
+ for(const name of ['quote','apple-ux','newsroom']){
+   const bytes=await readFile(join(root,name+'.js'));
+   const version=createHash('sha256').update(bytes).digest('hex').slice(0,12);
+   const file='assets/js/'+name+'-'+version+'.js';
+   await put(file,bytes);
+   scriptPaths.set(name,'/'+file);
+ }
+ const bundle=html=>html
+   .replace(/(<script\b[^>]*\bsrc=")\/(quote|apple-ux|newsroom)\.js(?:\?v=[0-9a-f]+)?"/gi,
+     (_,prefix,name)=>prefix+scriptPaths.get(name.toLowerCase())+'"')
+   .replace(/<link\s+rel="stylesheet"[^>]*>/gi,'')
+   .replace('</head>','<link rel="stylesheet" href="/'+cssName+'"></head>');
  // Process canonical and legacy static pages uniformly. Do not touch the private admin app.
  const files=[];async function allHtml(d=''){for(const e of await readdir(join(dist,d),{withFileTypes:true})){const f=d?d+'/'+e.name:e.name;if(e.isDirectory()){if(!['uploads','molecules','assets'].includes(e.name))await allHtml(f)}else if(e.name.endsWith('.html')&&!e.name.startsWith('manage'))files.push(f)}}await allHtml();
  for(const file of files){let h=await read(file);let path='/'+file.replace(/index\.html$/,'').replace(/\.html$/,'');if(file==='index.html')path='/';if(path.startsWith('/sourcing/zh/'))path=newLink(path);h=replaceLinks(h);if(langRoute.has(path))h=canonical(h,path,langRoute.get(path),path.startsWith('/zh/'));h=h.replace(/Engineered for clarity\.|Structure reference pending|To be confirmed for your project|Discuss requirements with our team/g,'').replace(/<img\b[^>]*(?:lab-illustrative|vials-illustrative|sourcing-vials|editorial-vials)[^>]*>/gi,'');h=h.replace(/<span class="press-art">\s*<\/span>/g,'');if(!/^\/(?:zh\/)?news(?:[-/]|$)/.test(path))h=h.replace(/<meta (?:property="og:image"|name="twitter:image") content="[^"]*">/g,m=>m.replace(/content="[^"]*"/,'content="'+origin+'/brand-og.png"'));if(path.startsWith('/zh/')){h=absolute(h);h=h.replace(/(href|action)="(\/[^"?#]*)([?#][^"]*)?"/g,(m,attr,target,suffix='')=>{const localized=langRoute.get(target);return localized?.startsWith('/zh/')?attr+'="'+localized+suffix+'"':m});}

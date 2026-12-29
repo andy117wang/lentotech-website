@@ -9,6 +9,14 @@ const redirects=new Map(read(path.join(root,'_redirects')).trim().split('\n').ma
 const visible=h=>h.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<head\b[^>]*>[\s\S]*?<\/head>/gi,'').replace(/<[^>]*>/g,' ');
 assert.equal(new Set(sitemap).size,sitemap.length);
 const css=new Set(),failures=[],pageTitles=new Map();let en=0,cn=0,imgs=0,links=0;
+const versionedScripts=new Map();
+for(const name of ['quote','apple-ux','newsroom']){
+ const source=fs.readFileSync(name+'.js');
+ const hash=require('node:crypto').createHash('sha256').update(source).digest('hex').slice(0,12);
+ const url='/assets/js/'+name+'-'+hash+'.js';
+ for(const file of [url,name+'.js'])assert.deepEqual(fs.readFileSync(path.join(root,file)),source,file);
+ versionedScripts.set(name,url);
+}
 for(const u of sitemap){const route=new URL(u);const p=route.pathname,f=fileFor(p);if(!f){failures.push('missing route '+p);continue}const h=read(f);
  if(['/','/zh/','/products','/zh/products'].includes(p)){
    const isHome=p.endsWith('/');
@@ -27,6 +35,12 @@ for(const u of sitemap){const route=new URL(u);const p=route.pathname,f=fileFor(
      if(new Set(records.map(x=>x.path)).size!==95||records.some(x=>!fileFor(x.path)))failures.push('search coverage '+p);
      if(!h.includes('data-buyer-news><article>'))failures.push('missing news '+p);
    }
+ }
+ for(const [name,src] of versionedScripts){
+   const news=/^\/(?:zh\/)?news(?:$|-)/.test(p);
+   const expected=name==='newsroom'&&!news?0:1;
+   assert.equal(h.split('src="'+src+'"').length-1,expected,p+' '+src);
+   assert.ok(!h.includes('src="/'+name+'.js'),p+' unversioned '+name);
  }
  const c=[...h.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(x=>x[1]);if(c.length!==1||c[0]!==u)failures.push('canonical '+p+' '+c);
  const title=h.match(/<title>([^<]+)<\/title>/)?.[1]?.trim();

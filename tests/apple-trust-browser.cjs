@@ -4,6 +4,7 @@ const root=path.resolve('dist');
 const fileFor=p=>{const a=path.join(root,p==='/'?'index.html':p),v=[a,a+'.html',path.join(a,'index.html')];return v.find(f=>fs.existsSync(f)&&fs.statSync(f).isFile())};
 (async()=>{const b=await chromium.launch({channel:'chrome',headless:true});try{const p=await b.newPage({viewport:{width:1440,height:900}});let errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route('**/*',async r=>{const u=new URL(r.request().url());if(u.hostname!=='lentotech.com'||r.request().method()!=='GET')return r.abort();if(u.pathname==='/api/feedback')return r.fulfill({json:{available:false}});const f=fileFor(u.pathname);return f?r.fulfill({path:f}):r.fulfill({status:404,body:''})});
+await require('./brand-preview.cjs')(b,fileFor,'A');
 await p.goto('https://lentotech.com/');
 await p.evaluate(()=>document.fonts.ready);
 assert.equal(await p.locator('.featured-molecule').count(),8);

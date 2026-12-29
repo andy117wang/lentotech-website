@@ -1,0 +1,94 @@
+// Capture both languages on the local static build. Never send an inquiry.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+module.exports = async function brandPreview(browser, fileFor, variant = 'B') {
+  const dir = 'ui-preview/brand-' + variant;
+  fs.mkdirSync(dir, {recursive: true});
+  const rows = [], errors = [];
+  const page = await browser.newPage({reducedMotion: 'reduce'});
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route('**/*', r => {
+    const url = new URL(r.request().url());
+    if (url.hostname !== 'lentotech.com' || r.request().method() !== 'GET') return r.abort();
+    if (url.pathname === '/api/feedback') return r.fulfill({json:{available:false}});
+    const file = fileFor(url.pathname);
+    if (!file && r.request().resourceType() === 'font') errors.push(url.pathname);
+    return file ? r.fulfill({path:file}) : r.fulfill({status:404,body:''});
+  });
+  await page.addInitScript(() => {
+    window.vitals = {lcp:0,cls:0};
+    new PerformanceObserver(list => {
+      for (const item of list.getEntries()) window.vitals.lcp = item.startTime;
+    }).observe({type:'largest-contentful-paint',buffered:true});
+    new PerformanceObserver(list => {
+      for (const item of list.getEntries()) if (!item.hadRecentInput) window.vitals.cls += item.value;
+    }).observe({type:'layout-shift',buffered:true});
+  });
+  const sections = {hero:'.crystal',specialties:'.disciplines',materials:'.selection-list',
+    cdmo:'.obsidian-cdmo',quality:'.qualification',news:'.reports',contact:'#inquiry-form'};
+  for (const width of [1440,1280,768,390,360,320]) for (const lang of ['en','zh']) {
+    const base = 'https://lentotech.com/' + (lang === 'zh' ? 'zh/' : '');
+    const key = lang + '-' + width;
+    await page.setViewportSize({width,height:width <= 390 ? 800 : 900});
+    await page.goto(base);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(350);
+    const row = await page.evaluate(() => {
+      const rect = s => document.querySelector(s).getBoundingClientRect();
+      const styles = s => {
+        const {fontFamily,fontSize,fontWeight,lineHeight,color} = getComputedStyle(document.querySelector(s));
+        return {fontFamily,fontSize,fontWeight,lineHeight,color};
+      };
+      return {...window.vitals, height:document.documentElement.scrollHeight,hero:rect('.crystal').height,
+        search:rect('.lookup button').bottom,quote:rect('.hero-routes a[href*="contact"]').bottom,
+        cta:Math.min(...[...document.querySelectorAll('.hero-routes a,.lookup button')].map(n=>n.getBoundingClientRect().height)),
+        h1:styles('h1'),h2:styles('.section-line h2'),h3:styles('.discipline h3'),copy:styles('.hero-copy>p:last-of-type'),
+        fonts:[...document.fonts].filter(f=>f.status==='error').length,
+        montserrat:[...document.fonts].some(f=>f.family==='Montserrat'&&f.status==='loaded')};
+    });
+    rows.push({key,...row});
+    console.log(variant,key,JSON.stringify(row));
+    if (row.fonts || (variant==='B' && ((lang==='en' && !row.montserrat) || row.cta<44 || row.quote>700 || row.search>700))) errors.push(key+' CTA or font');
+    if (await page.locator('h1').count()!==1) errors.push(key+' H1');
+    const pdf = await page.locator('.qualification a[href$=".pdf"]').first().getAttribute('href');
+    assert.equal(fs.readFileSync(fileFor(pdf)).subarray(0,5).toString(),'%PDF-');
+    for (const [name,selector] of Object.entries(sections)) {
+      if (name==='contact') {
+        await page.goto(base+'contact');
+        await page.evaluate(()=>document.fonts.ready);
+      }
+      if (await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)) errors.push(key+' '+name+' overflow');
+      const shot = {path:path.join(dir,key+'-'+name+'.jpg'),quality:82,animations:'disabled'};
+      if (name==='hero') await page.screenshot(shot);
+      else {
+        const section=page.locator(selector);
+        await section.scrollIntoViewIfNeeded();
+        await section.evaluate(el=>Promise.all([...el.querySelectorAll('img')].map(i=>{i.loading='eager';return i.decode()})));
+        await section.screenshot(shot);
+      }
+    }
+  }
+  fs.writeFileSync(dir+'/metrics.json',JSON.stringify(rows,null,2));
+  if (variant==='B') {
+    await page.setViewportSize({width:390,height:844});
+    await page.goto('https://lentotech.com/');
+    await page.locator('.selection-list .quote-add').first().click();
+    await page.goto('https://lentotech.com/products');
+    await page.locator('.catalog-card:has(a[href="/products/nystatin"]) .quote-add').first().click();
+    const overlap = await page.evaluate(()=>{
+      const a=document.querySelector('.quote-bar').getBoundingClientRect();
+      const b=document.querySelector('#lt-chat-btn').getBoundingClientRect();
+      return a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top;
+    });
+    assert.equal(overlap,false,'Basket overlaps product finder');
+    await page.locator('.quote-bar a').click();
+    await page.locator('.selected-materials button').first().click();
+    await page.locator('.lt-undo button').click();
+    assert.equal(await page.locator('.selected-materials button').count(),2);
+  }
+  await page.close();
+  assert.deepEqual(errors,[]);
+  console.log('PASS',variant,'84 section captures, 12 bilingual layouts, checklist and font checks');
+};

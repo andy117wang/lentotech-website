@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-30",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "Jiangsu Hengrui Pharmaceuticals Co., Ltd. - 679790 - 12/15/2026",
+        "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/jiangsu-hengrui-pharmaceuticals-co-ltd-679790-12152026",
+        "date": "2026-12-28"
+      },
+      {
+        "source": "FDA",
+        "title": "Jiangsu Hengrui Pharmaceuticals Co., Ltd. - 679790 - 07/11/2024",
+        "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/jiangsu-hengrui-pharmaceuticals-co-ltd-679790-07112024",
+        "date": "2026-12-28"
+      }
+    ],
+    "publishedAt": "2026-12-30T00:45:35+08:00"
+  },
+  {
     "date": "2026-12-29",
     "stories": [
       {

@@ -72,7 +72,7 @@ const digestItems=digestArchive.map(({date,stories,headline,intro,buyerNote,publ
   const summary=intro || `${count} from ${new Intl.ListFormat('en').format(sources)}. Each link opens the original publication.`;
   return {id:'industry-brief-'+date,date,stories,title,summary,intro,buyerNote,publishedAt,modifiedAt,category:'Daily pharma news'};
 });
-const newsDate=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const newsDate=new Intl.DateTimeFormat('en-US',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 function newsTime(date){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||!Number.isFinite(Date.parse(date)))return '';
   return `<time datetime="${esc(date)}">${newsDate.format(new Date(date))}</time>`;
@@ -180,8 +180,8 @@ function renderNewsroom(){
       ${newsPicture(head,true)}
       <div class="press-copy"><p class="press-label">Latest industry brief</p>
         <h2 class="${head.title.length>64?'long-headline':''}">${esc(head.title)}</h2>
-        <p class="press-byline"><span>${esc(head.source)}</span> <span class="press-sep" aria-hidden="true">·</span> ${newsTime(head.date)}</p>
-        <span class="press-read">Read the ${newsTime(latest.date) ? newsDate.format(new Date(latest.date))+' ' : ''}brief</span> <span class="press-sep" aria-hidden="true">·</span> <span class="press-total">${count} ${count===1?'headline':'headlines'} · ${esc([...new Set(latest.stories.map(s=>s.source))].join(', '))}</span>
+        <p class="press-byline"><span>${esc(head.source)}</span> <span class="press-sep" aria-hidden="true">·</span> Published ${newsTime(head.date)}</p>
+        <span class="press-read">Edition: ${newsTime(latest.date) ? newsDate.format(new Date(latest.date)) : ''} brief</span> <span class="press-sep" aria-hidden="true">·</span> <span class="press-total">${count} ${count===1?'headline':'headlines'} · ${esc([...new Set(latest.stories.map(s=>s.source))].join(', '))}</span>
       </div></a></article>
     ${highlights?`<h2 class="press-section-title">More from this edition</h2><div class="press-tiles">${highlights}</div>`:''}
     ${latest.stories.length>4?`<div class="press-tail">${latest.stories.slice(4).map(s=>`<a class="press-row" href="${newsPath(latest)}#${storyId(s)}"><span>${kicker({category:s.source,date:s.date})}<strong>${esc(s.title)}</strong></span></a>`).join('')}</div>`:''}

@@ -15,7 +15,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
     ['amphotericin-b',0,'Polyene antifungal API','多烯类抗真菌原料药'],
     ['caspofungin-acetate',0,'Echinocandin API · Acetate salt','棘白菌素原料药 · 醋酸盐'],
     ['micafungin-sodium',0,'Echinocandin API · FR901379 Lineage','棘白菌素原料药 · FR901379 体系'],
-    ['anidulafungin',0,'Semi-Synthetic Echinocandin API','半合成棘白菌素原料药'],
+    ['anidulafungin',0,'Semi-synthetic Echinocandin API','半合成棘白菌素原料药'],
     ['nystatin',0,'Fermentation-derived polyene','发酵来源多烯类原料药'],
     ['7-aca',1,'Cephalosporin intermediate','头孢类中间体'],
     ['budesonide',2,'Inhalation Corticosteroid · Micronized','吸入糖皮质激素 · 微粉化控制'],
@@ -72,7 +72,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
   ];
   const heroMols = [
     ['amphotericin-b', t('Amphotericin B', '两性霉素 B'), '1397-89-3', 'C47H73NO17', '924.1', '/molecules/5280965.svg', t('Fermentation Polyene API', '发酵多烯原料药')],
-    ['caspofungin-acetate', t('Caspofungin acetate', '醋酸卡泊芬净'), '179463-17-3', 'C56H96N10O19', '1213.4', '/molecules/6850808.svg', t('Semi-Synthetic Echinocandin', '半合成棘白菌素')],
+    ['caspofungin-acetate', t('Caspofungin acetate', '醋酸卡泊芬净'), '179463-17-3', 'C56H96N10O19', '1213.4', '/molecules/6850808.svg', t('Semi-synthetic Echinocandin', '半合成棘白菌素')],
     ['budesonide', t('Budesonide', '布地奈德'), '51333-22-3', 'C25H34O6', '430.5', '/molecules/5281004.svg', t('Inhalation API', '吸入用原料药')],
     ['7-aca', '7-ACA', '957-68-6', 'C10H12N2O5S', '272.28', '/molecules/441328.svg', t('Core β-Lactam Nucleus', '头孢核心母核')]
   ];

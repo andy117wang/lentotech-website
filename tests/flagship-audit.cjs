@@ -8,7 +8,7 @@ const sitemap=[...read(path.join(root,'sitemap.xml')).matchAll(/<loc>([^<]+)<\/l
 const redirects=new Map(read(path.join(root,'_redirects')).trim().split('\n').map(x=>x.split(/\s+/)).filter(x=>x.length===3).map(x=>[x[0],x[1]]));
 const visible=h=>h.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script>|<style\b[^>]*>[\s\S]*?<\/style>|<head\b[^>]*>[\s\S]*?<\/head>/gi,'').replace(/<[^>]*>/g,' ');
 assert.equal(new Set(sitemap).size,sitemap.length);
-const css=new Set(),failures=[];let en=0,cn=0,imgs=0,links=0;
+const css=new Set(),failures=[],pageTitles=new Map();let en=0,cn=0,imgs=0,links=0;
 for(const u of sitemap){const route=new URL(u);const p=route.pathname,f=fileFor(p);if(!f){failures.push('missing route '+p);continue}const h=read(f);
  if(['/','/zh/','/products','/zh/products'].includes(p)){
    const isHome=p.endsWith('/');
@@ -28,8 +28,26 @@ for(const u of sitemap){const route=new URL(u);const p=route.pathname,f=fileFor(
    }
  }
  const c=[...h.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map(x=>x[1]);if(c.length!==1||c[0]!==u)failures.push('canonical '+p+' '+c);
+ const title=h.match(/<title>([^<]+)<\/title>/)?.[1]?.trim();
+ const description=h.match(/<meta name="description" content="([^"]+)"/)?.[1]?.trim();
+ if(!title||!description||/\b(?:undefined|null)\b/i.test(title+' '+description))failures.push('invalid metadata '+p);
+ if(pageTitles.has(title))failures.push('duplicate title '+pageTitles.get(title)+' and '+p);
+ pageTitles.set(title,p);
+ if(p.startsWith('/zh/')){
+   for(const [tag,expected] of [['og:title',title],['twitter:title',title],['og:description',description],['twitter:description',description]]){
+     const matches=h.split('"'+tag+'" content="'+expected+'"').length-1;
+     if(matches!==1)failures.push('localized '+tag+' '+p);
+   }
+ }
  const cssLinks=[...h.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(x=>x[1]);if(cssLinks.length!==1)failures.push('css '+p);cssLinks.forEach(x=>css.add(x));
- for(const x of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)){try{JSON.parse(x[1])}catch{failures.push('invalid JSON-LD '+p)}}
+ for(const x of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)){try{
+   const doc=JSON.parse(x[1]);
+   for(const item of doc['@graph']||[doc]){
+     if(p.startsWith('/zh/products/')&&item['@type']==='Product'&&/\bintermediate\b/i.test(item.category)&&!title?.includes('中间体寻源'))failures.push('incorrect intermediate title '+p);
+     if(!p.startsWith('/zh/')||!['WebPage','CollectionPage','AboutPage','ContactPage'].includes(item['@type']))continue;
+     if(item.url!==u||item.inLanguage!=='zh-CN'||(item['@id']&&!item['@id'].startsWith(u+'#')))failures.push('wrong Chinese page identity '+p);
+   }
+ }catch{failures.push('invalid JSON-LD '+p)}}
  if(/\b(?:SEO|GEO|Not supplied|To be confirmed|Illustrative image|72 catalog entries|LinkedIn|WhatsApp|Chemical identification panel)\b/i.test(visible(h)))failures.push('visible forbidden copy '+p);
  if(/<div class="swiss-top"\b/.test(h)||/\?lang=(?:ja|es|pt)"/.test(h))failures.push('legacy nav '+p);
  if(/^\/products\/[a-z0-9-]+$/.test(p)){en++;if(!h.includes('class="wrap product-detail"')||!h.includes('class="product-hero"')||!h.includes('class="lt-dossier"'))failures.push('template '+p)}

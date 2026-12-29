@@ -365,7 +365,12 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={},home=fal
   if(home){
     if(!lead)return html;
     const featured=`<article><a href="${E(lead.href)}"><time datetime="${E(latestEdition.date)}">${E(fmtDate(latestEdition.date,zh))}</time> <h3>${E(displayLead)}</h3></a></article>`;
-    return html.replace(/(<div data-buyer-news>)<article>[\s\S]*?<\/article>/,(_,tag)=>tag+featured);
+    const earlier=digestEditions.slice(1,3).map(ed=>{
+      const story=feedItems.find(x=>x.editionDate===ed.date&&x.cat!=='training'&&!x.eventDate);
+      return '<article><a href="'+E(story?.href||ed.slug)+'"><time datetime="'+E(ed.date)+'">'+E(fmtDate(ed.date,zh))+'</time> <h3>'+E(localizeTitle(story?.title||ed.headline))+'</h3></a></article>';
+    }).join('');
+    const more=earlier?'<details><summary>'+T(zh,'Earlier briefings','往期简报')+'</summary>'+earlier+'</details>':'';
+    return html.replace(/(<div data-buyer-news>)<article>[\s\S]*?<\/article>(?:<details>[\s\S]*?<\/details>)?/,(_,tag)=>tag+featured+more);
   }
   const thumb=item=>item.cover?`<figure class="source-cover lt-nr-thumb"><img src="${E(item.cover.url)}" alt="${E(item.cover.alt)}" width="640" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>${T(zh,'Image by ','图片来源 ')}<a href="${E(item.cover.href)}" target="_blank" rel="nofollow noopener noreferrer">${E(item.cover.source)}</a></figcaption></figure>`:'';
   const meta=item=>`<div class="nr-meta"><strong>${E(item.source)}</strong> <time datetime="${E(item.eventDate||item.date||item.collectedAt||item.editionDate)}">${E(dateMetaLabel(item,zh))}</time></div>`;

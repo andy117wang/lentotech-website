@@ -34,6 +34,8 @@ for(const u of sitemap){const route=new URL(u);const p=route.pathname,f=fileFor(
  if(!title||!description||/\b(?:undefined|null)\b/i.test(title+' '+description))failures.push('invalid metadata '+p);
  if(pageTitles.has(title))failures.push('duplicate title '+pageTitles.get(title)+' and '+p);
  pageTitles.set(title,p);
+ if(p==='/zh/products'&&/alt="[^"]*reference structure/i.test(h))failures.push('English structure alt in Chinese catalog');
+ if(p==='/products'&&/Potency-verified|Commercial MT|USP \/ EP \/ WHO/.test(h))failures.push('unsupported grade or scale claim');
  if(p.startsWith('/zh/')){
    for(const [tag,expected] of [['og:title',title],['twitter:title',title],['og:description',description],['twitter:description',description]]){
      const matches=h.split('"'+tag+'" content="'+expected+'"').length-1;

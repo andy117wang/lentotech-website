@@ -55,7 +55,12 @@
       "alias": "3-溴-2-氰基吡啶",
       "cas": "55758-02-6",
       "description": "Daraxonrasib (RMC-6236) intermediate series. Identity and specifications subject to confirmation.",
-      "image": "", "specification": "", "therapeuticArea": "", "developmentStage": "", "file": "", "publication": ""
+      "image": "",
+      "specification": "",
+      "therapeuticArea": "",
+      "developmentStage": "",
+      "file": "",
+      "publication": ""
     },
     {
       "id": "product-74",
@@ -65,7 +70,12 @@
       "alias": "3-溴-2-乙酰基吡啶",
       "cas": "111043-09-5",
       "description": "Daraxonrasib (RMC-6236) intermediate series. Identity and specifications subject to confirmation.",
-      "image": "", "specification": "", "therapeuticArea": "", "developmentStage": "", "file": "", "publication": ""
+      "image": "",
+      "specification": "",
+      "therapeuticArea": "",
+      "developmentStage": "",
+      "file": "",
+      "publication": ""
     },
     {
       "id": "product-75",
@@ -75,7 +85,12 @@
       "alias": "(S)-1-(3-溴吡啶-2-基)乙醇",
       "cas": "317845-81-1",
       "description": "Daraxonrasib (RMC-6236) intermediate series. Identity and specifications subject to confirmation.",
-      "image": "", "specification": "", "therapeuticArea": "", "developmentStage": "", "file": "", "publication": ""
+      "image": "",
+      "specification": "",
+      "therapeuticArea": "",
+      "developmentStage": "",
+      "file": "",
+      "publication": ""
     },
     {
       "id": "product-76",
@@ -85,7 +100,12 @@
       "alias": "(S)-3-溴-2-(1-甲氧基乙基)吡啶",
       "cas": "2641451-44-5",
       "description": "Daraxonrasib (RMC-6236) intermediate series. Identity and specifications subject to confirmation.",
-      "image": "", "specification": "", "therapeuticArea": "", "developmentStage": "", "file": "", "publication": ""
+      "image": "",
+      "specification": "",
+      "therapeuticArea": "",
+      "developmentStage": "",
+      "file": "",
+      "publication": ""
     },
     {
       "id": "product-77",
@@ -95,7 +115,12 @@
       "alias": "Daraxonrasib 吲哚酸中间体",
       "cas": "2641451-48-9",
       "description": "Daraxonrasib (RMC-6236) intermediate series. Confirm structure and project-specific specifications before use.",
-      "image": "", "specification": "", "therapeuticArea": "", "developmentStage": "", "file": "", "publication": ""
+      "image": "",
+      "specification": "",
+      "therapeuticArea": "",
+      "developmentStage": "",
+      "file": "",
+      "publication": ""
     },
     {
       "id": "product-78",
@@ -105,7 +130,12 @@
       "alias": "Daraxonrasib 溴代吲哚酸中间体",
       "cas": "2641451-49-0",
       "description": "Daraxonrasib (RMC-6236) intermediate series. Confirm structure and project-specific specifications before use.",
-      "image": "", "specification": "", "therapeuticArea": "", "developmentStage": "", "file": "", "publication": ""
+      "image": "",
+      "specification": "",
+      "therapeuticArea": "",
+      "developmentStage": "",
+      "file": "",
+      "publication": ""
     },
     {
       "id": "product-79",
@@ -115,7 +145,12 @@
       "alias": "Daraxonrasib 乙基化吲哚酸中间体",
       "cas": "2641451-51-4",
       "description": "Daraxonrasib (RMC-6236) intermediate series. Confirm structure and project-specific specifications before use.",
-      "image": "", "specification": "", "therapeuticArea": "", "developmentStage": "", "file": "", "publication": ""
+      "image": "",
+      "specification": "",
+      "therapeuticArea": "",
+      "developmentStage": "",
+      "file": "",
+      "publication": ""
     },
     {
       "id": "product-80",
@@ -125,7 +160,12 @@
       "alias": "Daraxonrasib 溴代吲哚醇中间体",
       "cas": "2641820-94-0",
       "description": "Daraxonrasib (RMC-6236) intermediate series. Confirm structure and project-specific specifications before use.",
-      "image": "", "specification": "", "therapeuticArea": "", "developmentStage": "", "file": "", "publication": ""
+      "image": "",
+      "specification": "",
+      "therapeuticArea": "",
+      "developmentStage": "",
+      "file": "",
+      "publication": ""
     },
     {
       "id": "product-81",
@@ -135,7 +175,12 @@
       "alias": "Daraxonrasib BPin 吡啶基-吲哚中间体",
       "cas": "3128541-39-6",
       "description": "Daraxonrasib (RMC-6236) intermediate series. Confirm structure and project-specific specifications before use.",
-      "image": "", "specification": "", "therapeuticArea": "", "developmentStage": "", "file": "", "publication": ""
+      "image": "",
+      "specification": "",
+      "therapeuticArea": "",
+      "developmentStage": "",
+      "file": "",
+      "publication": ""
     },
     {
       "id": "product-82",
@@ -228,7 +273,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "DL-乳酸伏硫西汀"
     },
     {
       "id": "product-6",
@@ -355,7 +401,7 @@
       "id": "product-14",
       "category": "API",
       "search": "vortioxetine hydrobromide（α） 960203-27-4 氢溴酸伏硫西汀 ",
-      "name": "Vortioxetine Hydrobromide（α）",
+      "name": "Vortioxetine Hydrobromide (Form α)",
       "alias": "氢溴酸伏硫西汀",
       "cas": "960203-27-4",
       "description": "",
@@ -364,7 +410,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "氢溴酸伏硫西汀（α晶型）"
     },
     {
       "id": "product-15",
@@ -409,7 +456,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "二丙酸倍氯米松"
     },
     {
       "id": "product-18",
@@ -462,7 +510,7 @@
       "category": "API",
       "search": "mometasone furoate 83919-23-7 糠酸莫米松无水物 ",
       "name": "Mometasone Furoate",
-      "alias": "糠酸莫米松无水物",
+      "alias": "糠酸莫米松",
       "cas": "83919-23-7",
       "description": "",
       "image": "",
@@ -470,7 +518,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "糠酸莫米松"
     },
     {
       "id": "product-22",
@@ -485,7 +534,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "糠酸莫米松一水物"
     },
     {
       "id": "product-23",
@@ -507,7 +557,7 @@
       "category": "API",
       "search": "formoterol fumarate dihydrate 183814-30-4 富马酸福莫特罗 ",
       "name": "Formoterol Fumarate Dihydrate",
-      "alias": "富马酸福莫特罗",
+      "alias": "富马酸福莫特罗二水合物; 富马酸福莫特罗",
       "cas": "183814-30-4",
       "description": "",
       "image": "",
@@ -515,7 +565,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "富马酸福莫特罗二水合物"
     },
     {
       "id": "product-25",
@@ -821,7 +872,7 @@
       "id": "product-45",
       "category": "API",
       "search": "tegoprazan（form a) 942195-55-3 替戈拉生 ",
-      "name": "Tegoprazan（Form A)",
+      "name": "Tegoprazan (Form A)",
       "alias": "替戈拉生",
       "cas": "942195-55-3",
       "description": "",
@@ -830,7 +881,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "替戈拉生（A晶型）"
     },
     {
       "id": "product-46",
@@ -866,9 +918,9 @@
     {
       "id": "product-48",
       "category": "API",
-      "search": "asundexian 2064121-65-7 阿松德昔安",
+      "search": "asundexian 2064121-65-7 阿舒克森 舒华博 fxia cardiovascular 心脑血管",
       "name": "Asundexian",
-      "alias": "阿松德昔安",
+      "alias": "阿舒克森; 舒华博; Asundexian",
       "cas": "2064121-65-7",
       "description": "",
       "image": "",
@@ -877,7 +929,8 @@
       "developmentStage": "",
       "file": "",
       "publication": "",
-      "formula": "C26H21ClF4N6O4"
+      "formula": "C26H21ClF4N6O4",
+      "zh": "阿舒克森"
     },
     {
       "id": "product-49",
@@ -892,14 +945,15 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "3-(4-氯-1,2,5-噻二唑-3-基)吡啶"
     },
     {
       "id": "product-50",
       "category": "Intermediate",
       "search": "3-(4-hexyloxy-1,2,5-thiadiazol-3-yl) pyridine 131987-69-4 3-(4-已氧基-1,2,5 -噻二唑-3-基) 吡啶 xanomeline tartrate",
       "name": "3-(4-Hexyloxy-1,2,5-Thiadiazol-3-Yl) Pyridine",
-      "alias": "3-(4-已氧基-1,2,5 -噻二唑-3-基) 吡啶",
+      "alias": "3-(4-己氧基-1,2,5-噻二唑-3-基)吡啶",
       "cas": "131987-69-4",
       "description": "Related API: Xanomeline Tartrate",
       "image": "",
@@ -907,7 +961,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "3-(4-己氧基-1,2,5-噻二唑-3-基)吡啶"
     },
     {
       "id": "product-51",
@@ -922,7 +977,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "3-(4-己氧基-1,2,5-噻二唑-3-基)-1-甲基吡啶鎓碘化物"
     },
     {
       "id": "product-52",
@@ -937,7 +993,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "5-甲氧基-1-[4-(三氟甲基)苯基]-1-戊酮"
     },
     {
       "id": "product-53",
@@ -952,7 +1009,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "2-氯乙胺盐酸盐"
     },
     {
       "id": "product-54",
@@ -967,7 +1025,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "7-甲氧基-1-萘满酮"
     },
     {
       "id": "product-55",
@@ -982,7 +1041,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "2-(7-甲氧基萘-1-基)乙腈"
     },
     {
       "id": "product-56",
@@ -997,7 +1057,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "2-(7-甲氧基萘-1-基)乙胺盐酸盐"
     },
     {
       "id": "product-57",
@@ -1012,7 +1073,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "4-氨基-2-甲氧基-5-乙巯基苯甲酸甲酯"
     },
     {
       "id": "product-58",
@@ -1027,14 +1089,15 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "4-氨基-2-甲氧基-5-乙基磺酰基苯甲酸甲酯"
     },
     {
       "id": "product-59",
       "category": "Intermediate",
       "search": "4-amino-5-(ethylsulfonyl)-2-methoxybenzoic acid 71675-87-1 4-氨基-2-甲氧基-5-乙巯基苯甲酸 amisulpride",
       "name": "4-Amino-5-(Ethylsulfonyl)-2-Methoxybenzoic Acid",
-      "alias": "4-氨基-2-甲氧基-5-乙巯基苯甲酸",
+      "alias": "4-氨基-5-(乙基磺酰基)-2-甲氧基苯甲酸",
       "cas": "71675-87-1",
       "description": "Related API: Amisulpride",
       "image": "",
@@ -1042,7 +1105,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "4-氨基-5-(乙基磺酰基)-2-甲氧基苯甲酸"
     },
     {
       "id": "product-60",
@@ -1057,7 +1121,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "2-(氨甲基)-1-乙基吡咯烷"
     },
     {
       "id": "product-61",
@@ -1065,14 +1130,15 @@
       "search": "21-hydroxypregna-1,4,9(11),16-tetraene-3,20-dione 21-acetate 37413-91-5 decortidiene 四烯醋酸酯 budesonide",
       "name": "21-Hydroxypregna-1,4,9(11),16-tetraene-3,20-dione 21-acetate",
       "cas": "37413-91-5",
-      "alias": "四烯醋酸酯; Decortidiene",
+      "alias": "21-羟基孕甾-1,4,9(11),16-四烯-3,20-二酮-21-乙酸酯; 四烯醋酸酯; Decortidiene",
       "description": "Steroid synthesis intermediate; related API: Budesonide.",
       "image": "",
       "specification": "",
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "21-羟基孕甾-1,4,9(11),16-四烯-3,20-二酮-21-乙酸酯"
     },
     {
       "id": "product-62",
@@ -1087,7 +1153,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "2-氯嘧啶"
     },
     {
       "id": "product-63",
@@ -1102,13 +1169,14 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "3,3-四亚甲基戊二酰亚胺"
     },
     {
       "id": "product-64",
       "category": "Intermediate",
       "search": "(3ar,4s,7r,7as)-hexahydro-1h-4,7-methanoisoindole-1,3(2h)-dione 14805-29-9 (3ar,4s,7r,7as) 4,7-亚甲基-1h-异吲哚-1,3(2h)-二酮 tandospirone citrate",
-      "name": "(3Ar,4S,7R,7As)-Hexahydro-1H-4,7-Methanoisoindole-1,3(2H)-Dione",
+      "name": "(3aR,4S,7R,7aS)-Hexahydro-1H-4,7-methanoisoindole-1,3(2H)-dione",
       "alias": "(3AR,4S,7R,7AS) 4,7-亚甲基-1H-异吲哚-1,3(2H)-二酮",
       "cas": "14805-29-9",
       "description": "Related API: Tandospirone Citrate",
@@ -1117,14 +1185,15 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "(3aR,4S,7R,7aS)-六氢-1H-4,7-亚甲基异吲哚-1,3(2H)-二酮"
     },
     {
       "id": "product-65",
       "category": "Intermediate",
       "search": "4-(4-(dimethylamino)-1-(4-fluorophenyl)-1-hydroxybutyl)-3-(hydroxymethyl)benzonitrile hydrobromide 103146-26-5 二醇氢溴酸盐 escitalopram oxalate",
       "name": "4-(4-(Dimethylamino)-1-(4-Fluorophenyl)-1-Hydroxybutyl)-3-(Hydroxymethyl)Benzonitrile Hydrobromide",
-      "alias": "二醇氢溴酸盐",
+      "alias": "西酞普兰二醇氢溴酸盐; 4-[4-(二甲氨基)-1-(4-氟苯基)-1-羟丁基]-3-(羟甲基)苯腈氢溴酸盐",
       "cas": "103146-26-5",
       "description": "Related API: Escitalopram Oxalate",
       "image": "",
@@ -1132,7 +1201,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "西酞普兰二醇氢溴酸盐"
     },
     {
       "id": "product-66",
@@ -1147,7 +1217,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "西酞普兰二醇盐酸盐"
     },
     {
       "id": "product-67",
@@ -1162,7 +1233,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "2-环戊基-2-羟基苯乙酸"
     },
     {
       "id": "product-68",
@@ -1177,7 +1249,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "1-甲基-3-羟基吡咯烷"
     },
     {
       "id": "product-69",
@@ -1192,7 +1265,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "5-硝基间苯二甲酸"
     },
     {
       "id": "product-70",
@@ -1207,7 +1281,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "N-异丙基去甲托品"
     },
     {
       "id": "product-71",
@@ -1222,7 +1297,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "(1R,5S)-3-乙基双环[3.2.0]庚-3-烯-6-酮"
     },
     {
       "id": "product-72",
@@ -1237,7 +1313,8 @@
       "therapeuticArea": "",
       "developmentStage": "",
       "file": "",
-      "publication": ""
+      "publication": "",
+      "zh": "去甲基托品醇"
     },
     {
       "id": "product-levofloxacin",

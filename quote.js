@@ -20,12 +20,19 @@
     } catch {}
     return map;
   };
-  const syncHeaderCount = (n) => {
+  const syncHeaderCount = (n, map) => {
     const zh = document.documentElement.lang.startsWith('zh');
+    const base = zh ? '/zh/contact' : '/contact';
+    let href = base;
+    if (n > 0 && map?.size) {
+      const p = new URLSearchParams();
+      for (const v of map.values()) p.append('item', v);
+      href = base + '?' + p;
+    }
     const qLink = document.querySelector('.editorial-quote');
-    if (qLink) qLink.textContent = n > 0 ? (zh ? `询价 (${n})` : `Inquiry (${n})`) : (zh ? '提交询价' : 'Request quote');
+    if (qLink) { qLink.textContent = n > 0 ? (zh ? `询价 (${n})` : `Inquiry (${n})`) : (zh ? '提交询价' : 'Request quote'); qLink.setAttribute('href', href); }
     const mLink = document.querySelector('.mobile-inquiry-link');
-    if (mLink) mLink.textContent = n > 0 ? (zh ? `询价 (${n})` : `Inquiry (${n})`) : (zh ? '提交询价' : 'Request quote');
+    if (mLink) { mLink.textContent = n > 0 ? (zh ? `询价 (${n})` : `Inquiry (${n})`) : (zh ? '提交询价' : 'Request quote'); mLink.setAttribute('href', href); }
   };
   const grid = document.querySelector('.catalog-grid,[data-buyer-list]');
   const detailAdd = document.querySelector('[data-detail-add]');
@@ -70,7 +77,7 @@
       const params = new URLSearchParams();
       for (const value of chosen.values()) params.append('item', value);
       review.href = (document.documentElement.lang.startsWith('zh')?'/zh/contact?':'/contact?') + params;
-      syncHeaderCount(chosen.size);
+      syncHeaderCount(chosen.size, chosen);
     }
     if (grid) for (const card of grid.querySelectorAll('.catalog-card,.featured-molecule')) {
       const name = card.querySelector('h2 a,h3 a')?.textContent.trim();
@@ -112,21 +119,33 @@
     restore();
     window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
   } else {
-    syncHeaderCount(readStore().size);
+    const st = readStore();
+    syncHeaderCount(st.size, st);
   }
 
   const form = document.querySelector('#inquiry-form');
   if (!form) return;
-  const items = new URLSearchParams(location.search).getAll('item').slice(0, 10)
-    .map(item => item.replace(/[\r\n]/g, ' ').trim().slice(0, 200)).filter(Boolean);
+  const cleanItem = item => String(item || '').replace(/[\r\n]/g, ' ').trim().slice(0, 200);
+  const urlItems = new URLSearchParams(location.search).getAll('item').slice(0, 10).map(cleanItem).filter(Boolean);
+  const storedMap = readStore();
+  const items = urlItems.length ? urlItems : [...storedMap.values()].map(cleanItem).filter(Boolean).slice(0, 10);
   if (items.length) {
     const field = form.elements.requirement;
+    const prodField = form.elements.product;
     const list=document.createElement('div');list.className='selected-materials';
-    const picked=[...items];const prefix=words()[4]+'\n';let old='';let lastRemoved=null,undoTimer=null;
+    const picked=[...new Set(items)];const prefix=words()[4]+'\n';let old='';let lastRemoved=null,undoTimer=null;
     const zh=document.documentElement.lang.startsWith('zh');
+    const stripCode = v => v.replace(/\s*·\s*PRO-[a-f0-9]{12}$/i,'');
+    if (prodField && !prodField.value && picked.length === 1) prodField.value = stripCode(picked[0]).slice(0, 180);
     function syncUrl(){
+      const map = new Map();
+      const saved = readStore();
+      for (const v of picked) {
+        const match = [...saved.entries()].find(([, val]) => cleanItem(val) === v);
+        map.set(match ? match[0] : 'cas:' + (v.match(/\d{2,7}-\d{2}-\d/)?.[0] || '0'), v);
+      }
       try{const next=new URL(location.href);next.searchParams.delete('item');for(const v of picked)next.searchParams.append('item',v);history.replaceState(null,'',next);}catch{}
-      syncHeaderCount(picked.length);
+      syncHeaderCount(picked.length, map);
     }
     function present(){
       list.replaceChildren();

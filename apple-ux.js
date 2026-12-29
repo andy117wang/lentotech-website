@@ -216,10 +216,9 @@
           <p class="qv-inn" data-qv-inn hidden></p>
           <button type="button" class="qv-cas" data-qv-cas></button>
           <p class="qv-desc" data-qv-desc></p>
-          <div class="qv-badges">
+          <div class="qv-badges" data-qv-badges>
             <span>${t('CoA & MOA Coordination','原厂 CoA / MOA 协调')}</span>
-            <span>${t('GMP / DMF / CEP Scope Review','GMP / DMF / CEP 核验')}</span>
-            <span>${t('ICH Q7 Traceable Origin','ICH Q7 原厂可追溯')}</span>
+            <span>${t('Post-NDA Site Verification','NDA 后实地 / 视频核验')}</span>
           </div>
           <div class="qv-actions">
             <a class="button" data-qv-quote href="/contact">${t('Request quote','索取报价')}</a>
@@ -276,6 +275,8 @@
       const casMatch=(casEl?.textContent||'').match(casRe);
       if(casMatch){qvCas.hidden=false;qvCas.dataset.copyVal=casMatch[1];qvCas.textContent='CAS '+casMatch[1]}else{qvCas.hidden=true}
       qvDesc.textContent=desc?.textContent?.trim()||'';
+      const qvBadges=qv.querySelector('[data-qv-badges]');
+      if(qvBadges){const isInt=card.dataset.kind==='Intermediate';qvBadges.replaceChildren(...(isInt?[t('Original Batch COA','原厂批次 COA'),t('Route & Impurity Spec','工艺路线与杂质核对'),t('NDA Site Visit Available','支持 NDA 后实地核验')]:[t('CoA & MOA Coordination','原厂 CoA / MOA 协调'),t('GMP / DMF / CEP by Project','GMP / DMF / CEP 按项目核验'),t('NDA Site Visit Available','支持 NDA 后实地核验')]).map(lbl=>{const sp=document.createElement('span');sp.textContent=lbl;return sp}));}
       qvQuote.href=quote?.getAttribute('href')||(zh?'/zh/contact':'/contact');
       qvDetail.href=titleLink?.getAttribute('href')||(zh?'/zh/products':'/products');
       qvVisual.replaceChildren();

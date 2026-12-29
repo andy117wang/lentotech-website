@@ -123,7 +123,14 @@
     const matches=rankProducts(index,query);
     if(intentQuery(query).hasIntent||(!matches.length&&intent)){renderIntent(query,intent||{});return}
     const status=el('div','matcher-status');status.append(el('strong','',String(matches.length)),el('span','',matches.length===1 ? tr('matcherSingle','catalog match') : tr('matcherResults','catalog matches')));panel.append(status);
-    if(!matches.length){const empty=el('div','matcher-empty');empty.append(el('p','',tr('matcherNoMatch','No catalog match found. We can review your requirement without claiming supply.')),link(tr('matcherRequest','Send a sourcing request ↗'),withCAS(requestURL(query),query),'matcher-request'));panel.append(empty);return}
+    if(!matches.length){
+      const zh=document.documentElement?.lang?.startsWith('zh');
+      const edit=(a,b)=>{if(Math.abs(a.length-b.length)>2)return 9;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<m)m=c[j]}if(m>2)return 9;p=c}return p[b.length]};
+      const dym=index.map(item=>({item,d:Math.min(edit(key,compact(item.name)),...String(item.name).split(/\s+/).filter(w=>w.length>=4).map(w=>edit(key,compact(w))))})).filter(x=>x.d<=2).sort((a,b)=>a.d-b.d).slice(0,2);
+      const empty=el('div','matcher-empty');
+      if(dym.length){const hint=el('p','',zh?'您是否要找：':'Did you mean: ');for(const {item} of dym){const b=el('button','matcher-example',(zh&&item.zh?item.zh:item.name));b.type='button';b.onclick=()=>{input.value=zh&&item.zh?item.zh:item.name;render();input.focus()};hint.append(b)}empty.append(hint)}
+      empty.append(el('p','',tr('matcherNoMatch','No catalog match found. We can review your requirement without claiming supply.')),link(tr('matcherRequest','Send a sourcing request ↗'),withCAS(requestURL(query),query),'matcher-request'));panel.append(empty);return
+    }
     const grid=el('div','matcher-results-list');
     for(const {item,reason} of matches.slice(0,3)){
       const row=el('article','matcher-result');const main=el('div','matcher-result-main');const label=el('span','matcher-match-label',tr(reason,({matchCAS:'Exact CAS',matchName:'Exact product name',matchAlias:'Exact synonym',matchFormula:'Exact formula',matchPartial:'Name / synonym match'})[reason]));

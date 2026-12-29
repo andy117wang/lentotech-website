@@ -131,7 +131,7 @@ function graph(h,path,record,m,zh,all,focus){const nodes=[];h=h.replace(/<script
  return h.replace('</head>','<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[...unique.values()]}).replace(/</g,'\\u003c')+'</script></head>');
 }
 const headlines={'FDA · Prescription Drug User Fee Amendments':'FDA：处方药用户付费法案相关动态','BioSpace · FDA rejects Camurus, Hansa approval filings over manufacturing issues':'BioSpace：FDA 因制造问题拒绝 Camurus、Hansa 的审批申请','PR Newswire · Asymchem reports pre-approval inspection at Tianjin 3 API plant':'PR Newswire：凯莱英报告天津第三原料药工厂获批前检查动态'};
-const newsCN={
+export const newsCN={
  'Innovent Announces NMPA Acceptance of a New Drug Application for Efdamrofusp Alfa (VEGFR/CR1), a First-in-class Bispecific Antibody for nAMD':'信达生物宣布 NMPA 受理 Efdamrofusp Alfa（VEGFR/CR1）用于 nAMD 的新药申请',
  'PR Newswire · Innovent Announces NMPA Acceptance of a New Drug Application for Efdamrofusp Alfa (VEGFR/CR1), a First-in-class Bispecific Antibody for nAMD':'PR Newswire：信达生物宣布 NMPA 受理 Efdamrofusp Alfa（VEGFR/CR1）用于 nAMD 的新药申请',
  'CDER Small Business and Industry Assistance (SBIA) Learn':'FDA CDER 中小企业与产业援助学习资源',

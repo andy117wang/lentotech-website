@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="Biopharma supply chain and CDMO briefing card">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#e2e8f0"/></linearGradient>
+    <pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#0f172a" stroke-opacity=".05" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#g)"/>
+  <g stroke="#0369a1" stroke-opacity=".22" stroke-width="2" fill="none">
+    <polygon points="500,82 546,108 546,162 500,188 454,162 454,108"/>
+    <polygon points="546,162 592,188 592,242 546,268 500,242 500,188"/>
+    <circle cx="500" cy="82" r="5" fill="#0f766e" fill-opacity=".35"/>
+    <circle cx="546" cy="268" r="5" fill="#0369a1" fill-opacity=".35"/>
+  </g>
+  <rect x="40" y="42" width="110" height="4" rx="2" fill="#0369a1"/>
+  <text x="40" y="102" fill="#0f766e" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="16" font-weight="600" letter-spacing="2.2">SUPPLY CHAIN · SOURCE BRIEF</text>
+  <text x="40" y="176" fill="#0f172a" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif" font-size="44" font-weight="700" letter-spacing="-1.2">API &amp; CDMO</text>
+  <text x="40" y="220" fill="#475569" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif" font-size="22" font-weight="400">Manufacturing &amp; Market Signals</text>
+  <text x="40" y="314" fill="#64748b" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14" letter-spacing="1.2">LENTOTECH SUPPLY INTELLIGENCE</text>
+</svg>

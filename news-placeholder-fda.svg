@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="FDA regulatory briefing card">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#0c4a6e"/></linearGradient>
+    <pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#g)"/>
+  <rect x="40" y="42" width="110" height="4" rx="2" fill="#38bdf8"/>
+  <text x="40" y="102" fill="#bae6fd" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="16" font-weight="600" letter-spacing="2.4">US REGULATION · SOURCE BRIEF</text>
+  <text x="40" y="186" fill="#ffffff" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif" font-size="68" font-weight="700" letter-spacing="-2">FDA</text>
+  <text x="40" y="232" fill="#cbd5e1" font-family="Inter,-apple-system,BlinkMacSystemFont,sans-serif" font-size="22" font-weight="400">Approvals, Guidance &amp; Inspections</text>
+  <text x="40" y="314" fill="#94a3b8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14" letter-spacing="1.2">LENTOTECH REGULATORY INTELLIGENCE</text>
+</svg>

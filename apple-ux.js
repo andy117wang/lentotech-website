@@ -160,7 +160,7 @@
       });
       const syncChips=()=>chipBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.val===verticalSelect.value)));
       verticalSelect.addEventListener('change',syncChips);
-      window.addEventListener('popstate',()=>setTimeout(syncChips,20));
+      document.addEventListener('catalog:filters',syncChips);
       filterRow.after(chipBar);
       const originalLabel=verticalSelect.closest('label');
       if(originalLabel)originalLabel.hidden=true;
@@ -187,6 +187,7 @@
         searchInput.focus();
       });
       searchInput.addEventListener('input',()=>{clearBtn.hidden=!searchInput.value});
+      document.addEventListener('catalog:filters',()=>{clearBtn.hidden=!searchInput.value});
       wrap.append(clearBtn);
     }
 

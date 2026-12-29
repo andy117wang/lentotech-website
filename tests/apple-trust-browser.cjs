@@ -26,6 +26,41 @@ await p.waitForFunction(()=>[...document.querySelectorAll('.discipline img,.crys
 assert.ok(await p.locator('[data-buyer-news] time').count()>0);
 const aligned=await p.locator('.featured-molecule .card-quote').evaluateAll(links=>new Set(links.map(x=>Math.round(x.getBoundingClientRect().left))).size);
 assert.equal(aligned,1);
+// The search must be reachable before the long product preview, even on a phone.
+await p.setViewportSize({width:390,height:844});
+await p.goto('https://lentotech.com/zh/');
+const box=await p.locator('#catalog-query').boundingBox();
+assert.ok(box&&box.y>0&&box.y+box.height<720,JSON.stringify(box));
+await p.locator('#catalog-query').fill('COA DMF 1397-89-3');
+await p.locator('#sourcing-results a[href*="intent=documents"]').first().click();
+await p.waitForURL('**/zh/contact?**');
+assert.equal(await p.locator('#brief-product').inputValue(),'Amphotericin B · CAS 1397-89-3');
+assert.equal(await p.locator('#brief-documents').inputValue(),'COA, DMF');
+await p.locator('a[data-static-lang=en]').click();
+await p.waitForURL('**/contact?**');
+assert.equal(await p.locator('#brief-documents').inputValue(),'COA, DMF');
+assert.equal(await p.locator('.quote-docs button[aria-pressed=true]').count(),2);
+await p.goto('https://lentotech.com/products');
+const term=p.locator('#product-search');
+for(const q of ['CAS No. 1397-89-3','1397893','CAS 号：１３９７‑８９‑３','Amphotericin B']){
+  await term.fill(q);
+  assert.equal(await p.locator('.catalog-card:visible').count(),1,q);
+  assert.equal(await p.locator('.catalog-card:visible h2 a').textContent(),'Amphotericin B',q);
+  assert.equal(await p.locator('#scope-search-results a[href$="/products/amphotericin-b"]').count(),0);
+}
+await p.locator('.lt-chip[data-val="Quinolones"]').click();
+await p.locator('[data-catalog-segment="API"]').click();
+await p.locator('#clear-product-filters').click();
+assert.equal(await p.locator('.lt-chip[data-val=""]').getAttribute('aria-pressed'),'true');
+assert.equal(await p.locator('[data-catalog-segment=""]').getAttribute('aria-pressed'),'true');
+assert.equal(await p.locator('.lt-search-clear').isVisible(),false);
+assert.equal(await p.locator('.catalog-card:visible').count(),95);
+await p.goto('https://lentotech.com/');
+await p.keyboard.press('Control+k');
+await p.locator('#spotlight-query').fill('CAS 1397-89-3');
+await p.locator('#global-spotlight a[href="/products/amphotericin-b"]').waitFor({timeout:8000});
+await p.keyboard.press('Escape');
+await p.setViewportSize({width:1440,height:900});
 await p.locator('#catalog-query').fill('1397-89-3');
 await p.locator('#catalog-query').press('Enter');
 await p.waitForURL('**/products/amphotericin-b?source=cas-lookup');

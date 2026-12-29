@@ -259,7 +259,7 @@ const sourceDirectory=[
   ['PR Newswire','https://www.prnewswire.com/news-releases/health-latest-news/','Company announcements','企业公告']
 ];
 
-export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
+export function renderNewsroomV2(html,path,archive,contentNews,zhMap={},home=false){
   const zh=path.startsWith('/zh/');
   const pdf=zh?'/uploads/public-guides/lentotech-buyer-qualification-zh.pdf':'/uploads/public-guides/lentotech-buyer-qualification-en.pdf';
   const guideHref='/news-editorial-cdmo-guide';
@@ -319,6 +319,7 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
       });
     }
   }
+  digestEditions.sort((a,b)=>b.date.localeCompare(a.date));
   const latestEdition=digestEditions[0];
   // Lead with current reporting from this edition.
   const lead=feedItems.find(x=>latestEdition&&x.editionDate===latestEdition.date&&x.cat!=='training'&&!x.eventDate);
@@ -346,6 +347,11 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
   const displayLead=lead?.title==='Innovent Announces NMPA Acceptance of a New Drug Application for Efdamrofusp Alfa (VEGFR/CR1), a First-in-class Bispecific Antibody for nAMD'
     ?T(zh,'NMPA accepts Innovent’s application for efdamrofusp alfa in nAMD','NMPA 受理信达生物 Efdamrofusp Alfa 治疗 nAMD 的新药申请')
     :leadTitle;
+  if(home){
+    if(!lead)return html;
+    const featured=`<article><a href="${E(lead.href)}"><time datetime="${E(latestEdition.date)}">${E(fmtDate(latestEdition.date,zh))}</time> <h3>${E(displayLead)}</h3></a></article>`;
+    return html.replace(/(<div data-buyer-news>)<article>[\s\S]*?<\/article>/,(_,tag)=>tag+featured);
+  }
   const thumb=item=>item.cover?`<figure class="source-cover lt-nr-thumb"><img src="${E(item.cover.url)}" alt="${E(item.cover.alt)}" width="640" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>${T(zh,'Image by ','图片来源 ')}<a href="${E(item.cover.href)}" target="_blank" rel="nofollow noopener noreferrer">${E(item.cover.source)}</a></figcaption></figure>`:'';
   const meta=item=>`<div class="nr-meta"><strong>${E(item.source)}</strong> <time datetime="${E(item.eventDate||item.date||item.collectedAt||item.editionDate)}">${E(dateMetaLabel(item,zh))}</time></div>`;
   const hero=lead?`<article class="press-feature nr-lead">

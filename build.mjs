@@ -86,12 +86,16 @@ const digestMarkup=stories=>[...new Set(stories.map(item=>item.source))].map(nam
     </div></li>`
   ).join('')}</ul></section>`;
 }).join('');
+for(const n of digestItems){
+  if(n.date==='2026-12-29'&&n.stories?.some(s=>s.url?.endsWith('/warning-letters/tramotabs-wwwtramotabscom-741633-12112026')))n.title='FDA warning letter to Tramotabs and other regulatory updates';
+}
 const newsItems=[...(content.news||[]),...digestItems].filter(x=>x.title).sort((a,b)=>(b.pinned==='yes')-(a.pinned==='yes')||String(b.date||'').localeCompare(String(a.date||'')));
 const unsafeRetail=/dose4cure|vietnamus\.store|communitymedstore|usapainreliefstore|online pharmacy|illegal online|unapproved online|\bwww\.[^ ]+|\.store\b/i;
 const relevantManufacturing=/\b(?:api|apis|cdmo|cmo|gmp|cgmp|dmf|cep|cmc|manufactur\w*|ferment\w*|purification|supply chain|supply-chain|quality control|quality assurance|site inspection|drug shortages?|drug substance|drug product|active pharmaceutical|regulatory guidance|framework|process validation|process development|containment|technology transfer|user fee amendments|formulation|molecular glue partnership|drug application|PDUFA|GDUFA|CHMP|CDER|pharmaceutical legislation|rare disease drug|antimicrobial|biopharma|biotechs|Phase 3|ADC trials|investment trends|rebounding markets)\b|原料药|制剂|发酵|生产|供应链|质量|药品监管/i;
 const cleanHeadline=t=>String(t||'').replace(/\s+-\s+\d{5,8}\s+-\s+\d{1,2}\/\d{1,2}\/\d{4}\s*$/,'').replace(/https?:\/\/[^\s]+/g,'').replace(/\s{2,}/g,' ').trim();
-const editorialNews=newsItems.map(n=>{if(!n.stories)return unsafeRetail.test(n.title)?null:n;const stories=n.stories.filter(v=>!unsafeRetail.test(v.title)&&relevantManufacturing.test([v.title,v.summary].filter(Boolean).join(' '))).map(v=>({...v,title:cleanHeadline(v.title)}));if(!stories.length)return null;return {...n,stories,title:stories.length===n.stories.length&&!unsafeRetail.test(n.title)?cleanHeadline(n.title):stories[0].title};}).filter(Boolean);
-const sourcingIndex=activeProducts.map(x=>({name:String(x.name||''),cas:String(x.cas||''),alias:String(x.alias||''),formula:String(x.formula||x.molecularFormula||''),category:String(x.category||'Other'),path:semanticPath(x),inquiry:'/contact?product='+encodeURIComponent(x.name)+(x.tradeCode?'&trade_code='+encodeURIComponent(x.tradeCode):''),specification:!!String(x.specification||'').trim(),documentation:!!String(x.documentation||'').trim()}));
+const editorialNews=newsItems.map(n=>{
+if(!n.stories)return unsafeRetail.test(n.title)?null:n;const stories=n.stories.filter(v=>!unsafeRetail.test(v.title)&&relevantManufacturing.test([v.title,v.summary].filter(Boolean).join(' '))).map(v=>({...v,title:cleanHeadline(v.title)}));if(!stories.length)return null;return {...n,stories,title:stories.length===n.stories.length&&!unsafeRetail.test(n.title)?cleanHeadline(n.title):stories[0].title};}).filter(Boolean);
+const sourcingIndex=activeProducts.map(x=>({name:String(x.name||''),cas:String(x.cas||''),alias:String(x.alias||''),formula:String(x.formula||x.molecularFormula||''),category:x.developmentStage==='R&D'?'Research':String(x.category||'Other'),path:semanticPath(x),inquiry:(x.developmentStage==='R&D'?'/contact?topic=CDMO+project&source=phase3-pipeline&cas='+encodeURIComponent(x.cas)+'&product=':'/contact?product=')+encodeURIComponent(x.name)+(x.tradeCode?'&trade_code='+encodeURIComponent(x.tradeCode):''),specification:!!String(x.specification||'').trim(),documentation:!!String(x.documentation||'').trim()}));
 const sourcingJSON=JSON.stringify(sourcingIndex).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
 const newsPath=x=>'news-'+String(x.id||createHash('sha256').update(x.title).digest('hex').slice(0,16)).replace(/[^a-z0-9-]/gi,'').toLowerCase()+'.html';
 // Derive public material scope from the already-approved procurement page; never from private leads.
@@ -402,7 +406,7 @@ function enhancePublicPage(html,file){
   if(file==='news.html'||article?.stories||file==='index.html'){
     html=html.replace('</head>',`<link rel="alternate" type="application/rss+xml" title="LentoTech daily pharma news" href="${origin}/news.xml"></head>`);
   }
-  if(article?.publishedAt) html=setMeta(html,'property','article:published_time',article.publishedAt);
+  if(article&&page.datePublished) html=setMeta(html,'property','article:published_time',page.datePublished);
   if(article?.modifiedAt?.includes('T')) html=setMeta(html,'property','article:modified_time',article.modifiedAt);
   html=setMeta(html,'name','twitter:title',title);
   html=setMeta(html,'name','twitter:description',description);

@@ -22,10 +22,25 @@ export async function onRequestPost({request,env}){
   if(!input||typeof input!=='object'||Array.isArray(input))return json({error:'Invalid request'},400);
   const name=limit(input.name,120),email=limit(input.email,254),type=limit(input.type,80),message=limit(input.message,3000),challenge=limit(input.challenge,2048);
   if(!name||!email||!message||!challenge||!/^\S+@\S+\.\S+$/.test(email))return json({error:'Please complete the required fields'},400);
+  if(input.consent!=='accepted-v2026-12-29')return json({error:'Confirm the privacy notice before sending'},400);
+  if(input.message.trim().length>3000)return json({error:'Message too long'},400);
   const result=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:challenge})});
   if(!result.ok)return json({error:'Verification unavailable'},503);
   const verdict=await result.json();if(!verdict.success||verdict.hostname!==new URL(request.url).hostname)return json({error:'Verification failed'},403);
-  const id=crypto.randomUUID();const ref='LT-'+id.slice(0,8).toUpperCase();await env.FEEDBACK_DB.prepare("INSERT INTO feedback (id,name,email,type,message,status) VALUES (?,?,?,?,?,'new')").bind(id,name,email,type,message).run();return json({ok:true,ref},201);
+  // A retry after an interrupted response gets the same receipt. A changed
+  // payload or a new submission has its own identity. Never persist the token.
+  let id=crypto.randomUUID();
+  if(typeof input.requestId==='string'&&/^[a-f0-9-]{36}$/i.test(input.requestId)){
+    const key=JSON.stringify([input.requestId,name,email,type,message,input.consent]);
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
+    const hex=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
+    id=[hex.slice(0,8),hex.slice(8,12),'4'+hex.slice(13,16),'a'+hex.slice(17,20),hex.slice(20,32)].join('-');
+  }
+  const receipt='LT-'+id.slice(0,8).toUpperCase();
+  const recorded=message+'\n[Privacy notice '+input.consent+' · '+new Date().toISOString()+']';
+  const resultWrite=await env.FEEDBACK_DB.prepare("INSERT INTO feedback (id,name,email,type,message,status) VALUES (?,?,?,?,?,'new') ON CONFLICT(id) DO NOTHING").bind(id,name,email,type,recorded).run();
+  if(resultWrite?.success===false)return json({error:'Storage unavailable'},503);
+  return json({ok:true,ref:receipt},201);
 }
 export async function onRequestPatch({request,env}){
   if(!env.FEEDBACK_DB)return json({error:'Feedback service unavailable'},503);

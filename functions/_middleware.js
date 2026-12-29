@@ -24,7 +24,7 @@ export async function onRequest(context){
   }
   const response=await context.next();
   const headers=new Headers(response.headers);
-  if(url.hostname.endsWith('.pages.dev')||url.pathname.startsWith('/manage')||(/^\/supplier-partners(?:\.html)?\/?$/.test(url.pathname)&&url.searchParams.has('ref'))||response.status===404){
+  if(url.hostname.endsWith('.pages.dev')||url.pathname.startsWith('/manage')||(/^\/(?:zh\/)?supplier-partners(?:\.html)?\/?$/.test(url.pathname)&&url.searchParams.has('ref'))||response.status===404){
     headers.set('X-Robots-Tag','noindex, nofollow');
   }else if(url.hostname==='lentotech.com'||url.hostname==='www.lentotech.com'){
     // Cloudflare may supply the preview-wide header before this middleware.

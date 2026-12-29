@@ -1,6 +1,7 @@
 (() => {
   if (window.__ltQuoteReady) return;
   window.__ltQuoteReady = true;
+  if (/^\/(?:zh\/)?supplier-partners(?:\.html)?\/?$/.test(location.pathname||'')) return;
   const labels = {
     en: ['Add to inquiry','Selected','Review inquiry','Clear','Requested products','Prepare email','Select up to 10 products'],
     zh: ['加入询价','已选择','核对询价','清空','询价产品','准备邮件','最多选择 10 个产品'],
@@ -82,7 +83,7 @@
     if (grid) for (const card of grid.querySelectorAll('.catalog-card,.featured-molecule')) {
       const name = card.querySelector('h2 a,h3 a')?.textContent.trim();
       const actions = card.querySelector('.card-actions,.molecule-bottom');
-      if (!name || !actions) continue;
+      if (!name || !actions || card.dataset.stage==='R&D') continue;
       const code = new URL(actions.querySelector('.inquire,.card-quote').href).searchParams.get('trade_code');
       const value = [name, card.querySelector('.cas,.cas-tag')?.textContent.trim(), code].filter(Boolean).join(' · ');
       const button = document.createElement('button');
@@ -128,15 +129,14 @@
   const cleanItem = item => String(item || '').replace(/[\r\n]/g, ' ').trim().slice(0, 200);
   const urlItems = new URLSearchParams(location.search).getAll('item').slice(0, 10).map(cleanItem).filter(Boolean);
   const storedMap = readStore();
-  const items = urlItems.length ? urlItems : [...storedMap.values()].map(cleanItem).filter(Boolean).slice(0, 10);
+  const direct = ['product','topic','source','intent'].some(key=>new URLSearchParams(location.search).has(key));
+  const items = direct ? [] : urlItems.length ? urlItems : [...storedMap.values()].map(cleanItem).filter(Boolean).slice(0, 10);
   if (items.length) {
     const field = form.elements.requirement;
-    const prodField = form.elements.product;
     const list=document.createElement('div');list.className='selected-materials';
     const picked=[...new Set(items)];const prefix=words()[4]+'\n';let old='';let lastRemoved=null,undoTimer=null;
     const zh=document.documentElement.lang.startsWith('zh');
     const stripCode = v => v.replace(/\s*·\s*PRO-[a-f0-9]{12}$/i,'');
-    if (prodField && !prodField.value && picked.length === 1) prodField.value = stripCode(picked[0]).slice(0, 180);
     function syncUrl(){
       const map = new Map();
       const saved = readStore();
@@ -180,7 +180,7 @@
       old=picked.length?prefix+picked.join('\n')+'\n\n':'';field.value=old+rest;list.hidden=!picked.length&&!lastRemoved;
       field.dispatchEvent(new Event('input',{bubbles:true}));
     }
-    form.prepend(list);present();form.addEventListener("reset",()=>{picked.length=0;lastRemoved=null;clearTimeout(undoTimer);queueMicrotask(()=>{old="";present()})});
+    form.prepend(list);present();form.addEventListener("reset",()=>{picked.length=0;lastRemoved=null;clearTimeout(undoTimer);queueMicrotask(()=>{old="";syncUrl();present()})});
   }
   const docs = form.elements.documents;
   if (new URLSearchParams(location.search).get('intent') === 'documents') {

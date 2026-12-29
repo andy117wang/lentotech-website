@@ -27,7 +27,7 @@ test('buyer and supplier referral is preserved on both online and email routes, 
    location:{pathname:supplier?'/supplier-partners':'/contact',search:supplier?'?ref=LT-RFQ-ABC123&product=Pneumocandin%20B0':'?source=procurement-demand&role=buy&product=Pneumocandin%20B0',href:''},URLSearchParams,
    FormData:class{get(k){return {name:'QA',email:'qa@example.invalid',type:type.value,product:product.value,reference:reference.value,site:'Factory A',price:'100 USD/kg FOB',lead:'4 weeks',requirement:'Project details'}[k]}},
    window:{turnstile:{render:()=>1,getResponse:()=> 'synthetic',reset(){}}},
-   fetch:async(path,opts)=>{if(path.includes('config'))return {ok:online,json:async()=>({available:true,siteKey:'synthetic'})};post=JSON.parse(opts.body);return {ok:true}}
+   fetch:async(path,opts)=>{if(path.includes('config'))return {ok:online,json:async()=>({available:true,siteKey:'synthetic'})};post=JSON.parse(opts.body);return {ok:true,json:async()=>({ok:true,ref:'LT-12345678'})}}
   };
   vm.runInNewContext(script,context);await new Promise(r=>setImmediate(r));await submit({preventDefault(){}});
   assert.equal(type.value,supplier?'Supplier offer':'Product sourcing');

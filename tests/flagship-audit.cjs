@@ -52,8 +52,8 @@ for(const u of sitemap){const route=new URL(u);const p=route.pathname,f=fileFor(
  if(/\b(?:SEO|GEO|Not supplied|To be confirmed|Illustrative image|72 catalog entries|LinkedIn|WhatsApp|Chemical identification panel)\b/i.test(visible(h)))failures.push('visible forbidden copy '+p);
  if(/(?:PR Newswire|BioSpace|FDA|EMA|NMPA)(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b|brief\d+ headline|andintermediates/i.test(visible(h)))failures.push('glued copy '+p);
  if(/<div class="swiss-top"\b/.test(h)||/\?lang=(?:ja|es|pt)"/.test(h))failures.push('legacy nav '+p);
- if(/^\/products\/[a-z0-9-]+$/.test(p)){en++;if(!h.includes('class="wrap product-detail"')||!h.includes('class="detail-tds-layout"')||!h.includes('class="tds-sticky-card"')||!h.includes('class="lt-dossier"')||!h.includes('intent=documents&amp;docs=COA'))failures.push('template '+p)}
- if(/^\/zh\/products\/[a-z0-9-]+$/.test(p)){cn++;if(!h.includes('class="wrap product-detail"')||!h.includes('class="detail-tds-layout"')||!h.includes('class="tds-sticky-card"')||!h.includes('class="lt-dossier"')||!h.includes('intent=documents&amp;docs=COA'))failures.push('template '+p)}
+ if(/^\/products\/[a-z0-9-]+$/.test(p)){en++;if(!h.includes('class="wrap product-detail"')||!h.includes('class="detail-tds-layout"')||!h.includes('class="tds-sticky-card"')||!h.includes('class="lt-dossier"')||!(h.includes('intent=documents&amp;docs=COA')||h.includes('topic=CDMO+project&amp;source=phase3-pipeline')))failures.push('template '+p)}
+ if(/^\/zh\/products\/[a-z0-9-]+$/.test(p)){cn++;if(!h.includes('class="wrap product-detail"')||!h.includes('class="detail-tds-layout"')||!h.includes('class="tds-sticky-card"')||!h.includes('class="lt-dossier"')||!(h.includes('intent=documents&amp;docs=COA')||h.includes('topic=CDMO+project&amp;source=phase3-pipeline')))failures.push('template '+p)}
  for(const x of h.matchAll(/<a\b[^>]+href="([^"]+)"/gi)){const v=x[1].replace(/&amp;/g,'&');let a;try{a=new URL(v,u)}catch{continue}if(a.origin!==host||a.pathname===p)continue;links++;if(!fileFor(a.pathname)&&!redirects.has(a.pathname)&&!a.pathname.startsWith('/api/'))failures.push('missing link '+p+' -> '+a.pathname)}
  for(const x of h.matchAll(/<script\b[^>]+src="([^"]+)"|<link\b[^>]*rel="(?:shortcut )?icon"[^>]*href="([^"]+)"/gi)){let v;try{v=new URL(x[1]||x[2],u)}catch{continue}if(v.origin!==host)continue;if(!fileFor(v.pathname))failures.push('missing executable/icon asset '+p+' -> '+v.pathname)}
  for(const x of h.matchAll(/<img\b[^>]+src="([^"]+)"/gi)){let v;try{v=new URL(x[1],u)}catch{continue}if(v.origin!==host)continue;imgs++;if(!fileFor(v.pathname))failures.push('missing image '+p+' -> '+v.pathname)}
@@ -86,3 +86,31 @@ assert.deepEqual([...css],[versioned]);
 assert.ok(fs.readFileSync(path.join(root,versioned)).equals(stable),'Published stylesheet must match its version');
 assert.equal(en,cn);assert.ok(en>=94);assert.ok(fs.statSync('lentotech-v2.css').size<35000);for(const pref of ['','zh/']){const h=read(path.join(root,pref,'products.html'));assert.equal((h.match(/<article class="catalog-card/g)||[]).length,en);assert.doesNotMatch(h,/identity-placeholder/)}
 assert.deepEqual([...new Set(failures)],[]);console.log('PASS '+sitemap.length+' canonical routes, '+en+' bilingual product profiles each, '+links+' links, '+imgs+' image references, one stylesheet and no visitor SEO/GEO display.');
+
+for(const prefix of ['','zh/']){
+ const catalog=read(path.join(root,prefix,'products.html'));
+ const cards=[...catalog.matchAll(/<article class="catalog-card[^>]*>[\s\S]*?<\/article>/g)];
+ assert.equal(cards.length,en);
+ for(const [card] of cards){
+   const [,target,label]=card.match(/<h2><a[^>]*href="([^"]+)"[^>]*>([^<]+)/);
+   const detail=read(fileFor(target));
+   if(prefix){
+     assert.equal(detail.match(/<h1[^>]*>([^<]+)/)[1].trim(),label.trim(),target);
+     assert.ok(detail.match(/<title>([^<]+)<\/title>/)[1].includes(label.trim()),target+' title');
+   }
+   if(card.includes('data-kind="Research"')){
+     assert.match(card,/topic=CDMO\+project/);
+     assert.match(detail,/topic=CDMO\+project/);
+     assert.doesNotMatch(detail,/commercial quote|data-detail-add|Phase 3 API|三期临床原料药/);
+   }
+ }
+ const home=read(path.join(root,prefix,'index.html')),news=read(path.join(root,prefix,'news.html'));
+ const latest=news.match(/class="nr-edition" datetime="([^"]+)"/)?.[1];
+ if(latest)assert.ok(home.includes('data-buyer-news><article><a href="/news-industry-brief-'+latest));
+ for(const page of ['contact','supplier-partners']){
+   const form=read(path.join(root,prefix,page+'.html')).match(/<form id="inquiry-form"[\s\S]*?<\/form>/)[0];
+   assert.match(form,/method="post" action="\/api\/feedback"/);
+   assert.match(form,/<button[^>]*type="submit"[^>]*disabled/);
+   assert.match(form,/name="consent" value="accepted-v2026-12-29"/);
+ }
+}

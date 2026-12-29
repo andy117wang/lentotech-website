@@ -1,6 +1,7 @@
 (() => {
   if (window.__ltQuoteReady) return;
   window.__ltQuoteReady = true;
+  if (/^\/(?:zh\/)?supplier-partners(?:\.html)?\/?$/.test(location.pathname||'')) return;
   const labels = {
     en: ['Add to inquiry','Selected','Review inquiry','Clear','Requested products','Prepare email','Select up to 10 products'],
     zh: ['加入询价','已选择','核对询价','清空','询价产品','准备邮件','最多选择 10 个产品'],
@@ -82,7 +83,7 @@
     if (grid) for (const card of grid.querySelectorAll('.catalog-card,.featured-molecule')) {
       const name = card.querySelector('h2 a,h3 a')?.textContent.trim();
       const actions = card.querySelector('.card-actions,.molecule-bottom');
-      if (!name || !actions) continue;
+      if (!name || !actions || card.dataset.stage==='R&D') continue;
       const code = new URL(actions.querySelector('.inquire,.card-quote').href).searchParams.get('trade_code');
       const value = [name, card.querySelector('.cas,.cas-tag')?.textContent.trim(), code].filter(Boolean).join(' · ');
       const button = document.createElement('button');
@@ -128,21 +129,30 @@
   const cleanItem = item => String(item || '').replace(/[\r\n]/g, ' ').trim().slice(0, 200);
   const urlItems = new URLSearchParams(location.search).getAll('item').slice(0, 10).map(cleanItem).filter(Boolean);
   const storedMap = readStore();
-  const items = urlItems.length ? urlItems : [...storedMap.values()].map(cleanItem).filter(Boolean).slice(0, 10);
+  const direct = ['product','topic','source','intent'].some(key=>new URLSearchParams(location.search).has(key));
+  const items = direct ? [] : urlItems.length ? urlItems : [...storedMap.values()].map(cleanItem).filter(Boolean).slice(0, 10);
   if (items.length) {
     const field = form.elements.requirement;
-    const prodField = form.elements.product;
+    const product=form.elements.product;
+    let trackedProduct='';
+    const selection=document.createElement('input');
+    selection.type='hidden';selection.name='selectedProducts';form.append(selection);
+    const marker=form.querySelector('label[for="requirement"] .req');
+    function updateRequired(){
+      field.required=!selection.value&&!product?.value.trim();
+      if(marker)marker.hidden=!field.required;
+    }
+    product?.addEventListener('input',updateRequired);
     const list=document.createElement('div');list.className='selected-materials';
-    const picked=[...new Set(items)];const prefix=words()[4]+'\n';let old='';let lastRemoved=null,undoTimer=null;
+    const picked=[...new Set(items)];const prefix=words()[4]+'\n';let lastRemoved=null,undoTimer=null;
     const zh=document.documentElement.lang.startsWith('zh');
     const stripCode = v => v.replace(/\s*·\s*PRO-[a-f0-9]{12}$/i,'');
-    if (prodField && !prodField.value && picked.length === 1) prodField.value = stripCode(picked[0]).slice(0, 180);
     function syncUrl(){
       const map = new Map();
       const saved = readStore();
       for (const v of picked) {
         const match = [...saved.entries()].find(([, val]) => cleanItem(val) === v);
-        map.set(match ? match[0] : 'cas:' + (v.match(/\d{2,7}-\d{2}-\d/)?.[0] || '0'), v);
+        map.set(match ? match[0] : 'item:' + map.size, v);
       }
       try{const next=new URL(location.href);next.searchParams.delete('item');for(const v of picked)next.searchParams.append('item',v);history.replaceState(null,'',next);}catch{}
       syncHeaderCount(picked.length, map);
@@ -176,11 +186,17 @@
         };
         u.append(msg,ub);list.append(u);
       }
-      const rest=old&&field.value.startsWith(old)?field.value.slice(old.length):field.value;
-      old=picked.length?prefix+picked.join('\n')+'\n\n':'';field.value=old+rest;list.hidden=!picked.length&&!lastRemoved;
-      field.dispatchEvent(new Event('input',{bubbles:true}));
+      // Only manage what we filled. A buyer can enter a separate specification.
+      if(product&&product.value===trackedProduct){
+        trackedProduct=picked.length===1?stripCode(picked[0]).slice(0,180):'';
+        product.value=trackedProduct;
+        product.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+      selection.value=picked.length>1?prefix+picked.join('\n'):'';
+      list.hidden=!picked.length&&!lastRemoved;
+      updateRequired();
     }
-    form.prepend(list);present();form.addEventListener("reset",()=>{picked.length=0;lastRemoved=null;clearTimeout(undoTimer);queueMicrotask(()=>{old="";present()})});
+    form.prepend(list);present();form.addEventListener("reset",()=>{picked.length=0;lastRemoved=null;clearTimeout(undoTimer);queueMicrotask(()=>{trackedProduct="";syncUrl();present()})});
   }
   const docs = form.elements.documents;
   if (new URLSearchParams(location.search).get('intent') === 'documents') {

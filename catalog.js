@@ -1,10 +1,10 @@
 (()=>{
   const search=document.getElementById('product-search'),type=document.getElementById('product-type'),area=document.getElementById('product-area'),stage=document.getElementById('product-stage'),count=document.getElementById('product-count'),empty=document.getElementById('no-results');
   let cards=[...document.querySelectorAll('.catalog-card')];
-  function addOptions(select,attribute,container){const values=[...new Set(cards.map(card=>card.dataset[attribute]).filter(Boolean))].sort();for(const value of values){if(![...select.options].some(option=>option.value===value)){const option=document.createElement('option');option.value=value;option.textContent=document.documentElement?.lang?.startsWith('zh')?({'API':'原料药','Intermediate':'医药中间体','Anti-infective':'抗感染','Cardiovascular':'心脑血管','Respiratory':'呼吸系统','Central nervous system':'中枢神经系统','Commercial':'商业化','Development':'研发','Phase 3':'三期临床'}[value]||value):value;select.append(option)}}if(container)container.hidden=!values.length}
+  function addOptions(select,attribute,container){const values=[...new Set(cards.map(card=>card.dataset[attribute]).filter(Boolean))].sort();for(const value of values){if(![...select.options].some(option=>option.value===value)){const option=document.createElement('option');option.value=value;option.textContent=document.documentElement?.lang?.startsWith('zh')?({'API':'原料药','Intermediate':'医药中间体','Anti-infective':'抗感染','Cardiovascular':'心脑血管','Respiratory':'呼吸系统','Central nervous system':'中枢神经系统','Commercial':'商业化','Development':'研发','Research':'研发档案','R&D':'研发'}[value]||value):value;select.append(option)}}if(container)container.hidden=!values.length}
   addOptions(type,'kind');addOptions(area,'area',document.getElementById('area-filter'));addOptions(stage,'stage',document.getElementById('stage-filter'));
   const vertical=document.getElementById('core-vertical');const controls={q:search,type,area,stage,...(vertical?{vertical}:{})};
-  function classify(){for(const c of cards){if(c.dataset.vertical)continue;const s=c.dataset.search||'';c.dataset.vertical=c.dataset.stage==='Phase 3'?'Phase 3 Pipeline':/floxacin|quinolone/.test(s)?'Quinolones':/ceph|cef[a-z]|7-aca|7-adca|7-acca/.test(s)?'Cephalosporins':/inhalation|budesonide|fluticasone|formoterol|tiotropium|glycopyrronium|beclomethasone|mometasone|indacaterol|ipratropium|levalbuterol|revefenacin|umeclidinium|vilanterol|ensifentrine/.test(s)?'Inhalation APIs':/fermentation|amphotericin|nystatin|caspofungin|micafungin|anidulafungin|rifamycin|daptomycin/.test(s)?'Fermentation APIs':c.dataset.kind==='Intermediate'?'Key Intermediates':'Extended Catalog'}}classify();
+  function classify(){for(const c of cards){if(c.dataset.vertical)continue;const s=c.dataset.search||'';c.dataset.vertical=c.dataset.stage==='R&D'?'Research':/floxacin|quinolone/.test(s)?'Quinolones':/ceph|cef[a-z]|7-aca|7-adca|7-acca/.test(s)?'Cephalosporins':/inhalation|budesonide|fluticasone|formoterol|tiotropium|glycopyrronium|beclomethasone|mometasone|indacaterol|ipratropium|levalbuterol|revefenacin|umeclidinium|vilanterol|ensifentrine/.test(s)?'Inhalation APIs':/fermentation|amphotericin|nystatin|caspofungin|micafungin|anidulafungin|rifamycin|daptomycin/.test(s)?'Fermentation APIs':c.dataset.kind==='Intermediate'?'Key Intermediates':'Extended Catalog'}}classify();
   // Search identifiers independently of presentation, labels and typographic hyphens.
   const clean=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[‐‑‒–—−]/g,'-').trim();
   const identifier=value=>{
@@ -65,7 +65,7 @@
     if(found.length){const h=document.createElement('p');h.textContent=zh?'匹配的寻源资料（不代表确认供货）':'Matching sourcing profiles (availability subject to confirmation)';scopeResult.append(h);const links=document.createElement('div');links.className='home-focus-links';for(const x of found){const a=document.createElement('a');a.href=zh&&x.zhPath?x.zhPath:x.path;a.textContent=(zh&&x.zh?x.zh:x.name)+(x.cas?' · CAS '+x.cas:'');links.append(a)}scopeResult.append(links)}
     return found.length;
   }
-  function readLocation(){const params=new URLSearchParams(location.search);for(const [key,control] of Object.entries(controls))control.value=params.get(key)||''}
+  function readLocation(){const params=new URLSearchParams(location.search);for(const [key,control] of Object.entries(controls))control.value=params.get(key)==='Phase 3 Pipeline'&&key==='vertical'?'Research':params.get(key)||''}
   function update(writeUrl=false){
     const q=clean(search.value),digits=identifier(q),term=compact(q),seen=new Set();
     let n=0;
@@ -84,7 +84,7 @@
         if(path)seen.add(path.replace(/^\/zh\//,'/'));
       }
     }
-    const tr=(key,fallback)=>typeof window.lentoTranslate==='function'?window.lentoTranslate(key,fallback):fallback;count.textContent=document.documentElement?.lang?.startsWith('zh')?n+' 项物料':n+' '+tr(n===1?'catalogCountOne':'catalogCountMany',n===1?'product':'products');const scopeCount=showScope(q,seen);empty.hidden=n!==0||scopeCount>0;
+    const tr=(key,fallback)=>typeof window.lentoTranslate==='function'?window.lentoTranslate(key,fallback):fallback;count.textContent=document.documentElement?.lang?.startsWith('zh')?n+' 项物料':n+' '+tr(n===1?'catalogCountOne':'catalogCountMany',n===1?'product':'products');const scopeCount=showScope(q,seen);if(scopeCount)count.textContent+=document.documentElement?.lang?.startsWith('zh')?' · '+scopeCount+' 项扩展档案':' · '+scopeCount+' additional profiles';empty.hidden=n!==0||scopeCount>0;
     let dym=empty.querySelector?.('.lt-dym');
     if(!empty.hidden&&typeof document.createElement==='function'&&typeof empty.prepend==='function'){
       const alts=suggest(q);

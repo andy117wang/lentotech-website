@@ -49,8 +49,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
     const title = story.match(/<h3\b[^>]*>([\s\S]+?)<\/h3>/)?.[1];
     return href && time && title ? {href, time, title} : null;
   }).filter(Boolean);
-  const relevant = rawStories.filter(s => /\b(?:FDA|EMA|NMPA|GMP|API|CDMO|manufacturing|inspection|quality|supply|generic|cephalosporin|fermentation|inhalation|drug|pharma)\b/i.test(s.title) && !/\b(?:M&amp;A|M&A|biotechs closed|laid off|laying off|controversy|bispecific|ADC)\b/i.test(s.title));
-  const chosenStories = [...relevant, ...rawStories.filter(s => !relevant.includes(s))].slice(0, 3);
+  const chosenStories = rawStories.slice(0,3);
   const briefLinks = chosenStories.map(({href, time, title}) => `<article><a href="${href}">${time} <h3>${title}</h3></a></article>`);
   const briefs = (briefLinks[0]||'') + (briefLinks.length>1 ? '<details><summary>'+t('Earlier briefings','往期简报')+'</summary>'+briefLinks.slice(1).join('')+'</details>' : '');
   const pdf = '/uploads/public-guides/lentotech-buyer-qualification-'+t('en','zh')+'.pdf';
@@ -72,21 +71,21 @@ export function home(html, zh, all, focus, molecules, cnName) {
     ['可以申请哪些质量与注册资料？', '可以申请批次 COA、分析方法、杂质谱或稳定性资料。GMP 文件范围和 DMF、CEP 等注册支持需要逐个品种、逐个场地确认。'],
     ['如何评估 CDMO 项目？', '请先提供非保密的项目阶段、剂型、目标批量和销售市场。具体设备、可接批量及交期由候选生产商确认。'],
     ['提交后多久能收到回复？', '上海团队的首次人工回复目标为 24 个工作小时。正式报价时间取决于规格、生产场地和资料核对进度。'],
-    ['目录中的三期临床产品是否属于商业现货？', '不是。三期临床分子（如奥氟格列隆、瑞他鲁肽、泽索昔替尼、奥洛莫拉西等）仅用于合规研发评估、分析参比、起始物料/中间体定制合成与 CDMO 可行性探讨；立项前请核实目标市场专利与合规边界。']
+    ['研发档案意味着可以商业采购吗？','不代表商业供货。具体制剂的批准不涵盖其他用途或供货授权。请先核实用途和目标市场许可。']
   ] : [
     ['Can I request a material outside the catalog?', 'Yes. Send the name or CAS number, specification, quantity and market. Our Shanghai team will check feasibility with Chinese manufacturers.'],
     ['How can my QA team verify the source?', 'We agree on confidentiality and disclosure first. Authorized reviewers can then request site identification and match the batch number against the original manufacturer’s certificate of analysis.'],
     ['Which documents can I request?', 'Ask for a batch COA, analytical methods, impurity data or stability information. The scope of GMP records and DMF or CEP support depends on the product and manufacturing site.'],
     ['What should I include in a CDMO brief?', 'Start with the project stage, dosage form, target batch size and market. Leave confidential details out of the initial request. The proposed manufacturer confirms equipment fit, scale and timing.'],
     ['When will I hear back?', 'Our Shanghai team aims to respond within 24 business hours. A formal quotation follows review of the specification, site and document requirements.'],
-    ['Are Phase 3 clinical candidates stocked as commercial APIs?', 'No. Phase 3 targets (including Orforglipron, Retatrutide, Zasocitinib and Olomorasib) are listed solely for lawful R&D evaluation, analytical reference, custom RSM/intermediate synthesis and CDMO feasibility review. Buyers verify target-market patent eligibility.']
+    ['Do research profiles indicate commercial availability?', 'No. A drug approval does not establish supply rights. Confirm intended use and market-specific permissions first.']
   ];
   const phase3Spot = PHASE3_HOME_SLUGS.map(s => PHASE3_TARGETS.find(x => x.slug === s)).filter(Boolean).map(item => {
     const pUrl = local('/products/' + item.slug);
     const qUrl = local('/contact') + '?' + new URLSearchParams({product: item.name, cas: item.cas, topic: 'CDMO project', source: 'phase3-pipeline', role: 'buy'}).toString();
     return `<article class="phase3-card">
-      <div class="phase3-head"><span class="phase3-badge">${t('Phase 3 · CDMO','三期临床 · CDMO')}</span><span class="phase3-code">${escape(item.code)}</span></div>
-      <h3>${link('/products/' + item.slug, zh ? item.zh : item.name)}</h3>
+      <div class="phase3-head"><span class="phase3-badge">${escape(zh?item.kindZh:item.kindEn)}</span><span class="phase3-code">${escape(item.code)}</span></div>
+      <h3>${link('/products/' + item.slug, item.name)}</h3>
       <p class="phase3-mod">${escape(zh ? item.modalityZh : item.modalityEn)}</p>
       <p class="phase3-meta"><span class="cas">CAS ${escape(item.cas)}</span> <a href="https://clinicaltrials.gov/study/${item.nct[0]}" target="_blank" rel="noopener noreferrer">${item.nct[0]}</a></p>
       <div class="phase3-foot">${link('/products/' + item.slug, t('View profile ›','查看档案 ›'), 'quiet-link')}<a class="card-quote" href="${escape(qUrl)}">${t('CDMO brief','CDMO 评估')}</a></div>
@@ -161,7 +160,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
     <section class="wrap division">
       <div class="section-line"><h2>${t('Sourcing specialties','重点寻源领域')}</h2>${link('/sourcing/',t('All specialties ›','查看全部领域 ›'))}</div>
       <div class="disciplines">${platform.map(([file,path,en,cn,desc,detail]) => `<a class="discipline" href="${local('/sourcing/'+path+'/')}"><img src="/specialty-${file}.jpg" alt="${escape(illustrations[file]+t(' (illustration)','（示意）'))}" loading="lazy" decoding="async" width="960" height="720"><div><h3>${escape(t(en,cn))} <span aria-hidden="true">›</span></h3><p>${escape(t(desc,detail))}</p></div></a>`).join('')}</div>
-      <div class="other-paths">${link('/sourcing/phase-3-pipeline/',t('Phase 3 CDMO pipeline ›','三期临床 CDMO 管线 ›'))}${link('/sourcing/cephalosporin-intermediates/',t('Cephalosporin intermediates ›','头孢中间体 ›'))}${link('/sourcing/pharmaceutical-intermediates/',t('Other key intermediates ›','其他关键中间体 ›'))}${link('/sourcing/cdmo/manufacturing-network/',t('China manufacturing network ›','中国合作制造网络 ›'))}</div>
+      <div class="other-paths">${link('/sourcing/phase-3-pipeline/',t('Research & CDMO ›','研发与 CDMO ›'))}${link('/sourcing/cephalosporin-intermediates/',t('Cephalosporin intermediates ›','头孢中间体 ›'))}${link('/sourcing/pharmaceutical-intermediates/',t('Other key intermediates ›','其他关键中间体 ›'))}${link('/sourcing/cdmo/manufacturing-network/',t('China manufacturing network ›','中国合作制造网络 ›'))}</div>
     </section>
     <section class="wrap division">
       <div class="section-line"><h2>${t('Selected materials','精选物料')}</h2>${link('/products',t('Full catalog ›','完整产品目录 ›'))}</div>
@@ -169,7 +168,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
       ${heroConsole}
     </section>
     <section class="wrap division phase3-band">
-      <div class="section-line"><h2>${t('Phase 3 & late-stage CDMO pipeline','三期临床与后期研发 CDMO 管线')}</h2>${link('/sourcing/phase-3-pipeline/',t('All 10 Phase 3 targets ›','查看全部 10 个三期靶点 ›'))}</div>
+      <div class="section-line"><h2>${t('Molecules for CDMO evaluation','小分子与多肽研发评估')}</h2>${link('/sourcing/phase-3-pipeline/',t('All 10 profiles ›','全部 10 项档案 ›'))}</div>
       <p class="phase3-intro">${t('Reference molecules for lawful R&D evaluation, custom intermediate/RSM synthesis and CDMO process-development discussion. Not commercial stock; verify target-market patent eligibility.','面向合规研发评估、关键中间体/起始物料定制合成与 CDMO 工艺可行性探讨；非商业现货，立项前请核实目标市场专利边界。')}</p>
       <div class="phase3-grid">${phase3Spot}</div>
     </section>

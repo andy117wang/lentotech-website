@@ -40,6 +40,8 @@ function bodyTag(s){
 }
 function categoryOf(s){
   const rt=s.resourceType||'';
+  if(s.documentDate)return 'approvals';
+  if(/anitocabtagene autoleucel|CAR[- ]T\b/i.test(s.title))return 'biologics';
   if(rt==='regulatory-training')return 'training';
   if(rt==='biologics-nda')return 'biologics';
   const txt=`${s.title||''} ${s.summary||''}`;
@@ -58,6 +60,7 @@ const catLabel=(cat,zh)=>({
 }[cat]||T(zh,'API & Intermediates','原料药与中间体'));
 
 function dateMetaLabel(item,zh){
+  if(item.documentDate)return T(zh,'Letter ','文书日期 ')+fmtDate(item.documentDate,zh)+T(zh,' · Collected ',' · 简报收录 ')+fmtDate(item.editionDate,zh);
   if(item.publishedAtLabel||item.publishedAtLabelZh)return T(zh,'Published '+item.publishedAtLabel,'原文发布 '+(item.publishedAtLabelZh||item.publishedAtLabel));
   if(item.eventDate)return T(zh,`Event ${fmtDate(item.eventDate,false)}${item.collectedAt?' · Collected '+fmtDate(item.collectedAt,false):''}`,`活动日期 ${fmtDate(item.eventDate,true)}${item.collectedAt?' · 收录 '+fmtDate(item.collectedAt,true):''}`);
   if(item.resourceType==='regulatory-training'&&!item.date)return T(zh,`Evergreen resource${item.collectedAt?' · Collected '+fmtDate(item.collectedAt,false):''}`,`常设资料库${item.collectedAt?' · 收录 '+fmtDate(item.collectedAt,true):''}`);
@@ -67,6 +70,14 @@ function dateMetaLabel(item,zh){
 
 function editorialAnalysis(s,cat,zh){
   const txt=`${s.title||''} ${s.summary||''}`.toLowerCase();
+  if(s.documentDate)return {
+    exec:T(zh,'The two FDA letters concern one case at the Lianyungang site (FEI 3007373503). The December 2026 closeout follows the July 2024 warning letter.','两份 FDA 文书涉及同一连云港场地（FEI 3007373503）。2026 年 12 月的关闭函对应 2024 年 7 月的警告信。'),
+    impact:T(zh,'Confirm the actual manufacturing site and the current inspection record. The closeout does not certify other sites.','核对实际生产地址和最新检查记录。该关闭函不涵盖企业其他场地。')
+  };
+  if(/anitocabtagene autoleucel/.test(txt))return {
+    exec:T(zh,'Zenddmya is a BCMA-directed autologous CAR T-cell therapy. FDA granted accelerated approval on December 21, 2026.','Zenddmya 是靶向 BCMA 的自体 CAR-T 细胞疗法。FDA 于 2026 年 12 月 21 日给予加速批准。'),
+    impact:T(zh,'Review the biologics license (BLA), chain of identity, chain of custody and site-specific handling records.','核对生物制品许可申请（BLA）批准范围、患者身份追溯、交接记录和具体场地的储运要求。')
+  };
   if(/gsk halts|5 adc trials/.test(txt))return {
     exec:T(zh,'GSK paused enrollment across five ADC studies during a safety review, highlighting heightened scrutiny on payload-linker programs.','GSK 在安全性审查期间暂停 5 项 ADC 临床入组，凸显监管层对高活性偶联药物项目的审慎态度。'),
     impact:T(zh,'Separate high-potency payload OEB-5 sourcing from standard API vendors and audit containment qualification records early.','ADC/高活性项目需将 OEB-5 毒素与普通原料药供应商隔离评估，提前核查密闭防护验证记录。')
@@ -154,6 +165,8 @@ function editorialAnalysis(s,cat,zh){
 }
 
 function relatedCaps(s,cat,zh){
+  if(/anitocabtagene autoleucel/i.test(s.title))return [[T(zh,'FDA · Zenddmya ↗','FDA · 细胞治疗产品档案 ↗'),'https://www.fda.gov/vaccines-blood-biologics/zenddmya']];
+  if(s.documentDate)return [[T(zh,'FDA letter ↗','FDA 原函 ↗'),s.url]];
   const txt=`${s.title||''} ${s.summary||''}`.toLowerCase();
   const out=[];
   if(/ferment|antibiotic|polyene|antifungal|antimicrobial|macrolide/.test(txt))out.push([T(zh,'Fermentation APIs','发酵原料药'),L(zh,'/sourcing/fermentation-apis/')]);
@@ -259,7 +272,7 @@ const sourceDirectory=[
   ['PR Newswire','https://www.prnewswire.com/news-releases/health-latest-news/','Company announcements','企业公告']
 ];
 
-export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
+export function renderNewsroomV2(html,path,archive,contentNews,zhMap={},home=false){
   const zh=path.startsWith('/zh/');
   const pdf=zh?'/uploads/public-guides/lentotech-buyer-qualification-zh.pdf':'/uploads/public-guides/lentotech-buyer-qualification-en.pdf';
   const guideHref='/news-editorial-cdmo-guide';
@@ -293,8 +306,9 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
   const feedItems=[];
   const seenUrls=new Set();
   for(const ed of archive||[]){
-    const kept=(ed.stories||[]).filter(v=>!unsafeRetail.test(v.title)&&relevantRx.test(`${v.title} ${v.summary||''}`)).map(v=>({...v,title:cleanTitle(v.title)}));
+    const kept=(ed.stories||[]).filter(v=>!unsafeRetail.test(v.title)&&(relevantRx.test(`${v.title} ${v.summary||''}`)||v.url?.startsWith('https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/'))).map(v=>({...v,title:cleanTitle(v.title)}));
     if(!kept.length)continue;
+    for(const s of kept)if(s.titleZh)allZh[s.title]=s.titleZh;
     digestEditions.push({date:ed.date,publishedAt:ed.publishedAt||ed.date,modifiedAt:ed.modifiedAt||ed.publishedAt||ed.date,headline:kept[0].title,count:kept.length,slug:'/news-industry-brief-'+ed.date});
     for(const s of kept){
       if(s.url&&seenUrls.has(s.url))continue;
@@ -305,7 +319,8 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
         source:s.source||'Industry',
         body:bodyTag(s),
         cat:categoryOf(s),
-        date:s.date||'',
+        date:s.documentDate||s.date||'',
+        documentDate:s.documentDate,
         eventDate:s.eventDate||'',
         collectedAt:s.collectedAt||'',
         publishedAtLabel:s.publishedAtLabel||'',
@@ -319,9 +334,10 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
       });
     }
   }
+  digestEditions.sort((a,b)=>b.date.localeCompare(a.date));
   const latestEdition=digestEditions[0];
   // Lead with current reporting from this edition.
-  const lead=feedItems.find(x=>latestEdition&&x.editionDate===latestEdition.date&&x.cat!=='training'&&!x.eventDate);
+  const lead=feedItems.find(x=>latestEdition&&x.editionDate===latestEdition.date&&x.cat!=='training'&&!x.eventDate)||feedItems.find(x=>x.editionDate===latestEdition?.date);
 
   // Include non-featured editorial insights in main feed.
   const editorialItems=(contentNews||[]).filter(x=>x.title&&x.id!=='editorial-cdmo-guide'&&!unsafeRetail.test(x.title)).map(x=>({
@@ -346,6 +362,16 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
   const displayLead=lead?.title==='Innovent Announces NMPA Acceptance of a New Drug Application for Efdamrofusp Alfa (VEGFR/CR1), a First-in-class Bispecific Antibody for nAMD'
     ?T(zh,'NMPA accepts Innovent’s application for efdamrofusp alfa in nAMD','NMPA 受理信达生物 Efdamrofusp Alfa 治疗 nAMD 的新药申请')
     :leadTitle;
+  if(home){
+    if(!lead)return html;
+    const featured=`<article><a href="${E(lead.href)}"><time datetime="${E(latestEdition.date)}">${E(fmtDate(latestEdition.date,zh))}</time> <h3>${E(displayLead)}</h3></a></article>`;
+    const earlier=digestEditions.slice(1,3).map(ed=>{
+      const story=feedItems.find(x=>x.editionDate===ed.date&&x.cat!=='training'&&!x.eventDate);
+      return '<article><a href="'+E(story?.href||ed.slug)+'"><time datetime="'+E(ed.date)+'">'+E(fmtDate(ed.date,zh))+'</time> <h3>'+E(localizeTitle(story?.title||ed.headline))+'</h3></a></article>';
+    }).join('');
+    const more=earlier?'<details><summary>'+T(zh,'Earlier briefings','往期简报')+'</summary>'+earlier+'</details>':'';
+    return html.replace(/(<div data-buyer-news>)<article>[\s\S]*?<\/article>(?:<details>[\s\S]*?<\/details>)?/,(_,tag)=>tag+featured+more);
+  }
   const thumb=item=>item.cover?`<figure class="source-cover lt-nr-thumb"><img src="${E(item.cover.url)}" alt="${E(item.cover.alt)}" width="640" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>${T(zh,'Image by ','图片来源 ')}<a href="${E(item.cover.href)}" target="_blank" rel="nofollow noopener noreferrer">${E(item.cover.source)}</a></figcaption></figure>`:'';
   const meta=item=>`<div class="nr-meta"><strong>${E(item.source)}</strong> <time datetime="${E(item.eventDate||item.date||item.collectedAt||item.editionDate)}">${E(dateMetaLabel(item,zh))}</time></div>`;
   const hero=lead?`<article class="press-feature nr-lead">
@@ -353,7 +379,7 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
     <div class="press-copy">
       ${meta(lead)}
       <h2><a href="${E(lead.href)}" title="${E(leadTitle)}">${E(displayLead)}</a></h2>
-      <a class="nr-read" href="${E(lead.href)}">${T(zh,'Read the briefing →','阅读简报 →')}</a>
+      <a class="nr-read" href="${E(lead.href)}">${T(zh,'Read the briefing →','阅读英文简报 →')}</a>
     </div>
   </article>`:'';
   const feedHtml=feed.map(item=>{

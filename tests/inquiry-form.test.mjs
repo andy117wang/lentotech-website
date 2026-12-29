@@ -7,11 +7,11 @@ test('email fallback includes the optional stage and target market without trunc
   const source=await readFile(new URL('../inquiry.js',import.meta.url),'utf8');
   let submit;const requirement={value:''},button={};
   const form={querySelector:s=>s==='[name=requirement]'?requirement:button,addEventListener:(event,fn)=>{if(event==='submit')submit=fn},reportValidity:()=>true};
-  const values={name:'Test',email:'test@example.com',type:'CDMO project',stage:'Clinical (Phase I–III)',market:'US, EU',requirement:'Process transfer'};
+  const values={name:'Test',email:'test@example.com',type:'CDMO project',stage:'Clinical (Phase I–III)',market:'US, EU',selectedProducts:'Requested products\nTest A\nTest B',requirement:'Process transfer'};
   const context={document:{querySelector:s=>s==='#inquiry-form'?form:s==='#form-note'?{textContent:''}:null},location:{search:'',href:''},URLSearchParams,FormData:class{get(key){return values[key]}},fetch:async()=>({ok:false}),window:{}};
   vm.runInNewContext(source,context);await submit({preventDefault(){}});
   const mail=new URL(context.location.href);const body=mail.searchParams.get('body');
-  assert.match(body,/Project stage: Clinical/);assert.match(body,/Target markets: US, EU/);assert.match(body,/Process transfer/);
+  assert.match(body,/Project stage: Clinical/);assert.match(body,/Target markets: US, EU/);assert.match(body,/Process transfer/);assert.match(body,/Requested products\nTest A\nTest B/);assert.equal(body.split('Test A').length,2);
 });
 test('inquiry includes the article reference while rejecting unrelated sources',async()=>{
   const source=await readFile(new URL('../inquiry.js',import.meta.url),'utf8');let submit;const requirement={value:''},button={};
@@ -36,7 +36,7 @@ test('allowlisted referrals retain the right inquiry type and mark either delive
       location:{search:'?source='+referral+'&demo=must-not-leak',href:''}, URLSearchParams,
       FormData:class{get(k){return {name:'Demo QA',email:'qa@example.invalid',type:type.value,requirement:'Real project brief'}[k]}},
       window:{turnstile:{render:()=>1,getResponse:()=> 'synthetic',reset(){}}},
-      fetch:async(path,opts)=>{if(path.includes('config'))return {ok:online,json:async()=>({available:true,siteKey:'synthetic'})};post=JSON.parse(opts.body);return {ok:true}}
+      fetch:async(path,opts)=>{if(path.includes('config'))return {ok:online,json:async()=>({available:true,siteKey:'synthetic'})};post=JSON.parse(opts.body);return {ok:true,json:async()=>({ok:true,ref:'LT-12345678'})}}
     };
     vm.runInNewContext(script,context); await new Promise(resolve=>setImmediate(resolve));
     assert.equal(type.value,expected);assert.equal(requirement.value,'');
@@ -59,7 +59,7 @@ test('an unrecognized source is not added to the inquiry',async()=>{
 
 test('home CDMO and supplier links preselect only the intended inquiry type',async()=>{
   const script=await readFile(new URL('../inquiry.js',import.meta.url),'utf8');
-  for(const [query,expected] of [['CDMO%20project','CDMO project'],['Supplier%20search','Supplier search'],['CDMO%20project&product=Agomelatine','Product sourcing'],['unrecognized','Product sourcing']]){
+  for(const [query,expected] of [['CDMO%20project','CDMO project'],['Supplier%20search','Supplier search'],['CDMO%20project&product=Agomelatine','CDMO project'],['Facility+visit+%2F+Video+verification','Facility visit / Video verification'],['unrecognized','Product sourcing']]){
     const type={value:'Product sourcing'};
     const form={querySelector:s=>s==='[name=type]'?type:{},addEventListener(){}};
     const context={document:{querySelector:()=>form},location:{search:'?topic='+query},URLSearchParams,window:{},fetch:async()=>({ok:false})};

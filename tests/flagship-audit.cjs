@@ -34,6 +34,8 @@ for(const u of sitemap){const route=new URL(u);const p=route.pathname,f=fileFor(
  if(!title||!description||/\b(?:undefined|null)\b/i.test(title+' '+description))failures.push('invalid metadata '+p);
  if(pageTitles.has(title))failures.push('duplicate title '+pageTitles.get(title)+' and '+p);
  pageTitles.set(title,p);
+ if(p==='/zh/products'&&/alt="[^"]*reference structure/i.test(h))failures.push('English structure alt in Chinese catalog');
+ if(p==='/products'&&/Potency-verified|Commercial MT|USP \/ EP \/ WHO/.test(h))failures.push('unsupported grade or scale claim');
  if(p.startsWith('/zh/')){
    for(const [tag,expected] of [['og:title',title],['twitter:title',title],['og:description',description],['twitter:description',description]]){
      const matches=h.split('"'+tag+'" content="'+expected+'"').length-1;
@@ -52,8 +54,8 @@ for(const u of sitemap){const route=new URL(u);const p=route.pathname,f=fileFor(
  if(/\b(?:SEO|GEO|Not supplied|To be confirmed|Illustrative image|72 catalog entries|LinkedIn|WhatsApp|Chemical identification panel)\b/i.test(visible(h)))failures.push('visible forbidden copy '+p);
  if(/(?:PR Newswire|BioSpace|FDA|EMA|NMPA)(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b|brief\d+ headline|andintermediates/i.test(visible(h)))failures.push('glued copy '+p);
  if(/<div class="swiss-top"\b/.test(h)||/\?lang=(?:ja|es|pt)"/.test(h))failures.push('legacy nav '+p);
- if(/^\/products\/[a-z0-9-]+$/.test(p)){en++;if(!h.includes('class="wrap product-detail"')||!h.includes('class="detail-tds-layout"')||!h.includes('class="tds-sticky-card"')||!h.includes('class="lt-dossier"')||!h.includes('intent=documents&amp;docs=COA'))failures.push('template '+p)}
- if(/^\/zh\/products\/[a-z0-9-]+$/.test(p)){cn++;if(!h.includes('class="wrap product-detail"')||!h.includes('class="detail-tds-layout"')||!h.includes('class="tds-sticky-card"')||!h.includes('class="lt-dossier"')||!h.includes('intent=documents&amp;docs=COA'))failures.push('template '+p)}
+ if(/^\/products\/[a-z0-9-]+$/.test(p)){en++;if(!h.includes('class="wrap product-detail"')||!h.includes('class="detail-tds-layout"')||!h.includes('class="tds-sticky-card"')||!h.includes('class="lt-dossier"')||!(h.includes('intent=documents&amp;docs=COA')||h.includes('topic=CDMO+project&amp;source=phase3-pipeline')))failures.push('template '+p)}
+ if(/^\/zh\/products\/[a-z0-9-]+$/.test(p)){cn++;if(!h.includes('class="wrap product-detail"')||!h.includes('class="detail-tds-layout"')||!h.includes('class="tds-sticky-card"')||!h.includes('class="lt-dossier"')||!(h.includes('intent=documents&amp;docs=COA')||h.includes('topic=CDMO+project&amp;source=phase3-pipeline')))failures.push('template '+p)}
  for(const x of h.matchAll(/<a\b[^>]+href="([^"]+)"/gi)){const v=x[1].replace(/&amp;/g,'&');let a;try{a=new URL(v,u)}catch{continue}if(a.origin!==host||a.pathname===p)continue;links++;if(!fileFor(a.pathname)&&!redirects.has(a.pathname)&&!a.pathname.startsWith('/api/'))failures.push('missing link '+p+' -> '+a.pathname)}
  for(const x of h.matchAll(/<script\b[^>]+src="([^"]+)"|<link\b[^>]*rel="(?:shortcut )?icon"[^>]*href="([^"]+)"/gi)){let v;try{v=new URL(x[1]||x[2],u)}catch{continue}if(v.origin!==host)continue;if(!fileFor(v.pathname))failures.push('missing executable/icon asset '+p+' -> '+v.pathname)}
  for(const x of h.matchAll(/<img\b[^>]+src="([^"]+)"/gi)){let v;try{v=new URL(x[1],u)}catch{continue}if(v.origin!==host)continue;imgs++;if(!fileFor(v.pathname))failures.push('missing image '+p+' -> '+v.pathname)}
@@ -86,3 +88,58 @@ assert.deepEqual([...css],[versioned]);
 assert.ok(fs.readFileSync(path.join(root,versioned)).equals(stable),'Published stylesheet must match its version');
 assert.equal(en,cn);assert.ok(en>=94);assert.ok(fs.statSync('lentotech-v2.css').size<35000);for(const pref of ['','zh/']){const h=read(path.join(root,pref,'products.html'));assert.equal((h.match(/<article class="catalog-card/g)||[]).length,en);assert.doesNotMatch(h,/identity-placeholder/)}
 assert.deepEqual([...new Set(failures)],[]);console.log('PASS '+sitemap.length+' canonical routes, '+en+' bilingual product profiles each, '+links+' links, '+imgs+' image references, one stylesheet and no visitor SEO/GEO display.');
+
+for(const prefix of ['','zh/']){
+ const catalog=read(path.join(root,prefix,'products.html'));
+ const cards=[...catalog.matchAll(/<article class="catalog-card[^>]*>[\s\S]*?<\/article>/g)];
+ assert.equal(cards.length,en);
+ for(const [card] of cards){
+   const [,target,label]=card.match(/<h2><a[^>]*href="([^"]+)"[^>]*>([^<]+)/);
+   const detail=read(fileFor(target));
+   if(prefix){
+     assert.equal(detail.match(/<h1[^>]*>([^<]+)/)[1].trim(),label.trim(),target);
+     assert.ok(detail.match(/<title>([^<]+)<\/title>/)[1].includes(label.trim()),target+' title');
+   }
+   if(card.includes('data-kind="Research"')){
+     assert.match(card,/topic=CDMO\+project/);
+     assert.match(detail,/topic=CDMO\+project/);
+     assert.doesNotMatch(detail,/commercial quote|data-detail-add|Phase 3 API|三期临床原料药/);
+   }
+ }
+ const home=read(path.join(root,prefix,'index.html')),news=read(path.join(root,prefix,'news.html'));
+ const latest=news.match(/class="nr-edition" datetime="([^"]+)"/)?.[1];
+ const newest=sitemap.filter(url=>/\/news-industry-brief-\d{4}-\d{2}-\d{2}$/.test(url)).sort().at(-1);
+ if(newest){
+   assert.equal(latest,newest.slice(-10));
+   assert.ok(news.includes('href="/news-industry-brief-'+latest));
+   for(const name of ['llms.txt','llms-full.txt'])assert.ok(read(path.join(root,name)).includes(']('+newest+')'),name+' missing latest edition');
+ }
+ if(latest)assert.ok(home.includes('data-buyer-news><article><a href="/news-industry-brief-'+latest));
+ for(const page of ['contact','supplier-partners']){
+   const form=read(path.join(root,prefix,page+'.html')).match(/<form id="inquiry-form"[\s\S]*?<\/form>/)[0];
+   assert.match(form,/method="post" action="\/api\/feedback"/);
+   assert.match(form,/<button[^>]*type="submit"[^>]*disabled/);
+   assert.match(form,/name="consent" value="accepted-v2026-12-29"/);
+ }
+}
+
+for(const name of ['llms.txt','llms-full.txt']){
+ const body=read(path.join(root,name));
+ const urls=[...body.matchAll(/https:\/\/lentotech\.com[^\s)|<>]*/g)].map(v=>new URL(v[0]));
+ assert.ok(urls.length>=en*2);
+ for(const url of urls){
+   const file=fileFor(url.pathname);
+   assert.ok(file,name+' broken link '+url);
+   if(file.endsWith('.html'))assert.ok(sitemap.includes(url.origin+url.pathname),name+' noncanonical link '+url);
+   if(url.hash)assert.ok(read(file).includes('id="'+url.hash.slice(1)+'"'),name+' missing anchor '+url);
+ }
+ const projects=[...read(path.join(root,'products.html')).matchAll(/<article class="catalog-card"[^>]*data-kind="Research"[^>]*>[\s\S]*?<h2><a[^>]*href="([^"]+)"/g)];
+ assert.equal(projects.length,10);
+ for(const [,p] of projects)for(const locale of ['','/zh'])assert.equal(urls.filter(url=>url.pathname===locale+p).length,1,name+' duplicate '+p);
+ console.log('PASS '+name+' · '+urls.length+' internal URLs and research profile uniqueness');
+}
+const missing=read(path.join(root,'zh/404.html'));
+assert.match(missing,/<html lang="zh-CN"/);
+assert.match(missing,/action="\/zh\/products"/);
+assert.match(missing,/href="\/zh\/contact"/);
+assert.doesNotMatch(missing,/Request quote|Page not found|>Quality</);

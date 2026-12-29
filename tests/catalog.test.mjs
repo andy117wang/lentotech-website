@@ -8,7 +8,7 @@ test('migrated catalog retains original identifiers and product data',async()=>{
   for(const item of original){assert.ok(item.name);assert.ok(item.cas);assert.ok(item.category)}
   assert.equal(original.find(x=>x.id==='product-1').cas,'138112-76-2');
   assert.ok(original.find(x=>x.id==='product-72').description.includes('Trospium'));
-  const phase3=original.filter(x=>x.developmentStage==='Phase 3');
+  const phase3=original.filter(x=>x.developmentStage==='R&D');
   assert.equal(phase3.length,10);
   for(const item of phase3){assert.ok(item.zh&&item.formula&&item.cas&&item.therapeuticArea)}
 });

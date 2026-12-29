@@ -76,3 +76,13 @@ test('CAS identifiers from specifications match exactly across punctuation, lang
   assert.equal(unknown.searchParams.get('topic'),'Supplier search');
   assert.equal(unknown.searchParams.has('cas'),false);
 });
+
+test('homepage corrections are suggestions only and never fuzzy-match a numeric CAS',async()=>{
+ const root={};vm.runInNewContext(await source('sourcing.js'),{window:root,URLSearchParams});
+ const {suggestProducts,requestLink}=root.LentoSourcing;
+ const index=[{name:'Amphotericin B',alias:'两性霉素B',cas:'1397-89-3'}];
+ for(const q of ['amphotericn','两性梅素'])assert.equal(suggestProducts(index,q)[0].item.name,'Amphotericin B');
+ assert.equal(suggestProducts(index,'1397-89-4').length,0);
+ const link=requestLink('COA Orforglipron','documents',{category:'Research',name:'Orforglipron',inquiry:'/contact?topic=CDMO+project&source=phase3-pipeline'});
+ assert.match(link,/topic=CDMO\+project/);assert.doesNotMatch(link,/intent=documents/);
+});

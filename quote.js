@@ -1,4 +1,6 @@
 (() => {
+  if (window.__ltQuoteReady) return;
+  window.__ltQuoteReady = true;
   const labels = {
     en: ['Add to inquiry','Selected','Review inquiry','Clear','Requested products','Prepare email','Select up to 10 products'],
     zh: ['加入询价','已选择','核对询价','清空','询价产品','准备邮件','最多选择 10 个产品'],

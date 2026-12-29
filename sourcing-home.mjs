@@ -19,6 +19,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
   };
   const materials = [
     ['amphotericin-b',0,'Polyene antifungal API','多烯类抗真菌原料药'],
+    ['asundexian',0,'Factor XIa inhibitor API · Cardiovascular','FXIa 抑制剂原料药 · 心脑血管'],
     ['caspofungin-acetate',0,'Echinocandin API · Acetate salt','棘白菌素原料药 · 醋酸盐'],
     ['micafungin-sodium',0,'Echinocandin API · FR901379 Lineage','棘白菌素原料药 · FR901379 体系'],
     ['anidulafungin',0,'Semi-synthetic Echinocandin API','半合成棘白菌素原料药'],
@@ -32,7 +33,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
     const r = {...all.get(path), ...focus.get(path)};
     if (!r.name || !r.cas) throw Error('Check featured product identity: '+slug);
     const name = zh ? cnName(r) : r.name;
-    const source = slug === '7-aca' ? 'cephalosporin-intermediates' : platform[family][1];
+    const source = slug === '7-aca' ? 'cephalosporin-intermediates' : slug === 'asundexian' ? 'priority-apis' : platform[family][1];
     const params = new URLSearchParams({product:r.name, cas:r.cas, role:'buy', source:'sourcing-'+source});
     return `<article class="featured-molecule">
       <div class="mol-title"><h3>${link(path,name)}</h3><span class="mol-sub">${escape(t(tagEn,tagZh))}</span></div>

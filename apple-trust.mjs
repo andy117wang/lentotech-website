@@ -12,6 +12,7 @@ const cnName=(r)=>r.zh||String(r.alias||'').split(/[;,，；]/).find(x=>han.test
 const proper=r=>r.cas==='717133-25-0'?'Citadiol hydrochloride':cleanEnglish(r.name);
 const specificSummary={
  'amphotericin-b':['Conventional & liposomal grades · USP / EP','常规与脂质体级 · USP / EP'],
+ 'asundexian':['Factor XIa inhibitor API · Cardiovascular','FXIa 抑制剂原料药 · 心脑血管'],
  'caspofungin-acetate':['Lyophilized injectable grade · Peptide impurity control','冻干注射级 · 肽类杂质严控'],
  'micafungin-sodium':['FR901379 lineage · Sterile & non-sterile grades','FR901379 路线 · 无菌与非无菌级'],
  'anidulafungin':['Injectable grade · Low-degradant profile','注射级 · 降解杂质控制'],
@@ -203,6 +204,7 @@ function polishLocalized(h,path,zh){
 
 const materialNotes={
  'amphotericin-b':['Compare intended conventional or liposomal drug-product route, potency basis, related polyenes and relevant microbiological requirements. The same CAS does not establish interchangeability between grades.','区分常规与脂质体制剂用途，核对效价基准、相关多烯杂质及适用微生物指标。同一 CAS 不代表不同等级可互换。'],
+ 'asundexian':['Confirm free-base or salt identity, polymorphic form, assay basis, chiral purity and impurity profile for the target market and dosage form. Request site-specific batch COA and stability data during qualification.','确认游离碱或盐型身份、晶型、含量基准、手性纯度及与目标市场和制剂对应的杂质谱；准入评估时核对具体厂址的批次 COA 与稳定性资料。'],
  'nystatin':['Confirm component profile, potency in IU/mg, water basis and applicable pharmacopoeial grade. A single molecular drawing cannot represent every component of the material.','核对组分谱、IU/mg 效价、水分计算基准和适用药典等级；单一结构式不能代表所有组分。'],
  'caspofungin-acetate':['Confirm acetate form, peptide-related impurity profile, residual solvents, degradation controls and comparability with the downstream sterile product specification.','核对醋酸盐形态、肽类有关杂质、残留溶剂、降解控制及与下游无菌制剂质量标准的可比性。'],
  'micafungin-sodium':['Evaluate sodium form, fermentation-derived impurities, process-related degradants, moisture and stability under the intended handling conditions.','评估钠盐形态、发酵相关杂质、工艺降解物、水分及实际储运条件下的稳定性。'],

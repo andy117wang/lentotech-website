@@ -165,7 +165,8 @@
   }
   const docs = form.elements.documents;
   if (new URLSearchParams(location.search).get('intent') === 'documents') {
-    docs.closest('details').open = true;
+    const group = docs.closest('details');
+    if (group) group.open = true;
     const qs=new URLSearchParams(location.search);
     const requested=(qs.get('docs')||(qs.get('intent')==='documents'?'COA':'')).split(',').map(s=>s.trim().toUpperCase());
     if(!docs.value)docs.value=['COA','GMP','DMF','CEP'].filter(key=>requested.includes(key)).join(', ');

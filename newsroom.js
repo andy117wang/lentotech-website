@@ -6,25 +6,28 @@
     if (img.complete && !img.naturalWidth) remove();
   }
 
-  // 2. Reusable NewsThumbnail onError fallback -> local branded SVG placeholders.
-  for (const img of document.querySelectorAll('[data-nr-thumb] img[data-fallback]')) {
-    const swap = () => {
-      if (img.dataset.swapped) return;
-      img.dataset.swapped = '1';
-      img.src = img.dataset.fallback;
-      img.removeAttribute('referrerpolicy');
-      const cap = img.closest('figure')?.querySelector('figcaption');
-      if (cap && img.dataset.fallbackLabel) cap.textContent = img.dataset.fallbackLabel;
-    };
-    img.addEventListener('error', swap, { once: true });
-    if (img.complete && !img.naturalWidth) swap();
+  // Open linked resource panels on direct visits and repeated clicks.
+  const openPanel = hash => {
+    const panel = document.getElementById(hash.slice(1));
+    if (panel?.matches('.nr-resources > details')) panel.open = true;
+  };
+  for (const link of document.querySelectorAll('.nr-mast a')) {
+    link.addEventListener('click', () => openPanel(link.hash));
   }
+  window.addEventListener('hashchange', () => openPanel(location.hash));
+  openPanel(location.hash);
 
-  // 3. Newsroom v2 sticky multi-criteria filter bar with URL-state sync.
   const feed = document.getElementById('lt-nr-feed');
   if (feed) {
     const cards = [...feed.querySelectorAll('.lt-nr-card')];
-    const bands = [...feed.querySelectorAll('[data-nr-infeed]')];
+    const lead = document.querySelector('.nr-lead');
+    const leadCard = feed.querySelector('[data-lead]');
+    const notes = leadCard?.querySelector('.nr-analysis');
+    const more = document.getElementById('nr-more');
+    const tools = document.querySelector('.nr-tools');
+    const batch = 6;
+    let limit = batch;
+    if (tools) tools.hidden = false;
     const empty = document.getElementById('lt-nr-empty');
     const count = document.getElementById('lt-nr-count');
     const reset = document.getElementById('lt-nr-reset');
@@ -38,6 +41,7 @@
       cat: params.get('cat') || 'all',
       q: params.get('q') || ''
     };
+    if (tools && (state.cat !== 'all' || state.body !== 'all')) tools.querySelector('details').open = true;
     if (searchInput) searchInput.value = state.q;
     const syncUrl = () => {
       const next = new URLSearchParams();
@@ -50,6 +54,16 @@
     const apply = (pushUrl = true) => {
       const q = state.q.normalize('NFKC').toLowerCase().trim();
       const terms = q ? q.split(/\s+/) : [];
+      if (pushUrl) limit = batch;
+      const filtered = state.body !== 'all' || state.cat !== 'all' || Boolean(q);
+      if (lead) {
+        lead.hidden = filtered;
+        const target = filtered ? leadCard?.querySelector('h3')?.parentElement : lead.querySelector('.press-copy');
+        if (notes && target && notes.parentElement !== target) {
+          notes.open = false;
+          target.append(notes);
+        }
+      }
       let shown = 0;
       for (const card of cards) {
         const okBody = state.body === 'all' || card.dataset.body === state.body;
@@ -57,15 +71,12 @@
         const hay = card.dataset.search || '';
         const okQ = !terms.length || terms.every(t => hay.includes(t));
         const vis = okBody && okCat && okQ;
-        card.hidden = !vis;
+        card.hidden = !vis || (!filtered && (card.hasAttribute('data-lead') || shown >= limit));
         if (vis) shown++;
       }
-      const filtered = state.body !== 'all' || state.cat !== 'all' || Boolean(q);
-      for (const b of bands) b.hidden = filtered && shown < 5;
+      if (more) more.hidden = filtered || shown <= limit;
       if (empty) empty.hidden = shown > 0;
-      if (count) count.textContent = zh
-        ? `显示 ${shown} / ${cards.length} 条情报`
-        : `Showing ${shown} of ${cards.length} briefings`;
+      if (count) count.textContent = filtered ? (zh ? shown+' 条结果' : shown+' results') : '';
       if (reset) reset.hidden = !filtered;
       for (const btn of bodyBtns) btn.setAttribute('aria-pressed', String(btn.dataset.filterBody === state.body));
       for (const btn of catBtns) btn.setAttribute('aria-pressed', String(btn.dataset.filterCat === state.cat));
@@ -81,6 +92,12 @@
       state.body = 'all'; state.cat = 'all'; state.q = '';
       if (searchInput) searchInput.value = '';
       apply();
+    });
+    more?.addEventListener('click', () => {
+      const next = cards[limit];
+      limit += batch;
+      apply(false);
+      next?.querySelector('h3 a')?.focus();
     });
     apply(false);
   }

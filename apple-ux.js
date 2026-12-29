@@ -34,6 +34,7 @@
   /* 2. Interactive Hero Molecular Switcher (on / and /zh/) */
   const heroConsole=document.querySelector('[data-hero-console]');
   if(heroConsole){
+    if(window.matchMedia('(max-width: 760px)').matches) heroConsole.open=false;
     const tabs=[...heroConsole.querySelectorAll('[data-hero-mol]')];
     const img=heroConsole.querySelector('[data-hc-img]');
     const title=heroConsole.querySelector('[data-hc-title]');

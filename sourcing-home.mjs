@@ -11,6 +11,12 @@ export function home(html, zh, all, focus, molecules, cnName) {
     ['inhalation','inhalation-apis','Inhalation APIs','吸入用原料药','Micronized PSD (D10/D50/D90) & polymorph control','微粉化粒径分布（D10/D50/D90）与晶型控制'],
     ['quinolones','quinolone-apis','Quinolones','喹诺酮类','Chiral fluoroquinolone APIs & route intermediates','手性氟喹诺酮原料药与关键合成中间体']
   ];
+  const illustrations = {
+    fermentation: t('Bench bioreactor with a sparger','带曝气装置的实验室反应器'),
+    cephalosporins: t('Sample powder and laboratory glassware','粉末样品与实验玻璃器皿'),
+    inhalation: t('Powder sample in a metal dish','金属样品盘中的粉末'),
+    quinolones: t('Laboratory columns and sample vials','实验室色谱柱与样品瓶')
+  };
   const materials = [
     ['amphotericin-b',0,'Polyene antifungal API','多烯类抗真菌原料药'],
     ['caspofungin-acetate',0,'Echinocandin API · Acetate salt','棘白菌素原料药 · 醋酸盐'],
@@ -43,7 +49,8 @@ export function home(html, zh, all, focus, molecules, cnName) {
   }).filter(Boolean);
   const relevant = rawStories.filter(s => /\b(?:FDA|EMA|NMPA|GMP|API|CDMO|manufacturing|inspection|quality|supply|generic|cephalosporin|fermentation|inhalation|drug|pharma)\b/i.test(s.title) && !/\b(?:M&amp;A|M&A|biotechs closed|laid off|laying off|controversy|bispecific|ADC)\b/i.test(s.title));
   const chosenStories = [...relevant, ...rawStories.filter(s => !relevant.includes(s))].slice(0, 3);
-  const briefs = chosenStories.map(({href, time, title}) => `<article><a href="${href}">${time} <h3>${title}</h3></a></article>`).join('');
+  const briefLinks = chosenStories.map(({href, time, title}) => `<article><a href="${href}">${time} <h3>${title}</h3></a></article>`);
+  const briefs = (briefLinks[0]||'') + (briefLinks.length>1 ? '<details><summary>'+t('Earlier briefings','往期简报')+'</summary>'+briefLinks.slice(1).join('')+'</details>' : '');
   const pdf = '/uploads/public-guides/lentotech-buyer-qualification-'+t('en','zh')+'.pdf';
   const cdmo = '/contact?topic=CDMO%20project&source=sourcing-cdmo';
   const slaSteps = zh ? [
@@ -83,11 +90,11 @@ export function home(html, zh, all, focus, molecules, cnName) {
     if(record.cas!==cas||!identity||identity.formula!==formula||String(identity.molecularWeight)!==mw||svg!=='/molecules/'+identity.cid+'.svg')throw Error('Hero molecule identity mismatch: '+slug);
   }
   const m0 = heroMols[0];
-  const heroConsole = `<aside class="hero-console" data-hero-console aria-label="${t('Interactive molecular technical preview','交互式分子技术预览')}">
-    <div class="hc-top">
+  const heroConsole = `<details open class="hero-console" data-hero-console aria-label="${t('Interactive molecular technical preview','交互式分子技术预览')}">
+    <summary class="hc-top">
       <span class="hc-label">${t('Material reference','物料参考')}</span>
       <span class="hc-zone">${t('Structure & identity','结构与标识')}</span>
-    </div>
+    </summary>
     <div class="hc-tabs" role="tablist" aria-label="${t('Select molecule','切换核心分子')}">${heroMols.map(([slug, label, cas, formula, mw, svg, badge], idx) => {
       const pUrl = local('/products/' + slug);
       const product = {...all.get('/products/'+slug),...focus.get('/products/'+slug)};
@@ -107,21 +114,18 @@ export function home(html, zh, all, focus, molecules, cnName) {
       <a class="quiet-link" data-hc-view href="${escape(local('/products/'+m0[0]))}">${t('View material profile ›','查看物料档案 ›')}</a>
       <a class="hc-quote-pill" data-hc-quote href="${escape(local('/contact?product=Amphotericin+B&cas=1397-89-3&role=buy'))}">${t('Request quote','索取报价')}</a>
     </div>
-  </div></aside>`;
+  </div></details>`;
   const main = `<main id="main" class="sourcing-home">
     <section class="crystal" id="top" aria-labelledby="portal-title">
-      <img class="crystal-art" src="/hero-precision-stage.svg" alt="" width="1650" height="760" fetchpriority="high">
+      <figure class="process-scene">
+        <img class="crystal-art" src="/lab-process-1040.webp" srcset="/lab-process-640.webp 640w, /lab-process-1040.webp 1040w" sizes="(max-width: 960px) 100vw, 55vw" alt="${t('Illustration of a laboratory operator beside a bioreactor','实验人员与生物反应器示意图')}" width="1040" height="693" fetchpriority="high">
+        <figcaption>${t('Illustrative laboratory scene','实验室场景示意')}</figcaption>
+      </figure>
       <div class="wrap hero-stage-grid">
         <div class="hero-copy">
-          <p class="hero-kicker">${t('LentoTech · Shanghai, China','兰途科技 · 中国上海')}</p>
-          <h1 id="portal-title">${t('Source APIs and <br>intermediates <span class="hero-muted">in China.</span>','中国原料药与 <br><span class="hero-muted">中间体寻源</span>')}</h1>
-          <p>${t('We match your specification to manufacturers in China and coordinate samples, quality documents and CDMO projects.','从规格和目标市场出发，对接国内生产商，协调样品、原厂质量文件与 CDMO 项目。')}</p>
-          <ul class="hero-trust-strip" aria-label="${t('Core capabilities and quality scope','核心能力与质量范围')}">
-            <li>${t('Fermentation & CDMO','发酵与 CDMO')}</li>
-            <li>${t('CoA · MOA · GMP','CoA · MOA · GMP')}</li>
-            <li>${t('DMF / CEP screening','DMF / CEP 核验')}</li>
-            <li>${t('ICH Q7 traceable','ICH Q7 可追溯')}</li>
-          </ul>
+
+          <h1 id="portal-title">${t('Source APIs and <br>intermediates <span class="hero-muted">in China.</span>','中国原料药与<br><span class="hero-muted">中间体寻源</span>')}</h1>
+          <p>${t('Find a manufacturer, request samples or discuss a CDMO project.','筛选生产商，索取样品，洽谈 CDMO 项目。')}</p>
           <div class="lookup" id="api-panel">
       <form class="hero-search-form" action="${local('/products')}" method="get" role="search">
         <label class="sr-only" for="catalog-query">${t('Product name, CAS number, formula or CDMO service','产品名称、CAS 号、分子式或 CDMO')}</label>
@@ -133,46 +137,46 @@ export function home(html, zh, all, focus, molecules, cnName) {
           </div>
           <div class="hero-routes">
             <a href="${local('/products')}">${t('<span class="route-verb">Browse</span>','浏览')} <span data-product-count>${all.size}</span> ${t('materials','项物料')} ›</a>
-            ${link('/contact?topic=Supplier%20search',t('Not listed? ›','目录外寻源 ›'))}
-            ${link('/services',t('CDMO services ›','CDMO 服务 ›'))}
+            ${link('/contact?topic=Supplier%20search',t('Get a quote ›','提交询价 ›'))}
+            ${link('/services',t('CDMO ›','CDMO 服务 ›'))}
           </div>
         </div>
-        ${heroConsole}
       </div>
     </section>
     <section class="wrap division">
       <div class="section-line"><h2>${t('Sourcing specialties','重点寻源领域')}</h2>${link('/sourcing/',t('All specialties ›','查看全部领域 ›'))}</div>
-      <div class="disciplines">${platform.map(([file,path,en,cn,desc,detail]) => `<a class="discipline" href="${local('/sourcing/'+path+'/')}"><img src="/specialty-${file}.jpg" alt="${escape(t(en+' biochemistry laboratory visual',cn+' 生物化学实验室图'))}" loading="lazy" decoding="async" width="960" height="720"><div><h3>${escape(t(en,cn))} <span aria-hidden="true">›</span></h3><p>${escape(t(desc,detail))}</p></div></a>`).join('')}</div>
+      <div class="disciplines">${platform.map(([file,path,en,cn,desc,detail]) => `<a class="discipline" href="${local('/sourcing/'+path+'/')}"><img src="/specialty-${file}.jpg" alt="${escape(illustrations[file]+t(' (illustration)','（示意）'))}" loading="lazy" decoding="async" width="960" height="720"><div><h3>${escape(t(en,cn))} <span aria-hidden="true">›</span></h3><p>${escape(t(desc,detail))}</p></div></a>`).join('')}</div>
       <div class="other-paths">${link('/sourcing/cephalosporin-intermediates/',t('Cephalosporin intermediates ›','头孢中间体 ›'))}${link('/sourcing/pharmaceutical-intermediates/',t('Other key intermediates ›','其他关键中间体 ›'))}${link('/sourcing/cdmo/manufacturing-network/',t('China manufacturing network ›','中国合作制造网络 ›'))}</div>
     </section>
     <section class="wrap division">
       <div class="section-line"><h2>${t('Selected materials','精选物料')}</h2>${link('/products',t('Full catalog ›','完整产品目录 ›'))}</div>
       <div data-buyer-list class="selection-list">${rows}</div>
+      ${heroConsole}
     </section>
     <section class="obsidian-cdmo">
       <div class="wrap">
         <div class="obsidian-head">
           <div>
-            <p class="obsidian-kicker">${t('CDMO services','CDMO 服务')}</p>
-            <h2>${t('How we assess a project','如何评估项目')}</h2>
-            <p>${t('Start with a non-confidential brief. We’ll check the proposed site, available records and next steps with you.','提交非保密需求后，我们会与您逐项核对候选生产场地、可用资料和下一步安排。')}</p>
+
+            <h2>${t('CDMO project review','CDMO 项目评估')}</h2>
+            <p>${t('Share a non-confidential brief to start a site and document review.','提供非保密项目简介，开始核对候选场地与技术资料。')}</p>
           </div>
           <div class="lead-actions">${link(cdmo,t('Discuss a CDMO project','提交 CDMO 需求'),'lead-link')}${link('/sourcing/cdmo/manufacturing-network/',t('Manufacturing network ›','合作制造网络 ›'),'obsidian-link')}${link('/supplier-partners',t('Manufacturer intake ›','工厂入网合作 ›'),'obsidian-link')}</div>
         </div>
-        <ol class="sla-grid">${slaSteps.map(([num,title,body]) => `<li><span class="sla-num">${num}</span><h3>${escape(title)}</h3><p>${escape(body)}</p></li>`).join('')}</ol>
+        <details><summary>${t('Review steps','查看评估步骤')}</summary><ol class="sla-grid">${slaSteps.map(([num,title,body]) => `<li><span class="sla-num">${num}</span><h3>${escape(title)}</h3><p>${escape(body)}</p></li>`).join('')}</ol></details>
       </div>
     </section>
     <section class="qualification"><div class="wrap">
       <div>
         <p class="hero-kicker">${t('LT-QA-01','LT-QA-01')}</p>
         <h2>${t('Supplier qualification checklist','供应商资质核查清单')}</h2>
-        <p>${t('A practical checklist for QA, CMC and procurement teams to verify manufacturer origin, original batch COAs and DMF/CEP readiness.','供 QA、CMC 与采购团队在商务承诺前核对原厂身份、批次 COA 与 DMF/CEP 支持范围的实用清单。')}</p>
+        <p>${t('Check the manufacturing site, original batch COA and DMF or CEP status.','核对生产地址、原厂批次 COA 和 DMF 或 CEP 状态。')}</p>
         <div class="lead-actions"><a class="lead-link" href="${pdf}">${t('Open checklist (PDF)','下载核查清单（PDF）')}</a>${link('/quality/',t('Quality governance ›','查看质量与追溯体系 ›'))}</div>
       </div>
       <a class="paper" href="${pdf}"><img src="/qa-${t('en','zh')}.png" alt="${t('Preview of the buyer qualification checklist','采购方资质核查清单预览')}" width="636" height="900" decoding="async"></a>
     </div></section>
     <section class="wrap division reports">
-      <div class="section-line"><h2>${t('Technical guides & supply intelligence','技术采购指南与供应链情报')}</h2>${link('/news',t('All intelligence ›','全部行业情报 ›'))}</div>
+      <div class="section-line"><h2>${t('Guides & news','采购指南与行业动态')}</h2>${link('/news',t('All intelligence ›','全部行业情报 ›'))}</div>
       <div class="briefs"><div class="reading"><p>${t('Original procurement guides','兰途原创采购与合规指南')}</p>
         <h3>${link('/insights/second-source-api-qualification/',t('How to assess a second source for an API from China','如何系统评估中国原料药第二供应商'))}</h3>
         <div class="guide-sublinks">${link('/insights/fermentation-api-supply-chain/',t('Fermentation API qualification ›','发酵类原料药评估 ›'))}${link('/insights/inhalation-api-micronization/',t('Inhalation micronization ›','吸入 API 微粉化 ›'))}${link('/insights/cephalosporin-sterile-api-supply-chain/',t('Cephalosporin sterile supply ›','头孢无菌供应链 ›'))}</div>
@@ -181,7 +185,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
     </section>
     <section class="wrap division home-faq">
       <div class="section-line"><h2>${t('Sourcing & compliance FAQ','采购常见问题')}</h2>${link('/contact',t('Contact our team ›','联系上海团队 ›'))}</div>
-      <div class="faq-list">${faqs.map(([q,a],i) => `<details class="lt-faq"${i===0?' open':''}><summary>${escape(q)}</summary><p>${escape(a)}</p></details>`).join('')}</div>
+      <div class="faq-list">${faqs.map(([q,a]) => `<details class="lt-faq"><summary>${escape(q)}</summary><p>${escape(a)}</p></details>`).join('')}</div>
     </section>
     </main>`;
   const title = escape(t('API & Intermediate Sourcing in China | LentoTech','中国原料药与中间体寻源及 CDMO 服务 | 兰途科技'));

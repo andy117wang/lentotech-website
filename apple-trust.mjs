@@ -41,11 +41,17 @@ const specificSummary={
  'tiotropium-bromide-monohydrate':['Monohydrate crystal form · LAMA inhalation grade','一水合物晶型控制 · LAMA 吸入级'],
  'ensifentrine':['Dual PDE3/4 inhalation grade · Nebulizer PSD','PDE3/4 吸入级 · 雾化混悬粒径控制']
 };
-const tFocus=(zh,value)=>(zh?'评估：':'Assess: ')+value;
+
 const focusType=(r,slug='')=>{const t=[r.name,r.kind,r.category,r.description].join(' ').toLowerCase();const inter=/intermediate/i.test(r.kind||r.category||'');const hit=specificSummary[slug];const subEn=hit?.[0],subZh=hit?.[1];if(slug==='6-apa')return ['Fermentation APIs','发酵与半合成','Penicillin intermediate','青霉素中间体',subEn,subZh];if(/ceph|cef[a-z]|7-aca|7-adca|7-acca|gcle/.test(t))return ['Cephalosporins','头孢类',inter?'Key intermediate':'β-lactam API',inter?'关键中间体':'β-内酰胺原料药',subEn||(inter?'Dedicated β-lactam containment · Coupling grade':'Dedicated β-lactam lines · Sterile & oral grades'),subZh||(inter?'β-内酰胺专用隔离 · 偶联纯度级':'β-内酰胺专用产线 · 无菌及口服级')];if(/inhalation|budesonide|fluticasone|formoterol|tiotropium|glycopyrr|ensifentrine|salbutamol|salmeterol/.test(t))return ['Inhalation APIs','吸入原料药',inter?'Inhalation-related intermediate':'Inhalation API',inter?'吸入药相关中间体':'吸入原料药',subEn||(inter?'Route suitability & impurity control':'Micronized PSD (D10/D50/D90) & polymorph control'),subZh||(inter?'合成路线适配及杂质控制':'微粉化粒径分布与晶型控制')];if(/quinolone|floxacin|nemonoxacin/.test(t))return ['Quinolones','喹诺酮类',inter?'Key intermediate':'Quinolone API',inter?'关键中间体':'喹诺酮原料药',subEn||(inter?'Chiral & isomer controlled synthesis precursor':'Chiral purity & USP / EP specification fit'),subZh||(inter?'手性与异构体纯度控制前体':'手性纯度与药典标准适配')];if(/ferment|polyene|echinocandin|rifamycin|nystatin|amphotericin|caspofungin|micafungin|anidulafungin|dalbavancin|vancomycin|pneumocandin|fr901379|daptomycin|tacrolimus|pimecrolimus/.test(t))return ['Fermentation APIs','发酵与半合成',inter?'Fermentation intermediate':'Fermentation API',inter?'发酵中间体':'发酵原料药',subEn||(inter?'Homolog-controlled semi-synthesis precursor':'Potency assay & congener profile verified'),subZh||(inter?'同系物谱受控半合成前体':'效价含量与组分谱核验')];if(/vortioxetine|agomelatine|fluvoxamine|escitalopram|citadiol|duloxetine/.test(t))return [inter?'Key Intermediates':'Extended Catalog',inter?'重点中间体':'特色原料药',inter?'CNS intermediate':'CNS Specialty API',inter?'中枢神经中间体':'中枢神经 API',subEn||(inter?'Defined salt & chiral purity intermediate':'Defined polymorph & ICH impurity alignment'),subZh||(inter?'特定盐型与手性纯度中间体':'特定晶型与 ICH 杂质对齐')];if(/vonoprazan|tegoprazan|ilaprazole|dexlansoprazole|rabeprazole/.test(t))return [inter?'Key Intermediates':'Extended Catalog',inter?'重点中间体':'特色原料药',inter?'GI intermediate':'GI / P-CAB API',inter?'消化类中间体':'消化 / P-CAB API',subEn||(inter?'High-purity commercial route precursor':'Defined crystal form & low genotoxic impurities'),subZh||(inter?'高纯度商业化合成前体':'特定晶型与基因毒性杂质严控')];if(/apixaban|rivaroxaban|edoxaban|dabigatran|sacubitril|valsartan|empagliflozin|dapagliflozin|sitagliptin|linagliptin|semaglutide/.test(t))return [inter?'Key Intermediates':'Extended Catalog',inter?'重点中间体':'特色原料药',inter?'Cardiometabolic intermediate':'Cardiometabolic API',inter?'心脑代谢中间体':'心脑代谢 API',subEn||(inter?'Scalable route · Impurity carryover controlled':'Commercial second-source grade · Polymorph verified'),subZh||(inter?'可放大路线 · 杂质传递受控':'商业化二供级 · 晶型核验')];return [inter?'Key Intermediates':'Extended Catalog',inter?'重点中间体':'特色原料药',inter?'Key intermediate':'Specialty API',inter?'关键中间体':'特色原料药',subEn||(() => {const area=String(r.therapeuticArea||'').trim();if(inter)return /boronic|ester|acid/i.test(t)?'Coupling-grade intermediate · Residual-metal & impurity spec':/chiral|enantiom|stereo/i.test(t)?'Stereochemistry & chiral purity intermediate':'Route-matched purity & specified impurity control';if(area)return `${area} API · Compendial assay & impurity review`;if(/hydrochloride|\bhcl\b/i.test(t))return 'HCl salt API · Polymorph, assay & residual-solvent review';if(/oxalate|maleate|lactate|fumarate|mesylate|tartrate|citrate/i.test(t))return 'Defined salt form · Assay & genotoxic-impurity review';if(/sodium|potassium|calcium/i.test(t))return 'Salt-form API · Water content, assay & stability review';if(/peptide|amide|mab/i.test(t))return 'Complex molecule · Related-substance & stability review';return 'API sourcing · Compendial spec & batch COA alignment';})(),subZh||(() => {const area=String(r.therapeuticArea||'').trim();if(inter)return /boronic|ester|acid/i.test(t)?'偶联级中间体 · 残留金属与杂质控制':/chiral|enantiom|stereo/i.test(t)?'手性纯度与异构体控制中间体':'路线适配纯度与指定杂质受控';if(area)return `${area} 领域原料药 · 药典含量与杂质评估`;if(/hydrochloride|\bhcl\b/i.test(t))return '盐酸盐原料药 · 晶型、含量与残留溶剂核验';if(/oxalate|maleate|lactate|fumarate|mesylate|tartrate|citrate/i.test(t))return '特定盐型原料药 · 含量与基因毒性杂质评估';if(/sodium|potassium|calcium/i.test(t))return '成盐原料药 · 水分、含量与稳定性核验';return '原料药寻源 · 药典标准与原厂 COA 对齐';})()]};
 function chem(r,m){return m[r.cas]||m['name:'+String(r.name).normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'')]}
 const svgIcon=k=>'<svg class="trust-icon" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+({vial:'<rect x="11" y="4" width="10" height="5" rx="1"/><path d="M12 9v4l-4 5v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8l-4-5V9M8 21h16"/>',notebook:'<rect x="7" y="4" width="19" height="24" rx="2"/><path d="M12 10h9M12 15h9M12 20h6M4 9h5M4 16h5M4 23h5"/>',transfer:'<rect x="3" y="8" width="9" height="16" rx="2"/><rect x="20" y="8" width="9" height="16" rx="2"/><path d="M12 12h8m-3-3 3 3-3 3M20 20h-8m3-3-3 3 3 3"/>',tube:'<path d="M11 4h10M13 4v15a5 5 0 0 0 10 0V4M13 14h10"/>'}[k]||'<circle cx="16" cy="16" r="10"/><path d="m11 16 3 3 7-7"/>')+'</svg>';
-const networkPlate=(zh)=>'<figure class="trust-image network-visual"><img src="/china-supply-network-'+(zh?'zh':'en')+'.svg" alt="'+E(tr(zh,'LentoTech Shanghai Operations Hub connected to China pharmaceutical GMP manufacturing clusters','兰途科技上海运营中心直连中国四大核心医药 GMP 制造集群网络图'))+'" width="1400" height="933" loading="eager" decoding="async"></figure>';
+const shanghaiView=zh=>`<figure class="about-view">
+  <img src="/shanghai-huangpu-1440.webp" srcset="/shanghai-huangpu-720.webp 720w, /shanghai-huangpu-1440.webp 1440w"
+    sizes="(max-width:830px) 100vw, (max-width:1330px) 51vw, 660px"
+    width="1440" height="960" fetchpriority="high"
+    alt="${tr(zh,'Illustration of the Pudong skyline across the Huangpu River','隔江远眺上海陆家嘴天际线的插画')}">
+  <figcaption>${tr(zh,'Shanghai, China · City illustration','中国上海 · 城市示意图')}</figcaption>
+</figure>`;
 function card(old,zh,all,focus,m,home){const target=old.match(/href="(\/(?:zh\/)?products\/[a-z0-9-]+)"/)?.[1]?.replace(/^\/zh/,'');if(!target||!all.has(target))return old;const slug=target.split('/').pop(),r={...all.get(target),...(focus.get(target)||{})},ty=focusType(r,slug),c=chem(r,m),name=proper(r),cn=cnName(r),n=zh&&cn!==name?cn:name,cas=/^\d{2,7}-\d{2}-\d$/.test(r.cas||'')?r.cas:'';
  const opening=old.match(/^<article[^>]*>/)[0].replace(/swiss-core-card/g,'').replace(/data-vertical="[^"]*"/g,'').replace(/>$/,' data-vertical="'+E(ty[0])+'">');
  const image=old.match(/<img[^>]+src="\/molecules\/[^"]+"[^>]*>/)?.[0];const visual=image?'<div class="molecule-structure">'+image.replace(/loading="lazy"/,'loading="eager"')+'</div>':'<div class="identity-visual"><span>'+tr(zh,'Identity & specification','物料身份与规格')+'</span><strong>'+E(cas||tr(zh,'Form-specific','按具体形态'))+'</strong>'+(c?.formula?'<small>'+E(c.formula)+'</small>':'')+'<small>'+tr(zh,'Confirm exact composition with batch documentation','依据批次资料核对具体组分')+'</small></div>';
@@ -53,7 +59,7 @@ function card(old,zh,all,focus,m,home){const target=old.match(/href="(\/(?:zh\/)
  params.set('product',name);
  if(cas)params.set('cas',cas);
  const quote=L(zh,'/contact')+'?'+params;
- return opening+'<div class="material-meta"><span class="kind">'+E(ty[zh?3:2])+'</span><span class="cas" style="font-variant-numeric:tabular-nums">'+(cas?'CAS '+E(cas):tr(zh,'Form-specific','形态待核'))+'</span></div>'+visual+'<div class="material-copy"><'+(home?'h3':'h2')+'>'+A(L(zh,target),n)+'</'+(home?'h3':'h2')+'>'+(zh&&n!==name?'<p class="material-inn">'+E(name)+'</p>':'')+'<p>'+E(tFocus(zh,ty[zh?5:4]))+'</p><span class="doc-label">'+tr(zh,'COA & technical dossier on request','申请 COA 与技术档案')+'</span></div><div class="'+(home?'molecule-bottom':'card-actions')+'">'+A(quote,tr(zh,'Request quote','索取报价'),home?'card-quote':'inquire')+'</div></article>';
+ return opening+'<div class="material-meta"><span class="kind">'+E(ty[zh?3:2])+'</span><span class="cas" style="font-variant-numeric:tabular-nums">'+(cas?'CAS '+E(cas):tr(zh,'Form-specific','形态待核'))+'</span></div>'+visual+'<div class="material-copy"><'+(home?'h3':'h2')+'>'+A(L(zh,target),n)+'</'+(home?'h3':'h2')+'>'+(zh&&n!==name?'<p class="material-inn">'+E(name)+'</p>':'')+'<p>'+E(ty[zh?5:4])+'</p></div><div class="'+(home?'molecule-bottom':'card-actions')+'">'+A(quote,tr(zh,'Request quote','索取报价'),home?'card-quote':'inquire')+'</div></article>';
 }
 const fiveGates=zh=>zh?[
 ['01','需求界定','确认 CAS、盐型晶型、等级、规模与目标法规市场。'],
@@ -63,26 +69,44 @@ const fiveGates=zh=>zh?[
 ['05','商业交付','推进合同排产、跨境储运、变更通知与备选供应。']
 ]:[
 ['01','Scope','Confirm CAS, salt or crystal form, grade, scale and target market.'],
-['02','Site Match','Verify the physical manufacturing site, containment, licenses and capacity.'],
+['02','Site review','Verify the physical manufacturing site, containment, licenses and capacity.'],
 ['03','Dossier','Review original batch COA, analytical methods, impurities and DMF/CEP scope.'],
 ['04','Samples','Coordinate evaluation lots, analytical comparability, audits and quality agreement.'],
 ['05','Supply','Execute contracted batches, logistics, change control and backup continuity.']];
-function about(h,zh,n){const p=tr(zh,'About LentoTech','关于兰途科技');const text=zh?'兰途科技（LentoTech PharmTech Co., Ltd.）立足上海，为国内外药企直连中国合规 GMP 原料药与 CDMO 制造产线。由单一责任团队统筹工厂筛查、原厂批次档案核验与商业化稳定交付。':'Based in Shanghai, LentoTech PharmTech Co., Ltd. connects pharmaceutical teams with qualified API and CDMO manufacturers across China. One accountable desk coordinates site screening, original batch dossiers and commercial supply.';
+function about(h,zh,n){
+ const intro=tr(zh,
+  'From Shanghai, we help pharmaceutical teams source APIs and intermediates across China.',
+  '兰途科技立足上海，为国内外药企寻找中国原料药和中间体生产商。');
+ const detail=tr(zh,
+  'We review your specifications, assess potential sites and arrange samples and quality documents for sourcing and CDMO projects.',
+  '您提供产品规格和目标市场后，我们会筛选生产场地，核对批次质量文件，并协调样品评估和 CDMO 项目对接。');
+ const opening=`<div class="about-intro">
+  <div>
+    <h1>${tr(zh,'About LentoTech','关于兰途科技')}</h1>
+    <p>${intro}</p>
+
+    <div class="lead-actions">
+      ${A(L(zh,'/contact')+'?topic=Company%20profile',tr(zh,'Request company profile','索取公司介绍'),'button')}
+      ${A(L(zh,'/products'),tr(zh,'View catalog ›','查看产品目录 ›'),'quiet-link')}
+    </div>
+  </div>
+  ${shanghaiView(zh)}
+ </div>`;
  const factsRow=zh?[
-  [String(n)+'+','公开核心品种，支持目录外 CAS 定向寻源'],
-  ['04','浙江、江苏、山东/内蒙与四川医药产业带'],
-  ['100 MT/mo','合作网络月均发酵参考产能（按项目核验）'],
-  ['ICH Q7','原厂主体可追溯，签署双向 NDA 后透明披露']
+  [String(n),'目录内原料药与中间体，也可按 CAS 号查询其他物料'],
+  ['中国','合作生产商分布在浙江、江苏、山东、内蒙古和四川'],
+  ['100 吨/月','合作方发酵参考产能，按项目核实'],
+  ['ICH Q7','参照指南核查生产商，双方签署保密协议后披露相关信息']
  ]:[
-  [String(n)+'+','Published APIs & intermediates, plus unlisted CAS sourcing'],
-  ['04','GMP clusters: Zhejiang, Jiangsu, Shandong/Inner Mongolia & Sichuan'],
-  ['100 MT/mo','Partner fermentation reference capacity (verified per project)'],
-  ['ICH Q7','Original-manufacturer traceability under mutual NDA']
+  [String(n),'APIs and intermediates in the catalog. Ask about other materials by CAS number.'],
+  ['China','Manufacturing partners in Zhejiang, Jiangsu, Shandong, Inner Mongolia and Sichuan'],
+  ['100 t/month','Indicative partner fermentation capacity, subject to project confirmation'],
+  ['ICH Q7','Guidance for manufacturer checks. Site details are shared under a mutual NDA.']
  ];
  const scenarios=zh?[
   ['发酵与多烯原料药','围绕效价基准、同系物组分谱及常规/脂质体或无菌级要求匹配产线。'],
   ['微粉化吸入原料药','聚焦 D10/D50/D90 粒径分布、固态晶型与水分控制，适配干粉及雾化剂型。'],
-  ['β-内酰胺母核与无菌 API','直连专用隔离产线，保障 7-ACA、关键侧链及无菌头孢多源连续供应。']
+  ['β-内酰胺母核与无菌 API','为 7-ACA、关键侧链和无菌头孢项目核查专用产线与隔离条件。']
  ]:[
   ['Fermentation & polyene APIs','Align potency basis, congener profiles and conventional, liposomal or sterile grades.'],
   ['Micronized inhalation APIs','Control PSD (D10/D50/D90), crystal form and moisture for DPI, MDI and nebulizers.'],
@@ -90,7 +114,7 @@ function about(h,zh,n){const p=tr(zh,'About LentoTech','关于兰途科技');con
  ];
  const guidePDF='/uploads/public-guides/lentotech-buyer-qualification-'+(zh?'zh':'en')+'.pdf';
  const companyPDF='/uploads/public-guides/lentotech-company-quality-overview-'+(zh?'zh':'en')+'.pdf';
- const main='<main id="main" class="wrap trust-about"><div class="about-intro"><div><p class="hero-kicker">'+tr(zh,'Shanghai · China','中国 · 上海')+'</p><h1>'+p+'</h1><p>'+text+'</p><div class="lead-actions">'+A(L(zh,'/contact')+'?topic=Company%20profile',tr(zh,'Request capability brief','索取企业能力简报'),'button')+A(L(zh,'/products'),tr(zh,'Browse '+n+' APIs ›','浏览 '+n+' 项产品目录 ›'),'quiet-link')+'</div></div>'+networkPlate(zh)+'</div><section class="about-facts-band" aria-label="'+tr(zh,'Operating scope','运营覆盖范围')+'"><div class="about-facts">'+factsRow.map(([k,v])=>'<div><strong>'+E(k)+'</strong><span>'+E(v)+'</span></div>').join('')+'</div></section><section><h2>'+tr(zh,'Qualification workflow','五步技术资质核验')+'</h2><ol class="gate-list">'+fiveGates(zh).map(([num,a,b])=>'<li><span class="gate-num">'+E(num)+'</span><h3>'+E(a)+'</h3><p>'+E(b)+'</p></li>').join('')+'</ol></section><section><h2>'+tr(zh,'Core execution areas','三大深耕落地方向')+'</h2><div class="scenario-grid">'+scenarios.map(([a,b])=>'<article><h3>'+E(a)+'</h3><p>'+E(b)+'</p></article>').join('')+'</div></section><section class="about-contact"><h2>'+tr(zh,'Direct desk & qualification files','直连专席与资质文件')+'</h2><div class="scenario-grid"><article><h3>'+tr(zh,'Shanghai Operations & Sourcing Desk','上海运营与全球寻源专席')+'</h3><p>'+tr(zh,'Shanghai, China · Mon–Fri 09:00–18:00 (GMT+8)','中国 · 上海 · 周一至周五 09:00–18:00（北京时间）')+'<br><a href="mailto:info@lentotech.com">info@lentotech.com</a> · <a href="tel:+12132905118">+1 (213) 290-5118</a><br>'+tr(zh,'Response target: within 24 business hours.','人工技术响应目标：24 个工作小时内。')+'</p></article><article><h3>'+tr(zh,'Qualification & network resources','质量核查与制造网络资料')+'</h3><div class="doc-stack">'+A(L(zh,'/quality/'),tr(zh,'ICH Q7 quality & qualification governance ›','ICH Q7 质量与供应商评估规则 ›'),'quiet-link')+A(guidePDF,tr(zh,'LT-QA-01 buyer qualification checklist (PDF) ›','LT-QA-01 买方资质核查清单（PDF）›'),'quiet-link')+A(companyPDF,tr(zh,'Company & quality overview (PDF) ›','企业及质量能力概要（PDF）›'),'quiet-link')+A(L(zh,'/sourcing/cdmo/manufacturing-network/'),tr(zh,'Partner manufacturing network ›','中国合作制造网络与参考产能 ›'),'quiet-link')+'</div></article></div></section></main>';
+ const main='<main id="main" class="wrap trust-about">' + opening + '<section class="about-facts-band" aria-label="'+tr(zh,'Operating scope','运营覆盖范围')+'"><div class="about-facts">'+factsRow.map(([k,v])=>'<div><strong>'+E(k)+'</strong><span>'+E(v)+'</span></div>').join('')+'</div></section><section><h2>'+tr(zh,'How we assess manufacturers','如何评估生产商')+'</h2><p>'+detail+'</p><ol class="gate-list">'+fiveGates(zh).map(([num,a,b])=>'<li><span class="gate-num">'+E(num)+'</span><h3>'+E(a)+'</h3><p>'+E(b)+'</p></li>').join('')+'</ol></section><section><h2>'+tr(zh,'Technical focus','重点产品与技术要求')+'</h2><div class="scenario-grid">'+scenarios.map(([a,b])=>'<article><h3>'+E(a)+'</h3><p>'+E(b)+'</p></article>').join('')+'</div></section><section class="about-contact"><h2>'+tr(zh,'Contact and resources','联系方式与资料')+'</h2><div class="scenario-grid"><article><h3>'+tr(zh,'Shanghai team','上海团队')+'</h3><p>'+tr(zh,'Shanghai, China · Mon–Fri 09:00–18:00 (GMT+8)','中国 · 上海 · 周一至周五 09:00–18:00（北京时间）')+'<br><a href="mailto:info@lentotech.com">info@lentotech.com</a> · <a href="tel:+12132905118">+1 (213) 290-5118</a><br>'+tr(zh,'Response target: within 24 business hours.','人工技术响应目标：24 个工作小时内。')+'</p></article><article><h3>'+tr(zh,'Quality and manufacturing','质量与生产资料')+'</h3><div class="doc-stack">'+A(L(zh,'/quality/'),tr(zh,'ICH Q7 quality & qualification governance ›','ICH Q7 质量与供应商评估规则 ›'),'quiet-link')+A(guidePDF,tr(zh,'LT-QA-01 buyer qualification checklist (PDF) ›','LT-QA-01 买方资质核查清单（PDF）›'),'quiet-link')+A(companyPDF,tr(zh,'Company & quality overview (PDF) ›','企业及质量能力概要（PDF）›'),'quiet-link')+A(L(zh,'/sourcing/cdmo/manufacturing-network/'),tr(zh,'Partner manufacturing network ›','中国合作制造网络与参考产能 ›'),'quiet-link')+A('/china-supply-network-'+(zh?'zh':'en')+'.svg',tr(zh,'View the regional network diagram (SVG) ›','查看区域合作网络图（SVG）›'),'quiet-link')+'</div></article></div></section></main>';
  return h.replace(/<main\b[^>]*>[\s\S]*?<\/main>/,main);
 }
 function legal(h,zh,path){const privacy=path.endsWith('privacy');const sections=privacy?(zh?[

@@ -111,16 +111,27 @@ module.exports = async function brandPreview(browser, fileFor, variant = 'B') {
             height:Math.round(heading.getBoundingClientRect().height)};
         });
         screens[route]=metrics;
+        if (route==='products') {
+          const active=page.locator('.lt-chip[aria-pressed=true]');
+          assert.equal(await active.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
+        }
+        if (route==='products/nystatin') {
+          assert.equal(await page.locator('.tds-sticky-card details[open]').count(),0);
+          assert.equal(await page.locator('.tds-aside-actions a').count(),2);
+        }
         if (metrics.overflow>1 || metrics.h1!==1 || metrics.top<0) errors.push(key+' '+route+JSON.stringify(metrics));
-        await page.screenshot({path:path.join(dir,key+'-'+route.replaceAll('/','_')+'.jpg'),quality:86,animations:'disabled'});
+        await page.screenshot({path:path.join(dir,key+'-page-'+route.replaceAll('/','_')+'.jpg'),quality:86,animations:'disabled'});
         if (route==='news') {
           assert.equal(await page.locator('.nr-lead:visible').count(),1);
           assert.equal(await page.locator('.nr-analysis[open],.nr-tools details[open],img[src*="news-placeholder"]').count(),0);
           const visible=page.locator('.lt-nr-card:visible');
-          assert.equal(await visible.count(),5);
+          const total=await page.locator('.lt-nr-card').count();
+          assert.equal(await visible.count(),Math.min(total,6)-1);
           if (width===390 || width===1440) {
-            await page.locator('#nr-more').click();
-            assert.equal(await visible.count(),11);
+            if (total>6) {
+              await page.locator('#nr-more').click();
+              assert.equal(await visible.count(),Math.min(total,12)-1);
+            }
             await visible.first().locator('summary').click();
             assert.ok(await visible.first().locator('.nr-analysis p').first().isVisible());
             await page.locator('#lt-nr-search').fill('zzz-no-result');
@@ -128,7 +139,7 @@ module.exports = async function brandPreview(browser, fileFor, variant = 'B') {
             await page.locator('#lt-nr-reset').click();
             await page.locator('.nr-tools summary').click();
             await page.locator('[data-filter-body="FDA"]').click();
-            assert.ok(await visible.count()>0);
+            assert.equal(await visible.count(),await page.locator('.lt-nr-card[data-body="FDA"]').count());
             assert.equal(await page.locator('.lt-nr-card:visible:not([data-body="FDA"])').count(),0);
             await page.reload();
             assert.equal(await page.locator('[data-filter-body="FDA"]').getAttribute('aria-pressed'),'true');

@@ -35,9 +35,9 @@ const responsibilities=zh=>zh?[
 function evidenceBox(zh,small=false){return '<section class="buyer-evidence '+(small?'buyer-evidence-small':'')+'"><div class="buyer-evidence-head"><h2>'+t(zh,'Evidence before commitment','先核验证据，再进入商务承诺')+'</h2><p>'+t(zh,'Traceable manufacturer and batch records aligned before commercial commitment.','在商务承诺前对齐可追溯的生产来源与原厂批次证据。')+'</p></div><div class="evidence-grid">'+evidence(zh).map(([h,b])=>'<article><h3>'+e(h)+'</h3><p>'+e(b)+'</p></article>').join('')+'</div><div class="evidence-action">'+a(p(zh,'/quality/'),t(zh,'See our qualification workflow','查看质量资质评估流程'),'button')+' '+a(guidePDF(zh),t(zh,'LT-QA-01 checklist (PDF) ›','下载 LT-QA-01 清单（PDF）›'),'quiet-link')+'</div></section>'}
 function partnerIntro(zh,cdmo){
  const copy=(en,cn)=>t(zh,en,cn);
- const title=cdmo?copy('CDMO & technology transfer','CDMO 与技术转移'):copy('Supplier qualification','供应商质量评估');
+ const title=cdmo?copy('CDMO services','CDMO 服务'):copy('Supplier qualification','供应商质量评估');
  const lead=cdmo
-  ?copy('We match your process and batch size to a manufacturing site in China, from development through scale-up.','从工艺开发到生产放大，我们根据工艺要求和批量，筛选国内生产场地。')
+  ?copy('We help you choose a site in China for process development, scale-up and technology transfer.','我们根据工艺要求和批量，筛选适合工艺开发、放大和技术转移的国内生产场地。')
   :copy('We check who makes your material, where it is made and which batch records are available for review.','核实生产商、实际生产地址和可供审阅的原厂批次记录。');
  const primary=cdmo
   ?a(contact(zh,'?topic=CDMO%20project'),copy('Discuss a project','洽谈项目'),'button')

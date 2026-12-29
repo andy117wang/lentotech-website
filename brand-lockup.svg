@@ -1,62 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 426 82" role="img" aria-label="LentoTech API Intermediates CDMO">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 304 58" role="img" aria-label="LentoTech API Intermediates CDMO">
   <title>LentoTech — API · Intermediates · CDMO</title>
   <defs>
-    <clipPath id="pb-c"><rect x="0" y="20" width="426" height="22.5"/></clipPath>
+    <clipPath id="ml-c"><rect x="0" y="0" width="300" height="34"/></clipPath>
   </defs>
-  <!-- Protein alpha-helix wave weaving smoothly along the backbone -->
-  <path d="M8 31 C34 -2, 62 64, 92 31 C122 -2, 152 64, 182 31 C212 -2, 242 64, 272 31 C302 -2, 332 64, 362 31 C388 2, 408 49, 420 31" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
-  <!-- Covalent peptide bond hairlines uniting all 9 letter nodes -->
-  <g stroke="#002e6c" stroke-width="1.15" opacity="0.4">
-    <line x1="27" y1="31" x2="48" y2="31"/>
-    <line x1="72" y1="31" x2="92" y2="31"/>
-    <line x1="120" y1="31" x2="140" y2="31"/>
-    <line x1="164" y1="31" x2="188" y2="31"/>
-    <line x1="238" y1="31" x2="262" y2="31"/>
-    <line x1="286" y1="31" x2="306" y2="31"/>
-    <line x1="330" y1="31" x2="350" y2="31"/>
-    <line x1="378" y1="31" x2="395" y2="31"/>
+  <g transform="translate(2, 2)">
+    <!-- Solid monolithic pure-vector wordmark: exact 34px cap height, shared T-⬡-T crown bridge -->
+    <g fill="none" stroke="#002e6c" stroke-width="4.6" stroke-linecap="butt" stroke-linejoin="miter" clip-path="url(#ml-c)">
+      <path d="M2.3 0 V31.7 H21.5"/>
+      <path d="M47 2.3 H29.3 V31.7 H47 M29.3 17 H44.5"/>
+      <path d="M58 34 V2.2 L81 31.8 V0"/>
+      <!-- Shared unbroken crown bridge unifying T — ⬡ — T -->
+      <path d="M90 2.3 H196"/>
+      <path d="M103.5 2.3 V34"/>
+      <path d="M182.5 2.3 V34"/>
+      <polygon points="143,2.3 160.5,11 160.5,24.2 143,31.65 125.5,24.2 125.5,11" stroke-width="4.2"/>
+      <path d="M225.5 2.3 H207.8 V31.7 H225.5 M207.8 17 H223"/>
+      <path d="M261.4 8.5 A14.7 14.7 0 1 0 261.4 25.5"/>
+      <path d="M273 0 V34 M296.5 0 V34 M273 17 H296.5"/>
+    </g>
+    <!-- Single calm cinnabar active-site core inside O -->
+    <circle cx="143" cy="17.25" r="4.4" fill="#a61e36"/>
+    <!-- Flush optically centered business capability subline -->
+    <text x="149.4" y="51.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="8.4" font-weight="600" letter-spacing="5.0" fill="#526071" text-anchor="middle">API · INTERMEDIATES · CDMO</text>
   </g>
-  <!-- Backbone termini dots -->
-  <circle cx="8" cy="31" r="1.8" fill="#002e6c"/>
-  <circle cx="420" cy="31" r="1.8" fill="#002e6c"/>
-  <!-- White clearance masks behind each letter so wave & bonds flow cleanly underneath -->
-  <g fill="#fff">
-    <rect x="13" y="18" width="16" height="26" rx="2"/>
-    <rect x="49" y="18" width="18" height="26" rx="2"/>
-    <rect x="93" y="18" width="21" height="26" rx="2"/>
-    <rect x="138" y="18" width="20" height="26" rx="2"/>
-    <rect x="260" y="18" width="20" height="26" rx="2"/>
-    <rect x="307" y="18" width="18" height="26" rx="2"/>
-    <rect x="349" y="18" width="22" height="26" rx="2"/>
-    <rect x="394" y="18" width="21" height="26" rx="2"/>
-  </g>
-  <!-- Atomic dashed orbital + aromatic benzene O ring + cinnabar nucleus -->
-  <circle cx="213" cy="31" r="22.5" fill="none" stroke="#94a3b8" stroke-width="0.95" stroke-dasharray="3.2 3.2"/>
-  <polygon points="213,13.5 228.2,22.25 228.2,39.75 213,48.5 197.8,39.75 197.8,22.25" fill="#fff" stroke="#002e6c" stroke-width="2.65" stroke-linejoin="miter"/>
-  <circle cx="213" cy="31" r="3.9" fill="#a61e36"/>
-  <!-- Pure vector wordmark glyphs (L E T / T E subtle 2.35; life elements N C H emphasized 3.15) -->
-  <g fill="none" stroke="#002e6c" stroke-linecap="butt" stroke-linejoin="miter" clip-path="url(#pb-c)">
-    <!-- L -->
-    <path d="M16 20 V41.2 H28.5" stroke-width="2.35"/>
-    <!-- E -->
-    <path d="M66 21.2 H52.5 V41.2 H66 M52.5 31.2 H63.5" stroke-width="2.35"/>
-    <!-- N (Nitrogen) -->
-    <path d="M96 42.5 V20 L111 42.5 V20" stroke-width="3.0"/>
-    <!-- T -->
-    <path d="M139 21.2 H157 M148 21.2 V42.5" stroke-width="2.35"/>
-    <!-- T -->
-    <path d="M261 21.2 H279 M270 21.2 V42.5" stroke-width="2.35"/>
-    <!-- E -->
-    <path d="M324 21.2 H310.5 V41.2 H324 M310.5 31.2 H321.5" stroke-width="2.35"/>
-    <!-- C (Carbon) -->
-    <path d="M369.5 24.4 A9.7 9.7 0 1 0 369.5 38" stroke-width="3.0"/>
-    <!-- H (Hydrogen) -->
-    <path d="M397 20 V42.5 M412 20 V42.5 M397 31.2 H412" stroke-width="3.0"/>
-  </g>
-  <!-- Cinnabar atomic marker dots crowning the CHON elemental symbols (N, C, H; O is central nucleus) -->
-  <circle cx="103.5" cy="11.5" r="2.2" fill="#a61e36"/>
-  <circle cx="361" cy="11.5" r="2.2" fill="#a61e36"/>
-  <circle cx="404.5" cy="11.5" r="2.2" fill="#a61e36"/>
-  <!-- Capability subline -->
-  <text x="213" y="72.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="9.2" font-weight="500" letter-spacing="3.6" fill="#526071" text-anchor="middle">API · INTERMEDIATES · CDMO</text>
 </svg>

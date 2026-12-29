@@ -1,34 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 202 48" role="img" aria-label="LentoTech API Intermediates CDMO">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 56" role="img" aria-label="LentoTech API Intermediates CDMO">
   <title>LentoTech — API · Intermediates · CDMO</title>
   <defs>
-    <!-- Clip N diagonal strictly between exact capline (16.5) and baseline (33.5) for razor corners -->
-    <clipPath id="lt-cap"><rect x="0" y="16.5" width="202" height="17"/></clipPath>
+    <clipPath id="lt-n"><rect x="-2" y="0" width="180" height="19.5"/></clipPath>
   </defs>
-  <!-- Razor-tapered orbital blade arc: needle start at left, swells smoothly, sharp point into crystal node -->
-  <path d="M4 13.4 C48 1.2, 134 0.8, 181 8.4 C134 3.4, 48 3.6, 4 13.4 Z" fill="#002e6c"/>
-  <!-- Crisp sharp-faceted 4-point crimson crystal node -->
-  <polygon points="187.5,1.6 189.4,6.9 194.8,8.8 189.4,10.7 187.5,16 185.6,10.7 180.2,8.8 185.6,6.9" fill="#b52555"/>
-  <!-- Razor-engineered geometric wide-caps wordmark: LENTOTECH (unified chamfered square corners, capline 16.5 / baseline 33.5) -->
-  <g fill="none" stroke="#002e6c" stroke-width="2.55" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="6">
-    <!-- L -->
-    <path d="M5.5 16.5 V32.22 H18.8"/>
-    <!-- E -->
-    <path d="M38.2 17.78 H25.2 V32.22 H38.2 M25.2 25 H35.6"/>
-    <!-- N (strictly clipped sharp apex vertices) -->
-    <path d="M46.2 33.5 V16.5 L60.4 33.5 V16.5" clip-path="url(#lt-cap)" stroke-width="2.55"/>
-    <!-- T -->
-    <path d="M67 17.78 H83.4 M75.2 17.78 V33.5"/>
-    <!-- O (sharp architectural chamfered octagon matching overall blade precision) -->
-    <polygon points="93.2,17.78 103.6,17.78 107.2,21.4 107.2,28.6 103.6,32.22 93.2,32.22 89.6,28.6 89.6,21.4"/>
-    <!-- T -->
-    <path d="M113.4 17.78 H129.8 M121.6 17.78 V33.5"/>
-    <!-- E -->
-    <path d="M149.2 17.78 H136.2 V32.22 H149.2 M136.2 25 H146.6"/>
-    <!-- C (sharp architectural chamfered C matching O) -->
-    <path d="M171.8 21.4 L168.2 17.78 H160.2 L156.6 21.4 V28.6 L160.2 32.22 H168.2 L171.8 28.6"/>
-    <!-- H -->
-    <path d="M179.4 16.5 V33.5 M193.6 16.5 V33.5 M179.4 25 H193.6"/>
+  <!-- Zen Ensō ink arc cradling an aromatic benzene ring + single cinnabar hanko seal diamond -->
+  <g transform="translate(2, 2)">
+    <path d="M29 4 A25 25 0 1 0 51.5 34.2 C45.2 44.5, 31 50.2, 19.2 46.8 C30.5 48.2, 43.2 42.4, 49.4 33.2 A23.2 23.2 0 1 1 29 5.9 Z" fill="#002e6c"/>
+    <polygon points="27,13.5 38.2,20 38.2,33 27,39.5 15.8,33 15.8,20" fill="none" stroke="#002e6c" stroke-width="1.35"/>
+    <line x1="27" y1="17.2" x2="35" y2="21.8" stroke="#002e6c" stroke-width="1.15"/>
+    <line x1="35" y1="31.2" x2="27" y2="35.8" stroke="#002e6c" stroke-width="1.15"/>
+    <line x1="19" y1="31.2" x2="19" y2="21.8" stroke="#002e6c" stroke-width="1.15"/>
+    <polygon points="46.5,5.5 49.2,9.8 46.5,14.1 43.8,9.8" fill="#a61e36"/>
+    <!-- Serene hairline geometric wordmark: LENTOTECH -->
+    <g transform="translate(76, 12)" fill="none" stroke="#002e6c" stroke-width="1.95" stroke-linecap="butt" stroke-linejoin="miter" clip-path="url(#lt-n)">
+      <path d="M0 0 V18.5 H11.5"/>
+      <path d="M27.5 1 H17 V18.5 H27.5 M17 9.75 H25.2"/>
+      <path d="M34 19.5 V0.8 L48 18.7 V0"/>
+      <path d="M54 1 H68.5 M61.25 1 V19.5"/>
+      <circle cx="83" cy="9.75" r="8.8"/>
+      <path d="M97 1 H111.5 M104.25 1 V19.5"/>
+      <path d="M128 1 H117.5 V18.5 H128 M117.5 9.75 H125.7"/>
+      <path d="M149.2 4 A8.8 8.8 0 1 0 149.2 15.5"/>
+      <path d="M156 0 V19.5 M169 0 V19.5 M156 9.75 H169"/>
+    </g>
+    <line x1="76" y1="40.5" x2="245" y2="40.5" stroke="#cbd5e1" stroke-width="0.65"/>
+    <text x="76" y="51.2" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="6.85" font-weight="500" letter-spacing="2.35" fill="#526071">API · INTERMEDIATES · CDMO</text>
   </g>
-  <!-- Business capability subline (universal letter-spacing, zero textLength bug) -->
-  <text x="5.2" y="44.8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="8.0" font-weight="600" letter-spacing="2.55" fill="#475569">API · INTERMEDIATES · CDMO</text>
 </svg>

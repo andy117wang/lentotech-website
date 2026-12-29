@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 202 49" role="img" aria-label="LentoTech PharmTech">
+  <title>LentoTech PharmTech</title>
+  <path d="M5 13 C46 1.5, 134 1.5, 179.5 8.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="186,3.2 191.8,9 186,14.8 180.2,9" fill="#d94878"/>
+  <circle cx="186" cy="9" r="1.65" fill="#002e6c"/>
+  <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="butt" stroke-linejoin="miter">
+    <path d="M6.5 16.7 V32.8 H19.2"/>
+    <path d="M38.2 18.2 H25.2 V32.8 H38.2 M25.2 25.5 H35.6"/>
+    <path d="M46.2 34.3 V16.7 M60.4 16.7 V34.3"/>
+    <line x1="46.2" y1="17.8" x2="60.4" y2="33.2" stroke-width="2.7"/>
+    <path d="M67.2 18.2 H83.4 M75.3 18.2 V34.3"/>
+    <rect x="89.4" y="18.2" width="17.8" height="14.6" rx="7.3"/>
+    <path d="M113.4 18.2 H129.6 M121.5 18.2 V34.3"/>
+    <path d="M148.8 18.2 H135.8 V32.8 H148.8 M135.8 25.5 H146.2"/>
+    <path d="M171.2 21.1 A7.3 7.3 0 0 0 164.2 18.2 H163.5 A7.3 7.3 0 0 0 156.2 25.5 A7.3 7.3 0 0 0 163.5 32.8 H164.2 A7.3 7.3 0 0 0 171.2 29.9"/>
+    <path d="M179 16.7 V34.3 M193 16.7 V34.3 M179 25.5 H193"/>
+  </g>
+  <text x="5.2" y="45.8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="9.1" font-weight="500" letter-spacing="1.65" fill="#cbd5e1">PharmTech  ·  Shanghai</text>
+</svg>

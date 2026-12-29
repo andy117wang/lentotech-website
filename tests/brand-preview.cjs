@@ -46,11 +46,11 @@ module.exports = async function brandPreview(browser, fileFor, variant = 'B') {
         cta:Math.min(...[...document.querySelectorAll('.hero-routes a,.lookup button')].map(n=>n.getBoundingClientRect().height)),
         h1:styles('h1'),h2:styles('.section-line h2'),h3:styles('.discipline h3'),copy:styles('.hero-copy>p:last-of-type'),
         fonts:[...document.fonts].filter(f=>f.status==='error').length,
-        montserrat:[...document.fonts].some(f=>f.family==='Montserrat'&&f.status==='loaded')};
+        serifLoaded:[...document.fonts].some(f=>f.family==='SourceSerif'&&f.status==='loaded')};
     });
     rows.push({key,...row});
     console.log(variant,key,JSON.stringify(row));
-    if (row.fonts || (variant==='B' && ((lang==='en' && !row.montserrat) || row.cta<44 || row.quote>700 || row.search>700))) errors.push(key+' CTA or font');
+    if (row.fonts || (variant==='B' && ((lang==='en' && !row.serifLoaded) || row.cta<44 || row.quote>700 || row.search>700))) errors.push(key+' CTA or font');
     if (await page.locator('h1').count()!==1) errors.push(key+' H1');
     const pdf = await page.locator('.qualification a[href$=".pdf"]').first().getAttribute('href');
     assert.equal(fs.readFileSync(fileFor(pdf)).subarray(0,5).toString(),'%PDF-');
@@ -69,6 +69,33 @@ module.exports = async function brandPreview(browser, fileFor, variant = 'B') {
         await section.screenshot(shot);
       }
     }
+    await page.goto(base+'about');
+    await page.locator('.about-view img').evaluate(img=>img.decode());
+    await page.evaluate(()=>document.fonts.ready);
+    const about = await page.evaluate(()=>{
+      const h=document.querySelector('.about-intro h1');
+      const style=getComputedStyle(h);
+      const photo=document.querySelector('.about-view img');
+      const links=[...document.querySelectorAll('.about-intro .lead-actions a')];
+      return {
+        overflow:document.documentElement.scrollWidth>innerWidth+1,
+        width:photo.clientWidth,src:photo.currentSrc.split('/').pop(),
+        heading:[style.fontFamily,style.fontWeight,style.fontSize,style.lineHeight],
+        lines:Math.round(h.getBoundingClientRect().height/parseFloat(style.lineHeight)),
+        cta:links.map(link=>link.getBoundingClientRect().height),
+        targets:links.map(link=>link.pathname),
+        serif:[...document.fonts].some(f=>f.family==='SourceSerif'&&f.status==='loaded'),
+        fontErrors:[...document.fonts].filter(f=>f.status==='error').length
+      };
+    });
+    console.log('About',key,JSON.stringify(about));
+    rows.at(-1).about=about;
+    if(about.fontErrors || about.overflow || about.width<250 || about.cta.some(v=>v<44) ||
+       (lang==='en' && (!about.serif || !about.heading[0].startsWith('SourceSerif')))) errors.push('About '+key);
+    assert.deepEqual(about.targets,lang==='en'?['/contact','/products']:['/zh/contact','/zh/products']);
+    assert.equal(await page.locator('h1').count(),1);
+    assert.equal(await page.locator('.doc-stack a[href="/china-supply-network-'+lang+'.svg"]').count(),1);
+    await page.screenshot({path:path.join(dir,key+'-about.jpg'),quality:88,animations:'disabled',fullPage:true});
   }
   fs.writeFileSync(dir+'/metrics.json',JSON.stringify(rows,null,2));
   if (variant==='B') {
@@ -93,5 +120,5 @@ module.exports = async function brandPreview(browser, fileFor, variant = 'B') {
   }
   await page.close();
   assert.deepEqual(errors,[]);
-  console.log('PASS',variant,'84 section captures, 12 bilingual layouts, checklist and font checks');
+  console.log('PASS',variant,'96 section captures, 12 bilingual layouts, checklist and font checks');
 };

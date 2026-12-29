@@ -195,7 +195,7 @@ export async function upgrade({root,dist,activeProducts,publicFocus,focusIdentit
   h=h.replace('</body>',(quoteTag&&!/["'/]quote\.js\b/.test(h)?quoteTag:'')+chatTag+uxTag+'</body>');if(path==='/'||path==='/zh/'){const match=h.match(/<script type="application\/json" id="intent-index">([\s\S]*?)<\/script>/);if(match){const ide='intent-index-'+(path.startsWith('/zh/')?'zh':'en')+'-'+createHash('sha256').update(match[1]).digest('hex').slice(0,12)+'.json';await put(ide,match[1]);h=h.replace(match[0],'<script type="application/json" id="intent-index" data-src="/'+ide+'"></script>')}if(path==='/')h=h.replace('</head>','<link rel="preload" as="font" href="/fonts/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2" type="font/woff2" crossorigin></head>')}h=appleTrust(h,path,all,molecules,focus);if(path==='/news'||path==='/zh/news')h=renderNewsroomV2(h,path,newsArchive,contentNews,newsCN);
   if(/^\/(?:zh\/)?(?:services|about|news|quality\/|insights\/)?$/.test(path)){
     h=h.replace('<main ', '<main data-brand ');
-    if(!path.startsWith('/zh/'))h=h.replace('</head>','<link rel="preload" as="font" href="/fonts/montserrat-latin.woff2" type="font/woff2" crossorigin></head>');
+    if(!path.startsWith('/zh/'))h=h.replace('</head>','<link rel="preload" as="font" href="/fonts/source-serif-4-latin.woff2" type="font/woff2" crossorigin></head>');
   }
   if(path.startsWith('/zh/')&&langRoute.has(path))h=localizeChineseMetadata(h,path,origin);
   h=h.replace(/(<script\b[^>]*\bsrc=")(?![a-z][a-z0-9+.-]*:|\/|\.)([^"]+.js(?:\?[^"]*)?)(")/gi,'$1/$2$3').replace(/(<link\b[^>]*\brel="(?:shortcut )?icon"[^>]*\bhref=")(?![a-z][a-z0-9+.-]*:|\/)([^"]+)(")/gi,'$1/$2$3');h=await bundle(h);await put(file,h)}

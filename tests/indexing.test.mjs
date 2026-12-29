@@ -61,3 +61,20 @@ test('API second-source assessment is findable and connects to the native intake
   assert.match(llms,/\(https:\/\/lentotech\.com\/api-second-source\)/);
   assert.match(build,/'api-second-source\.html':'China API second-source assessment'/);
 });
+
+test('discovery aliases and alternate slash forms resolve directly with query retained',async()=>{
+  const paths=[['manufacturing-network','sourcing/cdmo/manufacturing-network/'],['supplier-qualification','supplier-partners'],['guides','insights/'],['intelligence','news'],['privacy-policy','privacy'],['terms-of-use','terms'],['cdmo','services'],['products/','products'],['products/nystatin/','products/nystatin'],['quality','quality/']];
+  for(const locale of ['', '/zh'])for(const [key,target] of paths)for(const suffix of (key.includes('/')||key==='quality'?['']:['','/'])){
+    const root='https://lentotech.com'+locale+'/';
+    const r=await onRequest({request:new Request(root+key+suffix+'?q=test'),next:async()=>new Response('unexpected')});
+    assert.equal(r.status,301,key);assert.equal(r.headers.get('location'),root+target+'?q=test');
+    const end=await onRequest({request:new Request(r.headers.get('location')),next:async()=>new Response('canonical')});
+    assert.equal(end.status,200);
+  }
+});
+test('missing Chinese pages return localized HTML with a real 404 and noindex',async()=>{
+  const r=await onRequest({request:new Request('https://lentotech.com/zh/products/missing?private=1'),
+    env:{ASSETS:{fetch:async url=>{assert.equal(url,'https://lentotech.com/zh/404');return new Response('未找到页面',{headers:{'Content-Type':'text/html'}})}}},
+    next:async()=>new Response('Page not found',{status:404})});
+  assert.equal(r.status,404);assert.equal(await r.text(),'未找到页面');assert.equal(r.headers.get('x-robots-tag'),'noindex, nofollow');
+});

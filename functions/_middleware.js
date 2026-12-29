@@ -16,13 +16,36 @@ export async function onRequest(context){
     if(url.hostname==='www.lentotech.com')url.hostname='lentotech.com';
     return Response.redirect(url,301);
   }
+  // Functions can handle a route before Pages' static redirects. Keep old
+  // discovery links and canonical file/directory URLs consistent here too.
+  if(method==='GET'||method==='HEAD'){
+    const base=url.pathname.startsWith('/zh/')?'/zh':'';
+    const part=url.pathname.slice(base.length);
+    const aliases=new Map([['cdmo','services'],['intelligence','news'],['manufacturing-network','sourcing/cdmo/manufacturing-network/'],['supplier-qualification','supplier-partners'],['guides','insights/'],['privacy-policy','privacy'],['terms-of-use','terms']]);
+    const alias=aliases.get(part.slice(1).replace(/\/$/,''));
+    let target=url.pathname;
+    if(alias)target=base+'/'+alias;
+    else if(/^\/(?:products(?:\/[a-z0-9-]+)?|about|services|contact|news(?:-[a-z0-9-]+)?|privacy|terms|supplier-partners|procurement-demand)\/$/.test(part))target=base+part.slice(0,-1);
+    else if(/^\/(?:quality|sourcing|insights)(?:\/[a-z0-9-]+)*$/.test(part)||url.pathname==='/zh')target+='/';
+    if(target!==url.pathname){
+      url.pathname=target;
+      if(url.hostname==='www.lentotech.com')url.hostname='lentotech.com';
+      return Response.redirect(url,301);
+    }
+  }
   // Preserve the path and query, including inquiry and catalog context.
   if(url.hostname==='www.lentotech.com'&&(method==='GET'||method==='HEAD')){
     url.hostname='lentotech.com';
     url.protocol='https:';
     return Response.redirect(url,301);
   }
-  const response=await context.next();
+  let response=await context.next();
+  if(response.status===404&&method==='GET'&&url.pathname.startsWith('/zh/')&&context.env?.ASSETS){
+    const localized=await context.env.ASSETS.fetch(new URL('/zh/404',url).href);
+    if(localized.ok&&localized.headers.get('content-type')?.includes('text/html')){
+      response=new Response(localized.body,{status:404,headers:{'Content-Type':'text/html; charset=utf-8','Content-Language':'zh-CN'}});
+    }
+  }
   const headers=new Headers(response.headers);
   if(url.hostname.endsWith('.pages.dev')||url.pathname.startsWith('/manage')||(/^\/(?:zh\/)?supplier-partners(?:\.html)?\/?$/.test(url.pathname)&&url.searchParams.has('ref'))||response.status===404){
     headers.set('X-Robots-Tag','noindex, nofollow');

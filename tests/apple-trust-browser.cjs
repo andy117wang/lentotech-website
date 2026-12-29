@@ -102,6 +102,13 @@ await p.locator('.quote-bar a').click();await p.locator('.selected-materials > b
 await p.goto('https://lentotech.com/zh/supplier-partners?ref=LT-RFQ-ABC123');assert.equal(await p.locator('[name=type]').inputValue(),'Supplier offer');assert.equal(await p.locator('[name=reference]').inputValue(),'LT-RFQ-ABC123');await p.locator('#supplier-query').fill('Pneumocandin B0');assert.equal(await p.locator('.supplier-family:visible').count(),1);
 await p.goto('https://lentotech.com/quality/');assert.equal(await p.locator('.quality-responsibility article').count(),3);assert.ok(await p.locator('a[href*="lentotech-company-quality-overview-en.pdf"]').count()>0);assert.ok(await p.locator('.quality-matrix tbody tr').count()>=5);await p.goto('https://lentotech.com/products/amphotericin-b');assert.equal(await p.locator('.buyer-product-matrix tbody tr').count(),3);await p.goto('https://lentotech.com/services');assert.equal(await p.locator('.service-evidence-grid article').count(),4);for(const route of ['/zh/quality/','/zh/privacy','/zh/terms','/zh/procurement-demand','/zh/supplier-partners']){await p.goto('https://lentotech.com'+route);assert.equal(await p.locator('html').getAttribute('lang'),'zh-CN');assert.equal(await p.locator('footer a[href="/zh/privacy"]').count(),1);}
 for(const locale of ['', '/zh']){
+ await p.goto('https://lentotech.com'+locale+'/contact?item=Amphotericin+B');
+ assert.equal(await p.locator('[name=product]').inputValue(),'Amphotericin B');
+ await p.locator('.selected-materials > button').first().click();
+ assert.equal(await p.locator('[name=product]').inputValue(),'');
+ assert.equal(new URL(p.url()).searchParams.has('item'),false);
+ await p.locator('.lt-undo button').click();
+ assert.equal(await p.locator('[name=product]').inputValue(),'Amphotericin B');
  await p.goto('https://lentotech.com'+locale+'/supplier-partners?item=Buyer&product=Buyer&topic=CDMO+project');
  assert.equal(await p.locator('.selected-materials').count(),0);
  assert.equal(await p.locator('[name=product]').inputValue(),'');

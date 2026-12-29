@@ -284,7 +284,7 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={},home=fal
     'The FDA approval of asundexian opens a defined add-on role in secondary stroke prevention.':'FDA 批准 asundexian 为卒中二级预防开辟新的辅助治疗路径。',
     'Asymchem says the EMA coordinated pre-approval inspection at its Tianjin 3 API plant ended with zero critical observations.':'凯莱英表示 EMA 协调的天津第三原料药工厂获批前检查零严重缺陷通过。'
   };
-  const allZh={...zhMap,...extraZh};
+  const allZh={...zhMap,...extraZh,'FDA correspondence with Jiangsu Hengrui · December 2026':'FDA 与江苏恒瑞医药的监管往来（2026 年 12 月）','Jiangsu Hengrui · FDA warning letter of July 2024':'江苏恒瑞医药 · FDA 2024 年 7 月警告信'};
   const localizeTitle=t=>zh?(allZh[t]||allZh[cleanTitle(t)]||cleanTitle(t)):cleanTitle(t);
   const localizeSummary=txt=>{if(!zh||!txt)return txt||'';const exact=allZh[txt.trim()];if(exact)return exact;if(/[\u4e00-\u9fff]/.test(txt))return txt;return '';};
 
@@ -293,7 +293,7 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={},home=fal
   const feedItems=[];
   const seenUrls=new Set();
   for(const ed of archive||[]){
-    const kept=(ed.stories||[]).filter(v=>!unsafeRetail.test(v.title)&&relevantRx.test(`${v.title} ${v.summary||''}`)).map(v=>({...v,title:cleanTitle(v.title)}));
+    const kept=(ed.stories||[]).filter(v=>!unsafeRetail.test(v.title)&&(relevantRx.test(`${v.title} ${v.summary||''}`)||v.url?.startsWith('https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/'))).map(v=>({...v,title:v.url?.endsWith('679790-12152026')?'FDA correspondence with Jiangsu Hengrui · December 2026':v.url?.endsWith('679790-07112024')?'Jiangsu Hengrui · FDA warning letter of July 2024':cleanTitle(v.title)}));
     if(!kept.length)continue;
     digestEditions.push({date:ed.date,publishedAt:ed.publishedAt||ed.date,modifiedAt:ed.modifiedAt||ed.publishedAt||ed.date,headline:kept[0].title,count:kept.length,slug:'/news-industry-brief-'+ed.date});
     for(const s of kept){
@@ -322,7 +322,7 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={},home=fal
   digestEditions.sort((a,b)=>b.date.localeCompare(a.date));
   const latestEdition=digestEditions[0];
   // Lead with current reporting from this edition.
-  const lead=feedItems.find(x=>latestEdition&&x.editionDate===latestEdition.date&&x.cat!=='training'&&!x.eventDate);
+  const lead=feedItems.find(x=>latestEdition&&x.editionDate===latestEdition.date&&x.cat!=='training'&&!x.eventDate)||feedItems.find(x=>x.editionDate===latestEdition?.date);
 
   // Include non-featured editorial insights in main feed.
   const editorialItems=(contentNews||[]).filter(x=>x.title&&x.id!=='editorial-cdmo-guide'&&!unsafeRetail.test(x.title)).map(x=>({
@@ -359,7 +359,7 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={},home=fal
     <div class="press-copy">
       ${meta(lead)}
       <h2><a href="${E(lead.href)}" title="${E(leadTitle)}">${E(displayLead)}</a></h2>
-      <a class="nr-read" href="${E(lead.href)}">${T(zh,'Read the briefing →','阅读简报 →')}</a>
+      <a class="nr-read" href="${E(lead.href)}">${T(zh,'Read the briefing →','阅读英文简报 →')}</a>
     </div>
   </article>`:'';
   const feedHtml=feed.map(item=>{

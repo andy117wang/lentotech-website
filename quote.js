@@ -133,6 +133,8 @@
   const items = direct ? [] : urlItems.length ? urlItems : [...storedMap.values()].map(cleanItem).filter(Boolean).slice(0, 10);
   if (items.length) {
     const field = form.elements.requirement;
+    const product=form.elements.product;
+    let trackedProduct='';
     const list=document.createElement('div');list.className='selected-materials';
     const picked=[...new Set(items)];const prefix=words()[4]+'\n';let old='';let lastRemoved=null,undoTimer=null;
     const zh=document.documentElement.lang.startsWith('zh');
@@ -176,8 +178,14 @@
         };
         u.append(msg,ub);list.append(u);
       }
+      // Only manage what we filled. A buyer can enter a separate specification.
+      if(product&&product.value===trackedProduct){
+        trackedProduct=picked.length===1?stripCode(picked[0]).slice(0,180):'';
+        product.value=trackedProduct;
+        product.dispatchEvent(new Event('input',{bubbles:true}));
+      }
       const rest=old&&field.value.startsWith(old)?field.value.slice(old.length):field.value;
-      old=picked.length?prefix+picked.join('\n')+'\n\n':'';field.value=old+rest;list.hidden=!picked.length&&!lastRemoved;
+      old=picked.length>1?prefix+picked.join('\n')+'\n\n':'';field.value=old+rest;list.hidden=!picked.length&&!lastRemoved;
       field.dispatchEvent(new Event('input',{bubbles:true}));
     }
     form.prepend(list);present();form.addEventListener("reset",()=>{picked.length=0;lastRemoved=null;clearTimeout(undoTimer);queueMicrotask(()=>{old="";syncUrl();present()})});

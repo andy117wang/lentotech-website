@@ -212,6 +212,14 @@ export async function upgrade({root,dist,activeProducts,publicFocus,focusIdentit
  await put('assets/css/lentotech-v2.css',styles); // Existing HTML and bookmarks.
  const bundle=async html=>html.replace(/<link\s+rel="stylesheet"[^>]*>/gi,'').replace('</head>','<link rel="stylesheet" href="/'+cssName+'"></head>');
  // Process canonical and legacy static pages uniformly. Do not touch the private admin app.
+ // Localize the 404 body before the shared shell adds navigation and footer.
+ const missing=(await read('404.html')).replace('lang="en"','lang="zh-CN"').replace('data-static-locale="en"','data-static-locale="zh"')
+    .replace(/(href|action)="\/(products|sourcing\/|contact|)"/g,'$1="/zh/$2"')
+    .replace('Page not found','未找到页面').replace('Find the right material.','查找产品或提交需求')
+    .replace('This page is no longer at this address. Search our API and intermediate catalog or tell us what you need.','这个地址没有对应页面。可按产品名或 CAS 号搜索，也可以直接联系上海团队。')
+    .replaceAll('Product name or CAS','产品名称或 CAS 号').replaceAll('Product or CAS','产品或 CAS 号').replace('Search products','搜索产品')
+    .replace('Homepage','返回首页').replace('Explore specialties','浏览寻源领域').replace('Contact us','联系我们');
+ await put('zh/404.html',missing);
  const files=[];async function allHtml(d=''){for(const e of await readdir(join(dist,d),{withFileTypes:true})){const f=d?d+'/'+e.name:e.name;if(e.isDirectory()){if(!['uploads','molecules','assets'].includes(e.name))await allHtml(f)}else if(e.name.endsWith('.html')&&!e.name.startsWith('manage'))files.push(f)}}await allHtml();
  for(const file of files){let h=await read(file);let path='/'+file.replace(/index\.html$/,'').replace(/\.html$/,'');if(file==='index.html')path='/';if(path.startsWith('/sourcing/zh/'))path=newLink(path);h=replaceLinks(h);if(langRoute.has(path))h=canonical(h,path,langRoute.get(path),path.startsWith('/zh/'));h=h.replace(/Engineered for clarity\.|Structure reference pending|To be confirmed for your project|Discuss requirements with our team/g,'').replace(/<img\b[^>]*(?:lab-illustrative|vials-illustrative|sourcing-vials|editorial-vials)[^>]*>/gi,'');h=h.replace(/<span class="press-art">\s*<\/span>/g,'');if(!/^\/(?:zh\/)?news(?:[-/]|$)/.test(path))h=h.replace(/<meta (?:property="og:image"|name="twitter:image") content="[^"]*">/g,m=>m.replace(/content="[^"]*"/,'content="'+origin+'/'+ogFile+'"'));if(path.startsWith('/zh/')){h=absolute(h);h=h.replace(/(href|action)="(\/[^"?#]*)([?#][^"]*)?"/g,(m,attr,target,suffix='')=>{const localized=langRoute.get(target);return localized?.startsWith('/zh/')?attr+'="'+localized+suffix+'"':m});}
   h=flagshipMarkup(h,path,all);if(path==='/news'||path==='/zh/news'){
@@ -236,12 +244,6 @@ export async function upgrade({root,dist,activeProducts,publicFocus,focusIdentit
   if(!/\bid="main"/.test(h))h=h.replace(/<main\b/,'<main id="main"');
   if(path==='/products'||path==='/zh/products'){let ci=0;h=h.replace(/<img([^>]*src="\/molecules\/[^"]+"[^>]*)>/g,m=>{ci++;return ci>6?m.replace(/loading="eager"/,'loading="lazy"'):m});}
   h=h.replace(/(<script\b[^>]*\bsrc=")(?![a-z][a-z0-9+.-]*:|\/|\.)([^"]+.js(?:\?[^"]*)?)(")/gi,'$1/$2$3').replace(/(<link\b[^>]*\brel="(?:shortcut )?icon"[^>]*\bhref=")(?![a-z][a-z0-9+.-]*:|\/)([^"]+)(")/gi,'$1/$2$3');
-  if(file==='404.html'){
-    let local=h.replace('lang="en"','lang="zh-CN"').replace('data-static-locale="en"','data-static-locale="zh"')
-      .replace(/(href|action)="\/(products|sourcing\/|services|news|contact|supplier-partners|privacy|terms|)"/g,'$1="/zh/$2"');
-    for(const [en,cn] of Object.entries({'Page not found':'未找到页面','Products':'产品目录','Specialties':'寻源领域','Insights':'行业资讯','Find the right material.':'查找产品或提交需求','This page is no longer at this address. Search our API and intermediate catalog or tell us what you need.':'这个地址没有对应页面。可按产品名或 CAS 号搜索，也可以直接联系上海团队。','Product or CAS':'产品或 CAS 号','Product name or CAS':'产品名称或 CAS 号','Search products':'搜索产品','Homepage':'返回首页','Explore specialties':'浏览寻源领域','Contact us':'联系我们','Contact':'联系','Supplier portal':'供应商入口','Privacy':'隐私政策','Terms':'使用条款','Primary navigation':'主导航'}))local=local.replaceAll(en,cn);
-    await put('zh/404.html',await bundle(local));
-  }
   h=h.replaceAll(origin+'/brand-og.png',origin+'/'+ogFile);
   if(/^\/(?:zh\/)?(?:about|quality\/)$/.test(path)){
     const zh=path.startsWith('/zh/');
@@ -251,7 +253,7 @@ export async function upgrade({root,dist,activeProducts,publicFocus,focusIdentit
     else h=h.replace(/<a [^>]*href="[^"]*contact\?topic=[^"]*"[^>]*>[^<]+<\/a>/,visit).replace('</main>','<div class="wrap">'+role+'</div></main>');
   }
   h=await bundle(h);await put(file,h)}
- for(const prefix of ['', '/zh'])for(const [from,to] of [['cdmo','services'],['intelligence','news']]){
+ for(const prefix of ['', '/zh'])for(const [from,to] of [['cdmo','services'],['intelligence','news'],['manufacturing-network','sourcing/cdmo/manufacturing-network/'],['supplier-qualification','supplier-partners'],['guides','insights/'],['privacy-policy','privacy'],['terms-of-use','terms']]){
    redirect.set(prefix+'/'+from,prefix+'/'+to);
    redirect.set(prefix+'/'+from+'/',prefix+'/'+to);
  }
@@ -259,13 +261,15 @@ export async function upgrade({root,dist,activeProducts,publicFocus,focusIdentit
  const xml=await read('sitemap.xml'),set=new Set([...xml.matchAll(/<loc>https:\/\/lentotech\.com([^<]+)<\/loc>/g)].map(m=>newLink(m[1])));for(const p of productsXML)set.add(p);for(const p of phase3Routes)set.add(p);for(const [p] of langRoute)set.add(p);const dateMap=new Map([...xml.matchAll(/<url><loc>https:\/\/lentotech\.com([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)].map(m=>[newLink(m[1]),m[2]]));for(const p of ['/','/zh/','/products','/zh/products',...phase3Routes,...PHASE3_TARGETS.flatMap(x=>['/products/'+x.slug,'/zh/products/'+x.slug])])dateMap.set(p,'2026-12-30');await put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+[...set].sort().map(p=>'<url><loc>'+origin+p+'</loc>'+(dateMap.get(p)?'<lastmod>'+dateMap.get(p)+'</lastmod>':'')+(langRoute.has(p)?['en','zh-CN','x-default'].map(l=>'<xhtml:link rel="alternate" hreflang="'+l+'" href="'+origin+(l==='zh-CN'?(p.startsWith('/zh/')?p:langRoute.get(p)):(p.startsWith('/zh/')?langRoute.get(p):p))+'"/>').join(''):'')+'</url>').join('\n')+'\n</urlset>');
  const rawIndex=JSON.parse(await read('public-search.json')).map(x=>{const target=identity.get(x.cas)||newLink(x.path);const p=all.has(target)?target:newLink(x.path);return {...x,path:p,zhPath:langRoute.get(p)||newLink(x.zhPath),formula:x.formula||molecules[x.cas]?.formula||''}});const uniqueIndex=new Map();for(const item of rawIndex){const old=uniqueIndex.get(item.path);if(!old){uniqueIndex.set(item.path,item);continue}if(old.cas&&item.cas&&old.cas!==item.cas)throw Error('Conflicting search identities: '+item.path);const aliases=[old.alias,item.alias,item.name!==old.name?item.name:''].flatMap(x=>String(x||'').split(/[;；]/)).map(x=>x.trim()).filter(Boolean);uniqueIndex.set(item.path,{...old,cas:old.cas||item.cas,zh:old.zh||item.zh,formula:old.formula||item.formula,zhPath:old.zhPath||item.zhPath,alias:[...new Set(aliases)].join('; ')})}const index=[...uniqueIndex.values()];await put('public-search.json',JSON.stringify(index));
  const phase3Lines=['## Research and CDMO assessment (10 profiles, 2026-12-30)','Listings describe lawful R&D evaluation, analytical reference, custom RSM/intermediate synthesis and CDMO feasibility only (not commercial stock). Identifiers checked against PubChem and ClinicalTrials.gov on 2026-12-29.',...PHASE3_TARGETS.map(x=>`- [${x.name} (${x.code})](${origin}/products/${x.slug}) · ${x.kindEn} · CAS ${x.cas} · PubChem CID ${x.cid} · ${x.formula} · MW ${x.mw} g/mol · ${x.modalityEn} · ${x.noteEn} ${[...(x.decision?.sources||[]),...x.nct.map(id=>[id,'https://clinicaltrials.gov/study/'+id])].map(([label,url])=>'['+label+']('+url+')').join(' ')} · [中文](${origin}/zh/products/${x.slug})`)];
- const fullRaw=replaceLinks(await read('llms.txt')).replace(/Not supplied/g,'Form-specific identity');
- await put('llms-full.txt',fullRaw+'\n'+phase3Lines.join('\n')+'\n'+facts(all,focus,molecules)+'\n## Technical procurement guides\n'+guideIndex.map(g=>'- ['+g.name+']('+origin+g.path+') · [中文]('+origin+g.zhPath+')').join('\n')+'\n\nNote: Manufacturing site, GMP scope, batch CoA and access to regulatory dossiers require project-specific confirmation. Research entries require buyer verification of target-market patent/Bolar compliance.\n');
- const llmsAllProducts=[...all].map(([p,r])=>{const merged={...r,...(focus.get(p)||{})};const cas=merged.cas||'';const cn=merged.zh||String(merged.alias||'').split(/[;；\n]/).map(s=>s.trim()).find(s=>/[\p{Script=Han}]/u.test(s))||'';const chem=molecules[cas]||molecules['name:'+String(merged.name||'').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'')];return '- ['+merged.name+']('+origin+p+')'+(cn&&cn!==merged.name?' · '+cn:'')+(cas?' · CAS '+cas:'')+(chem?.formula?' · '+chem.formula:'')+(merged.kind||merged.category?' · '+(merged.kind||merged.category):'')+(langRoute.has(p)?' · [中文]('+origin+langRoute.get(p)+')':'');});
+ const isResearchLine=line=>PHASE3_TARGETS.some(x=>line.includes(origin+'/products/'+x.slug+')'));
+ const fullRaw=replaceLinks(await read('llms.txt')).replace(/Not supplied/g,'Form-specific identity')
+   .split('\n').filter(line=>!isResearchLine(line)).join('\n');
+ await put('llms-full.txt',fullRaw+'\n'+phase3Lines.join('\n')+'\n'+facts(new Map([...all].filter(([p])=>!PHASE3_BY_SLUG.has(p.split('/').pop()))),focus,molecules)+'\n## Technical procurement guides\n'+guideIndex.map(g=>'- ['+g.name+']('+origin+g.path+') · [中文]('+origin+g.zhPath+')').join('\n')+'\n\nNote: Manufacturing site, GMP scope, batch CoA and access to regulatory dossiers require project-specific confirmation. Research entries require buyer verification of target-market patent/Bolar compliance.\n');
+ const llmsAllProducts=[...all].filter(([p])=>!PHASE3_BY_SLUG.has(p.split('/').pop())).map(([p,r])=>{const merged={...r,...(focus.get(p)||{})};const cas=merged.cas||'';const cn=merged.zh||String(merged.alias||'').split(/[;；\n]/).map(s=>s.trim()).find(s=>/[\p{Script=Han}]/u.test(s))||'';const chem=molecules[cas]||molecules['name:'+String(merged.name||'').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'')];return '- ['+merged.name+']('+origin+p+')'+(cn&&cn!==merged.name?' · '+cn:'')+(cas?' · CAS '+cas:'')+(chem?.formula?' · '+chem.formula:'')+(merged.kind||merged.category?' · '+(merged.kind||merged.category):'')+(langRoute.has(p)?' · [中文]('+origin+langRoute.get(p)+')':'');});
  const lines=['# LentoTech (兰途科技)','> LentoTech PharmTech Co., Ltd. is a Shanghai-based pharmaceutical sourcing and CDMO coordination company connecting global buyers with qualified API, intermediate and manufacturing partners in China.',
  'Contact: info@lentotech.com | +1 (213) 290-5118 | Mon–Fri 09:00–18:00 GMT+8 | Shanghai technical desk response target: within 24 business hours.',
  '## Sourcing & service scope',
- '- Directory contains '+all.size+' published API and pharmaceutical intermediate profiles (bilingual EN/ZH). Listings are informational and do not confirm inventory, manufacturing ownership, approval or immediate supply.',
+ '- Directory contains '+all.size+' published sourcing and research profiles (bilingual EN/ZH). Listings are informational and do not confirm inventory, manufacturing ownership, approval or immediate supply.',
  '- Core platforms: fermentation and semi-synthesis (polyenes, echinocandins, rifamycins, macrolides, glycopeptides), cephalosporins & beta-lactam nuclei, inhalation APIs & micronization, quinolones, and key intermediates.',
  '- Services: API/intermediate sourcing, custom unlisted CAS sourcing, second-source qualification, site screening, COA / MOA / GMP / DMF / CEP dossier coordination, ICH Q7 traceability, and fermentation/purification CDMO & technology transfer.',
  '- Buyers can search by English name, Chinese name, synonym, CAS number or molecular formula, or submit custom unlisted materials.',
@@ -273,7 +277,7 @@ export async function upgrade({root,dist,activeProducts,publicFocus,focusIdentit
  '## Specialty sourcing and CDMO services',
  '- [Sourcing & CDMO services]('+origin+'/services) · [中文]('+origin+'/zh/services)',
  '- [Custom fermentation & unlisted API demand]('+origin+'/procurement-demand) · [中文]('+origin+'/zh/procurement-demand)',
- '- [Specialty overview]('+origin+'/sourcing/) · [中文]('+origin+'/sourcing/zh/)',
+ '- [Specialty overview]('+origin+'/sourcing/) · [中文]('+origin+'/zh/sourcing/)',
  '- [Manufacturing network & capacity]('+origin+'/sourcing/cdmo/manufacturing-network/)',
  '- [Fermentation CDMO & scale-up]('+origin+'/sourcing/cdmo/fermentation-cdmo/) · [API purification & semi-synthesis CDMO]('+origin+'/sourcing/cdmo/api-purification/)',
  '- [Quality & ICH Q7 qualification protocol]('+origin+'/quality/) · [中文]('+origin+'/zh/quality/) — downloadable LT-QA-01 buyer checklist',
@@ -284,12 +288,14 @@ export async function upgrade({root,dist,activeProducts,publicFocus,focusIdentit
  '- [Quinolone APIs & intermediates]('+origin+'/sourcing/quinolone-apis/)',
  '- [Pharmaceutical intermediates]('+origin+'/sourcing/pharmaceutical-intermediates/) · [Priority APIs]('+origin+'/sourcing/priority-apis/)',
  '- [About LentoTech]('+origin+'/about) · [中文]('+origin+'/zh/about) · [Supplier qualification intake]('+origin+'/supplier-partners)',
- '## Complete published product catalog ('+all.size+' APIs & intermediates)',
+ '## Published directory ('+all.size+' profiles including '+PHASE3_TARGETS.length+' research references)',
  ...phase3Lines,
- '### All catalog items',
+ '### API and intermediate sourcing profiles',
  ...llmsAllProducts,
  '## Technical procurement guides',
  ...guideIndex.map(g=>'- ['+g.name+']('+origin+g.path+') · [中文]('+origin+g.zhPath+')'),
+ '- [Guide library]('+origin+'/insights/) · [中文]('+origin+'/zh/insights/)',
+ '- [Privacy]('+origin+'/privacy) · [Terms]('+origin+'/terms)',
  '## Machine-readable indexes',
  '[Full material table, pharmacopoeia & procurement FAQ]('+origin+'/llms-full.txt) | [XML Sitemap]('+origin+'/sitemap.xml) | [Daily pharma news]('+origin+'/news)',
  'For news and technical articles, check the original source and publication date.'];await put('llms.txt',lines.join('\n')+'\n');

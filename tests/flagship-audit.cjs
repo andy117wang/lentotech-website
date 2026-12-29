@@ -114,3 +114,24 @@ for(const prefix of ['','zh/']){
    assert.match(form,/name="consent" value="accepted-v2026-12-29"/);
  }
 }
+
+for(const name of ['llms.txt','llms-full.txt']){
+ const body=read(path.join(root,name));
+ const urls=[...body.matchAll(/https:\/\/lentotech\.com[^\s)|<>]*/g)].map(v=>new URL(v[0]));
+ assert.ok(urls.length>=en*2);
+ for(const url of urls){
+   const file=fileFor(url.pathname);
+   assert.ok(file,name+' broken link '+url);
+   if(file.endsWith('.html'))assert.ok(sitemap.includes(url.origin+url.pathname),name+' noncanonical link '+url);
+   if(url.hash)assert.ok(read(file).includes('id="'+url.hash.slice(1)+'"'),name+' missing anchor '+url);
+ }
+ const projects=[...read(path.join(root,'products.html')).matchAll(/<article class="catalog-card"[^>]*data-kind="Research"[^>]*>[\s\S]*?<h2><a[^>]*href="([^"]+)"/g)];
+ assert.equal(projects.length,10);
+ for(const [,p] of projects)for(const locale of ['','/zh'])assert.equal(urls.filter(url=>url.pathname===locale+p).length,1,name+' duplicate '+p);
+ console.log('PASS '+name+' · '+urls.length+' internal URLs and research profile uniqueness');
+}
+const missing=read(path.join(root,'zh/404.html'));
+assert.match(missing,/<html lang="zh-CN"/);
+assert.match(missing,/action="\/zh\/products"/);
+assert.match(missing,/href="\/zh\/contact"/);
+assert.doesNotMatch(missing,/Request quote|Page not found|>Quality</);

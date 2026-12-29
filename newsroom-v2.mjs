@@ -177,18 +177,20 @@ main.lt-nr{--line:1px solid #dbe4e9;--link:#006589;width:min(1140px,90%);margin:
 .lt-nr details[open]>summary:after{content:'−'}
 .nr-mast,.nr-tools,.lt-nr-pill-group,.nr-links,.lt-nr-tags,.lt-nr-caps{display:flex;align-items:center;flex-wrap:wrap;gap:6px 24px}
 .nr-mast{justify-content:space-between;padding-bottom:22px;border-bottom:1px solid #90afbe}
-.nr-mast h1{margin:0;font-size:clamp(28px,3.1vw,44px);line-height:1.2}
+.nr-mast h1{margin:0;font-size:clamp(32px,3.8vw,48px);line-height:1.18}
 .nr-links,.lt-nr-tags,.lt-nr-caps,.nr-tools,.nr-analysis{font-size:15px}
 .nr-links a,.lt-nr-tags a,.lt-nr-caps a{padding-block:10px}
-.lt-nr .press-feature.nr-lead{background:none;border:0;display:grid;grid-template-columns:23% minmax(0,1fr);align-items:start;gap:6%;padding:clamp(54px,7vw,110px) 0}
-.nr-edition{color:#087883;display:grid;justify-items:center;line-height:1.5;font-size:16px}
-.nr-edition b{font:350 clamp(90px,10vw,146px)/1 var(--display);letter-spacing:-.055em;margin:-.12em 0 .12em}
+.lt-nr .press-feature.nr-lead{background:none;border:0;display:grid;grid-template-columns:23% minmax(0,1fr);align-items:start;gap:6%;padding:clamp(44px,6vw,90px) 0}
+.nr-edition{color:#087883;display:grid;justify-items:center;line-height:1.45;font-size:14.5px;white-space:nowrap}
+.nr-edition b{font:350 clamp(76px,8.5vw,122px)/1 var(--display);letter-spacing:-.05em;margin:-.08em 0 .1em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nr-edition span{white-space:nowrap}
 .nr-lead .press-copy{padding:0}.nr-lead .nr-analysis{margin-top:6px}.nr-lead .nr-analysis summary{font-size:14px;color:#526577}
 .nr-meta{color:#526577;font-size:14px;line-height:1.65}
 .nr-meta strong{display:block;color:#116973;font-weight:550;font-size:15px;margin-bottom:4px}
 .nr-lead .nr-meta strong{display:inline;margin-right:16px}
-main.lt-nr .nr-lead h2{font-size:clamp(33px,3.8vw,54px);line-height:1.16;text-wrap:balance;margin:20px 0 26px;max-width:29ch}
-main.lt-nr:lang(zh) .nr-lead h2{line-height:1.4;font-size:clamp(28px,3.1vw,44px)}
+main.lt-nr .nr-lead h2{font-size:clamp(24px,2.5vw,34px);line-height:1.26;text-wrap:balance;margin:16px 0 22px;max-width:34ch}
+main.lt-nr:lang(zh) .nr-mast h1{font-size:clamp(30px,3.4vw,44px)}
+main.lt-nr:lang(zh) .nr-lead h2{line-height:1.42;font-size:clamp(22px,2.2vw,30px);word-break:auto-phrase;line-break:strict}
 .lt-nr :is(h2,h3) a{color:inherit;text-decoration:none}
 .lt-nr :is(h2,h3) a:hover{color:var(--link)}
 .lt-nr .nr-read{color:var(--link);display:inline-block;padding:10px 0;font-size:16px;font-weight:550}
@@ -220,8 +222,8 @@ main.lt-nr:lang(zh) .nr-lead h2{line-height:1.4;font-size:clamp(28px,3.1vw,44px)
 #lt-nr-quick-form :is(input,select){margin-top:8px}
 @media(max-width:760px){
 .lt-nr .nr-lead.press-feature,.lt-nr-card{grid-template-columns:100%;gap:16px;padding:30px 0}
-.nr-edition{display:flex;gap:6px;font-size:16px}
-.nr-edition b{font:inherit;letter-spacing:0;margin:0}
+.nr-edition{display:flex;align-items:baseline;gap:8px;font-size:15px;white-space:nowrap}
+.nr-edition b{display:none}
 .nr-lead .nr-meta strong{display:block}
 .nr-mast{padding-bottom:12px}
 .nr-links{gap:0 16px;font-size:14px}
@@ -344,7 +346,7 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
   const thumb=item=>item.cover?`<figure class="source-cover lt-nr-thumb"><img src="${E(item.cover.url)}" alt="${E(item.cover.alt)}" width="640" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>${T(zh,'Image by ','图片来源 ')}<a href="${E(item.cover.href)}" target="_blank" rel="nofollow noopener noreferrer">${E(item.cover.source)}</a></figcaption></figure>`:'';
   const meta=item=>`<div class="nr-meta"><strong>${E(item.source)}</strong> <time datetime="${E(item.eventDate||item.date||item.collectedAt||item.editionDate)}">${E(dateMetaLabel(item,zh))}</time></div>`;
   const hero=lead?`<article class="press-feature nr-lead">
-    <div>${thumb(lead)}<time class="nr-edition" datetime="${E(latestEdition.date)}" aria-label="${T(zh,'Edition ','编发日期 ')}${E(fmtDate(latestEdition.date,zh))}"><b>${E(latestEdition.date.slice(-2))}${zh?'日':''}</b> ${E(fmtMonth(latestEdition.date.slice(0,7),zh))}</time></div>
+    <div>${thumb(lead)}<time class="nr-edition" datetime="${E(latestEdition.date)}" aria-label="${T(zh,'Edition ','编发日期 ')}${E(fmtDate(latestEdition.date,zh))}"><b>${E(latestEdition.date.slice(-2))}</b><span>${E(fmtDate(latestEdition.date,zh))}</span></time></div>
     <div class="press-copy">
       ${meta(lead)}
       <h2><a href="${E(lead.href)}" title="${E(leadTitle)}">${E(displayLead)}</a></h2>

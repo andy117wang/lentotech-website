@@ -23,9 +23,9 @@
   const syncHeaderCount = (n) => {
     const zh = document.documentElement.lang.startsWith('zh');
     const qLink = document.querySelector('.editorial-quote');
-    if (qLink) qLink.textContent = n > 0 ? (zh ? `询价 (${n})` : `Inquiry (${n})`) : (zh ? '提交询单' : 'Request quote');
+    if (qLink) qLink.textContent = n > 0 ? (zh ? `询价 (${n})` : `Inquiry (${n})`) : (zh ? '提交询价' : 'Request quote');
     const mLink = document.querySelector('.mobile-inquiry-link');
-    if (mLink) mLink.textContent = n > 0 ? (zh ? `询价 (${n})` : `Inquiry (${n})`) : (zh ? '提交询单' : 'Request quote');
+    if (mLink) mLink.textContent = n > 0 ? (zh ? `询价 (${n})` : `Inquiry (${n})`) : (zh ? '提交询价' : 'Request quote');
   };
   const grid = document.querySelector('.catalog-grid,[data-buyer-list]');
   const detailAdd = document.querySelector('[data-detail-add]');

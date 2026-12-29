@@ -14,18 +14,22 @@
   const casLookup=value=>!!identifier(value);
   const compact=value=>clean(value).replace(/[\s-]/g,'');
   function editDist(a,b){if(Math.abs(a.length-b.length)>2)return 9;const m=a.length,n=b.length;let prev=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const cur=[i];let rowMin=i;for(let j=1;j<=n;j++){const cost=a[i-1]===b[j-1]?0:1;cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+cost);if(cur[j]<rowMin)rowMin=cur[j]}if(rowMin>2)return 9;prev=cur}return prev[n]}
+  const zhHomophones={'霉':'梅','塑':'素','肃':'素','希':'西','惜':'西','琳':'林','临':'林','蒂':'替','地':'替','莎':'沙','还':'环','包':'孢','胞':'孢','奎':'喹','若':'诺','铜':'酮','算':'酸','安':'氨','绿':'氯','弗':'氟','假':'甲','黄':'磺','啊':'阿','默':'莫','投':'头','皮':'匹','洛':'罗','每':'美','啦':'拉','座':'唑','左':'唑','纯':'醇','脂':'酯','纸':'酯','迷':'醚','分':'酚','派':'哌','赛':'噻','比':'吡','密':'嘧','定':'啶','清':'嗪','太':'肽','肝':'苷','甘':'苷','硝':'消','芬':'分','普':'谱','氟':'伏'};
+  const zhFold=s=>[...String(s||'')].map(ch=>zhHomophones[ch]||ch).join('');
   function suggest(q){
-    const term=compact(q);if(term.length<4||/^\d+$/.test(term))return [];
+    const term=compact(q),hasHan=/[\u4e00-\u9fff]/.test(term);
+    if((hasHan?term.length<2:term.length<4)||/^\d+$/.test(term))return [];
     const zh=document.documentElement?.lang?.startsWith('zh'),maxD=term.length<=5?1:2,hits=[];
+    const fTerm=hasHan?zhFold(term):term;
     for(const card of cards){
-      const title=(card.querySelector('h2 a')?.textContent||'').trim();
-      const cas=card.querySelector('.cas')?.textContent?.match(/\d{2,7}-\d{2}-\d/)?.[0]||'';
-      const tokens=(clean(card.dataset.search).split(/[\s,;()]+/)).filter(w=>w.length>=4&&!/^\d+$/.test(w));
+      const title=(card.querySelector?.('h2 a')?.textContent||'').trim();
+      const cas=card.querySelector?.('.cas')?.textContent?.match(/\d{2,7}-\d{2}-\d/)?.[0]||'';
+      const tokens=(clean(card.dataset.search).split(/[\s,;()]+/)).filter(w=>(/[\u4e00-\u9fff]/.test(w)?w.length>=2:w.length>=4)&&!/^\d+$/.test(w));
       let best=9;
-      const tComp=compact(title);
-      if(tComp)best=Math.min(best,editDist(term,tComp),editDist(term,tComp.slice(0,Math.max(term.length,tComp.length))));
-      for(const w of tokens){const d=editDist(term,w);if(d<best)best=d;if(best===1)break}
-      if(best<=maxD)hits.push({title,cas,query:zh?title:title,d:best});
+      const tComp=compact(title),fTitle=hasHan?zhFold(tComp):tComp,fCore=hasHan?fTitle.replace(/[a-z]+$/,''):fTitle;
+      if(tComp)best=Math.min(best,editDist(term,tComp),hasHan?editDist(fTerm,fTitle):9,hasHan&&fCore.length>=2?editDist(fTerm,fCore):9,editDist(term,tComp.slice(0,Math.max(term.length,tComp.length))));
+      for(const w of tokens){const d=Math.min(editDist(term,w),hasHan?editDist(fTerm,zhFold(w)):9,hasHan?editDist(fTerm,zhFold(w).replace(/[a-z]+$/,'')):9);if(d<best)best=d;if(best<=0)break}
+      if(best<=maxD)hits.push({title,cas,query:title,d:best});
     }
     return hits.sort((a,b)=>a.d-b.d||a.title.localeCompare(b.title)).filter((h,i,arr)=>arr.findIndex(x=>x.title===h.title)===i).slice(0,3);
   }

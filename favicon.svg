@@ -1,5 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
   <rect width="52" height="52" rx="4" fill="#002e6c"/>
-  <path d="M26 11 L39 18.5 V33.5 L26 41 L13 33.5 V18.5 L20 14.4" fill="none" stroke="#fff" stroke-width="3.4"/>
-  <circle cx="26" cy="26" r="4.2" fill="#e15284"/>
+  <line x1="5" y1="26" x2="14" y2="26" stroke="rgba(255,255,255,.55)" stroke-width="1.8"/>
+  <line x1="38" y1="26" x2="47" y2="26" stroke="rgba(255,255,255,.55)" stroke-width="1.8"/>
+  <circle cx="26" cy="26" r="18.5" fill="none" stroke="rgba(89,203,232,.55)" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <polygon points="26,12.5 37.7,19.25 37.7,32.75 26,39.5 14.3,32.75 14.3,19.25" fill="none" stroke="#fff" stroke-width="3"/>
+  <circle cx="26" cy="26" r="4.1" fill="#e15284"/>
 </svg>

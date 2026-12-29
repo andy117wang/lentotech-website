@@ -9,7 +9,7 @@
   const footerCopy={en:["Pharmaceutical sourcing, technical documentation and CDMO partner coordination.","© 2026 LentoTech. Information is for business discussion only; listings do not establish stock, approval or qualification. Not regulatory or medical advice."],zh:["医药原料药寻源、技术资料与CDMO项目协调。","© 2026 LentoTech。信息仅用于商务讨论，不代表现货、注册批准或资质确认，亦不构成法规或医疗建议。"],ja:["医薬品の調達、技術資料、CDMO パートナーの調整。","© 2026 LentoTech。本情報は商談用です。在庫、承認、資格を保証せず、規制・医療上の助言ではありません。"],es:["Suministro farmacéutico, documentación técnica y coordinación CDMO.","© 2026 LentoTech. Información para conversaciones comerciales; no acredita existencias, aprobación ni cualificación. No es asesoramiento médico ni regulatorio."],pt:["Fornecimento farmacêutico, documentação técnica e coordenação CDMO.","© 2026 LentoTech. Informação para discussão comercial; não comprova estoque, aprovação ou qualificação. Não constitui aconselhamento médico ou regulatório."]};
   function refresh(){const w=words();const f=footerCopy[code()]||footerCopy.en;const a=document.querySelector('[data-shell-brandcopy]'),b=document.querySelector('[data-shell-disclaimer]');if(a)a.textContent=f[0];if(b)b.textContent=f[1];field.placeholder=w[0];field.setAttribute('aria-label',w[0]);results.setAttribute('aria-label',w[1]);close.setAttribute('aria-label',w[4]);opener.setAttribute('aria-label',w[5]);for(const n of document.querySelectorAll('[data-shell-word]')){const j=Number(n.dataset.shellWord);n.textContent=w[j]||n.textContent}}
   // Copy only public routing parameters. Keep draft fields out of URLs and persistent storage.
-  const transferable=new Set(['q','type','area','stage','vertical','product','cas','item','topic','trade_code','focus','source','intent','role','ref']);
+  const transferable=new Set(['q','type','area','stage','vertical','product','cas','item','topic','trade_code','focus','source','intent','role','ref','docs']);
   const draftKey='lentotech:locale-draft';
   const form=/^\/(?:zh\/)?contact\/?$/.test(location.pathname)?document.querySelector('#inquiry-form'):null;
   const fields=['type','product','company','name','email','stage','market','quantity','specification','documents','requirement'];
@@ -32,6 +32,7 @@
           input.value=key==='requirement'&&form.querySelector('.selected-materials')?
             value.replace(/^(Requested products|询价产品)\n/,code()==='zh'?'询价产品\n':'Requested products\n'):value;
         }
+        control('documents')?.dispatchEvent(new Event('input',{bubbles:true}));
         if(draft.open)form.querySelector('.sourcing-brief-fields')?.setAttribute('open','');
       }
     }
@@ -68,8 +69,8 @@
   async function load(){if(data)return data;if(!loading)loading=fetch('/public-search.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(x=>{data=Array.isArray(x)?x:[];return data}).catch(()=>{data=[];return data});return loading}
   let tick=0;
   function safePath(x){return typeof x==='string'&&x.startsWith('/')&&!x.startsWith('//')}
-  async function draw(){const my=++tick,q=norm(field.value);const w=words();results.replaceChildren();if(q.length<2){const a=document.createElement('a');a.href=code()==='zh'?'/zh/products':'/products';a.textContent=w[2]+' ›';results.append(a);return}const all=await load();if(my!==tick)return;
-    const scored=all.map(x=>{const name=norm(x.name),cas=norm(x.cas),alias=norm(x.alias),zh=norm(x.zh),formula=norm(x.formula);return {x,score:cas===q||name===q||zh===q||formula===q?100:name.startsWith(q)||cas.startsWith(q)||zh.startsWith(q)?70:name.includes(q)||alias.includes(q)||cas.includes(q)||zh.includes(q)||formula.includes(q)?35:0}}).filter(v=>v.score).sort((a,b)=>b.score-a.score);
+  async function draw(){const my=++tick,q=norm(field.value).replace(/^(?:cas(?:no|number|rn|号|编号)?|登记号)(?=\d{5,10}$)/,'');const w=words();results.replaceChildren();if(q.length<2){const a=document.createElement('a');a.href=code()==='zh'?'/zh/products':'/products';a.textContent=w[2]+' ›';results.append(a);return}const all=await load();if(my!==tick)return;
+    const scored=all.map(x=>{const name=norm(x.name),cas=norm(x.cas),alias=norm(x.alias),zh=norm(x.zh),formula=norm(x.formula);if(/^\d{5,10}$/.test(q))return {x,score:cas===q?100:0};return {x,score:cas===q||name===q||zh===q||formula===q?100:name.startsWith(q)||cas.startsWith(q)||zh.startsWith(q)?70:name.includes(q)||alias.includes(q)||cas.includes(q)||zh.includes(q)||formula.includes(q)?35:0}}).filter(v=>v.score).sort((a,b)=>b.score-a.score);
     const seen=new Set();for(const {x} of scored){const key=norm(x.cas)||norm(x.name);if(seen.has(key))continue;seen.add(key);const url=code()==='zh'&&safePath(x.zhPath)?x.zhPath:x.path;if(!safePath(url))continue;const a=document.createElement('a');a.href=url;a.className='spotlight-result';const strong=document.createElement('strong');strong.textContent=code()==='zh'&&x.zh?x.zh:x.name;const meta=document.createElement('small');meta.textContent=[x.cas?'CAS '+x.cas:'',String(x.category||'').split(' / ')[code()==='zh'?1:0]||String(x.category||'').split(' / ')[0]].filter(Boolean).join(' · ');a.append(strong,meta);results.append(a);if(seen.size>=8)break}
     if(!results.children.length){const p=document.createElement('p');p.textContent=w[3];results.append(p);const a=document.createElement('a');a.href=(code()==='zh'?'/zh/contact':'/contact')+'?topic=Supplier%20search&product='+encodeURIComponent(field.value.trim().slice(0,180));a.textContent=w[9]+' ›';results.append(a)}
   }
@@ -79,7 +80,7 @@
     const controls=[['','All','全部'],['API','APIs','原料药'],['Intermediate','Intermediates','中间体'],['cdmo','CDMO','CDMO']];
     const buttons=controls.map(([value,en,zh])=>{const b=document.createElement('button');b.type='button';b.dataset.catalogSegment=value;b.textContent=code()==='zh'?zh:en;b.addEventListener('click',()=>{if(value==='cdmo'){location.href=(code()==='zh'?'/zh/sourcing/':'/sourcing/')+'cdmo/';return}type.value=value;type.dispatchEvent(new Event('change',{bubbles:true}));updateSegments()});group.append(b);return b});
     const updateSegments=()=>{buttons.forEach((b,i)=>{b.textContent=code()==='zh'?controls[i][2]:controls[i][1];b.setAttribute('aria-pressed',String(controls[i][0]===type.value))})};
-    const filter=type.closest('.catalog-controls');if(filter){const row=document.createElement('div');row.className='editorial-filter-row';filter.before(row);row.append(group,filter);}type.closest('label')?.classList.add('editorial-type-select');type.addEventListener('change',updateSegments);document.addEventListener('lento:language',updateSegments);updateSegments();
+    const filter=type.closest('.catalog-controls');if(filter){const row=document.createElement('div');row.className='editorial-filter-row';filter.before(row);row.append(group,filter);}type.closest('label')?.classList.add('editorial-type-select');type.addEventListener('change',updateSegments);document.addEventListener('catalog:filters',updateSegments);document.addEventListener('lento:language',updateSegments);updateSegments();
   }
   function open(){refresh();if(!dialog.open)dialog.showModal();field.focus();field.select();draw()}
   opener.addEventListener('click',open);close.addEventListener('click',()=>dialog.close());

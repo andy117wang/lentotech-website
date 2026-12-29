@@ -53,3 +53,26 @@ test('material pages, canonical and GEO discovery derive from approved public sc
   for(const slug of ['fermentation-cdmo','api-purification','manufacturing-network'])for(const zh of ['', 'zh/']){const path='/sourcing/'+zh+'cdmo/'+slug+'/';const html=await read(path.slice(1)+'index.html');assert.ok(map.includes('<loc>https://lentotech.com'+path+'</loc>'));assert.ok(llms.includes('https://lentotech.com'+path));assert.match(html,/source=sourcing-cdmo/);assert.match(html,/topic=CDMO\+project/);assert.doesNotMatch(html,/role=supply|\"offers\"/);}
  }finally{await rm(dir,{recursive:true,force:true})}
 });
+
+test('CAS identifiers from specifications match exactly across punctuation, language and digit styles', async()=>{
+  const root={};
+  vm.runInNewContext(await source('sourcing.js'),{window:root,URLSearchParams});
+  const {rankProducts,intentMatches,requestLink}=root.LentoSourcing;
+  const product={name:'Amphotericin B',cas:'1397-89-3',zh:'两性霉素B'};
+  const index=[product,{name:'Other',cas:'11397-89-3'}];
+  for(const q of ['1397-89-3','CAS: 1397-89-3','CAS No. 1397-89-3','CAS RN 1397893','CAS 号：１３９７‑８９‑３','1397 – 89 – 3']){
+    const result=rankProducts(index,q);
+    assert.equal(result.length,1,q);
+    assert.equal(result[0].item,product);
+    assert.equal(result[0].reason,'matchCAS');
+  }
+  assert.equal(intentMatches(index,'1397-89-4','COA Amphotericin B 1397-89-4').length,0);
+  const url=new URL(requestLink('COA, DMF and CEP 1397-89-3','documents',product),'https://lentotech.com');
+  assert.equal(url.searchParams.get('docs'),'COA,DMF,CEP');
+  assert.equal(url.searchParams.get('product'),product.name);
+  const unknown=new URL(requestLink('COA 1397-89-4','documents',null),'https://lentotech.com');
+  assert.equal(unknown.searchParams.get('product'),'1397-89-4');
+  assert.equal(unknown.searchParams.get('docs'),'COA');
+  assert.equal(unknown.searchParams.get('topic'),'Supplier search');
+  assert.equal(unknown.searchParams.has('cas'),false);
+});

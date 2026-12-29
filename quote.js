@@ -93,6 +93,8 @@
   const docs = form.elements.documents;
   if (new URLSearchParams(location.search).get('intent') === 'documents') {
     docs.closest('details').open = true;
+    const requested=(new URLSearchParams(location.search).get('docs')||'').split(',');
+    if(!docs.value)docs.value=['COA','GMP','DMF','CEP'].filter(key=>requested.includes(key)).join(', ');
     const field = form.elements.requirement;
     if (!field.value) field.value = document.documentElement.lang.startsWith('zh') ? '请确认该产品可提供哪些质量和注册资料。' : 'Please confirm which quality and regulatory documents are available for this product.';
   }

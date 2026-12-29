@@ -5,9 +5,9 @@
   if(search&&search.id==='product-search'){
     const list=document.createElement('datalist');list.id='precision-catalog-suggestions';search.setAttribute('list',list.id);search.after(list);
     let scope=[];try{scope=JSON.parse(document.querySelector('#scope-search-index')?.textContent||'[]')}catch{}
-    const materials=[...document.querySelectorAll('.catalog-card')].map(card=>({name:card.querySelector('h2 a')?.textContent?.trim(),cas:card.querySelector('.cas')?.textContent?.replace(/^CAS\s*/,'').trim()})).concat(scope);
+    const materials=[...document.querySelectorAll('.catalog-card')].map(card=>({name:card.querySelector('h2 a')?.textContent?.trim(),zh:card.querySelector('.material-inn')?.textContent?.trim()||'',cas:card.querySelector('.cas')?.textContent?.replace(/^CAS\s*/,'').trim(),formula:((card.dataset.search||'').match(/\b[a-z][a-z]?\d+(?:[a-z][a-z]?\d*){1,}\b/i)||[''])[0].toUpperCase()})).concat(scope);
     const norm=x=>String(x||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
-    function suggestions(){const q=norm(search.value);list.replaceChildren();if(q.length<2)return;const seen=new Set();for(const item of materials){for(const value of [item.name,item.cas]){if(!value||seen.has(value)||!norm(value).includes(q))continue;seen.add(value);const o=document.createElement('option');o.value=value;o.label=value===item.name?(item.cas?'CAS '+item.cas:''):item.name||'';list.append(o);if(seen.size>=14)return;}}}
+    function suggestions(){const q=norm(search.value);list.replaceChildren();if(q.length<2)return;const seen=new Set();for(const item of materials){for(const value of [item.name,item.zh,item.cas,item.formula]){if(!value||seen.has(value)||!norm(value).includes(q))continue;seen.add(value);const o=document.createElement('option');o.value=value;o.label=value===item.name?(item.cas?'CAS '+item.cas:''):item.name||'';list.append(o);if(seen.size>=14)return;}}}
     search.addEventListener('input',suggestions);suggestions();
   }
   const form=document.querySelector('#inquiry-form');

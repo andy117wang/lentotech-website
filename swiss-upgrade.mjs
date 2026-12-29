@@ -110,7 +110,7 @@ export async function upgrade({root,dist,activeProducts,publicFocus,focusIdentit
  let productsXML=[];
  for(const [path,f] of focus){if(!routes.has(path))await put(routeFile(path),absolute(await read('material-'+f.slug+'.html')))}
  const all=new Map([...routes,...[...focus].filter(([p])=>!routes.has(p))]);
- for(const [path,record] of all){const f=focus.get(path),x={...record,...(f||{}),path};const h=await read(routeFile(path));const title=esc(x.name)+' | API & intermediate sourcing | LentoTech';let en=h.replace(/<title>[^]*?<\/title>/,'<title>'+title+'</title>').replace(/<p class="(?:material-note|trust-note|inquiry-small)">[^]*?<\/p>/g,'');en=en.replace('</main>',dossier(x,false)+'</main>');en=canonical(en,path,'/zh'+path,false);await put(routeFile(path),en);
+ for(const [path,record] of all){const f=focus.get(path),x={...record,...(f||{}),path};const h=await read(routeFile(path));const isInter=/intermediate/i.test(x.kind||x.category||'');const title=esc(x.name)+(x.cas?' (CAS '+esc(x.cas)+')':'')+' '+(isInter?'Intermediate Sourcing':'API Sourcing')+' &amp; Quality Dossier | LentoTech';let en=h.replace(/<title>[^]*?<\/title>/,'<title>'+title+'</title>').replace(/<p class="(?:material-note|trust-note|inquiry-small)">[^]*?<\/p>/g,'');en=en.replace('</main>',dossier(x,false)+'</main>');en=canonical(en,path,'/zh'+path,false);await put(routeFile(path),en);
   const ref=f?.cid?'https://pubchem.ncbi.nlm.nih.gov/compound/'+f.cid:x.cas?'https://pubchem.ncbi.nlm.nih.gov/#query='+encodeURIComponent(x.cas):'https://pubchem.ncbi.nlm.nih.gov/';
   const zhName=(f?.zh||String(x.alias||'').split(/[;,，；]/).find(a=>/[\p{Script=Han}]/u.test(a))||x.name).trim();
   const kind=x.kind||x.category||'';

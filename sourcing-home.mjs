@@ -43,7 +43,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
   }).filter(Boolean);
   const relevant = rawStories.filter(s => /\b(?:FDA|EMA|NMPA|GMP|API|CDMO|manufacturing|inspection|quality|supply|generic|cephalosporin|fermentation|inhalation|drug|pharma)\b/i.test(s.title) && !/\b(?:M&amp;A|M&A|biotechs closed|laid off|laying off|controversy|bispecific|ADC)\b/i.test(s.title));
   const chosenStories = [...relevant, ...rawStories.filter(s => !relevant.includes(s))].slice(0, 3);
-  const briefs = chosenStories.map(({href, time, title}) => `<article><a href="${href}">${time}<h3>${title}</h3></a></article>`).join('');
+  const briefs = chosenStories.map(({href, time, title}) => `<article><a href="${href}">${time} <h3>${title}</h3></a></article>`).join('');
   const pdf = '/uploads/public-guides/lentotech-buyer-qualification-'+t('en','zh')+'.pdf';
   const cdmo = '/contact?topic=CDMO%20project&source=sourcing-cdmo';
   const slaSteps = zh ? [
@@ -100,7 +100,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
       <div class="hc-title-row"><strong data-hc-title>${escape(m0[1])}</strong><button type="button" class="hc-cas-btn" data-hc-cas data-copy-val="${m0[2]}" title="${t('Click to copy CAS','点击复制 CAS')}">CAS ${m0[2]}</button></div>
     </div>
     <div class="hc-specs">
-      <div><span>${t('FORMULA','分子式')}</span><strong data-hc-formula>${m0[3]}</strong></div>
+      <div><span>${t('FORMULA','分子式')}</span><strong data-hc-formula>${m0[3].replace(/(\d+)/g,'<sub>$1</sub>')}</strong></div>
       <div><span>${t('MOLAR MASS','摩尔质量')}</span><strong data-hc-mw>${m0[4]} g/mol</strong></div>
     </div>
     <div class="hc-foot">
@@ -114,13 +114,19 @@ export function home(html, zh, all, focus, molecules, cnName) {
       <div class="wrap hero-stage-grid">
         <div class="hero-copy">
           <p class="hero-kicker">${t('LentoTech · Shanghai, China','兰途科技 · 中国上海')}</p>
-          <h1 id="portal-title">${t('Source APIs and<br>intermediates <span class="hero-muted">in China.</span>','中国原料药与<br><span class="hero-muted">中间体寻源</span>')}</h1>
+          <h1 id="portal-title">${t('Source APIs and <br>intermediates <span class="hero-muted">in China.</span>','中国原料药与 <br><span class="hero-muted">中间体寻源</span>')}</h1>
           <p>${t('We match your specification to manufacturers in China and coordinate samples, quality documents and CDMO projects.','从规格和目标市场出发，对接国内生产商，协调样品、原厂质量文件与 CDMO 项目。')}</p>
+          <ul class="hero-trust-strip" aria-label="${t('Core capabilities and quality scope','核心能力与质量范围')}">
+            <li>${t('Fermentation & CDMO','发酵与 CDMO')}</li>
+            <li>${t('CoA · MOA · GMP','CoA · MOA · GMP')}</li>
+            <li>${t('DMF / CEP screening','DMF / CEP 核验')}</li>
+            <li>${t('ICH Q7 traceable','ICH Q7 可追溯')}</li>
+          </ul>
           <div class="lookup" id="api-panel">
       <form class="hero-search-form" action="${local('/products')}" method="get" role="search">
         <label class="sr-only" for="catalog-query">${t('Product name, CAS number, formula or CDMO service','产品名称、CAS 号、分子式或 CDMO')}</label>
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
-        <input type="search" name="q" id="catalog-query" maxlength="160" autocomplete="off" placeholder="${t('Name, CAS or CDMO','品名、CAS 或 CDMO')}" aria-controls="sourcing-results">
+        <input type="search" name="q" id="catalog-query" maxlength="160" autocomplete="off" placeholder="${t('Name, CAS or formula','品名、CAS 或分子式')}" aria-controls="sourcing-results">
         <button type="submit">${t('Search','搜索')}</button>
       </form>
             <div class="sourcing-results" id="sourcing-results" aria-live="polite"></div>

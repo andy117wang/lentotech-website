@@ -160,10 +160,10 @@ const coverOf=edition=>actualCover(edition?.stories?.[0]||edition)?.url||'';
 const storyId = story => 'story-' + createHash('sha256').update(story.url || story.title).digest('hex').slice(0,12);
 const editionTitle = item => item.title;
 const newsPicture=(story,lead=false)=>{const c=actualCover(story);return c?`<span class="press-art source-cover"><img src="${esc(c.url)}" alt="${esc(c.alt||'Original source cover: '+story.title)}" width="1080" height="720" referrerpolicy="no-referrer" ${lead?'fetchpriority="high"':'loading="lazy" decoding="async"'}><span class="source-cover-credit">Original cover · ${esc(story.source)}</span></span>`:''};
-const kicker = item => `<span class="press-meta">${esc(item.stories?.[0]?.source || item.category || 'News')}${newsTime(item.date)}</span>`;
+const kicker = item => `<span class="press-meta"><span>${esc(item.stories?.[0]?.source || item.category || 'News')}</span>${newsTime(item.date)?` <span class="press-sep" aria-hidden="true">·</span> ${newsTime(item.date)}`:''}</span>`;
 const newsRow = item => `<a class="press-row" href="${newsPath(item)}">${newsPicture(item.stories?.[0]||item)}
-  <span>${kicker(item.stories ? {category:item.category,date:item.date} : item)}<strong>${esc(editionTitle(item))}</strong></span>
-  ${item.stories?`<span class="press-count">${item.stories.length} ${item.stories.length===1?'headline':'headlines'}</span>`:''}
+  <span>${kicker(item.stories ? {category:item.category,date:item.date} : item)} <strong>${esc(editionTitle(item))}</strong></span>
+  ${item.stories?` <span class="press-count">${item.stories.length} ${item.stories.length===1?'headline':'headlines'}</span>`:''}
 </a>`;
 function renderNewsroom(){
   const [latest,...earlier] = editorialNews.filter(x=>x.stories?.length);
@@ -180,9 +180,8 @@ function renderNewsroom(){
       ${newsPicture(head,true)}
       <div class="press-copy"><p class="press-label">Latest industry brief</p>
         <h2 class="${head.title.length>64?'long-headline':''}">${esc(head.title)}</h2>
-        <p class="press-byline"><span>${esc(head.source)}</span>${newsTime(head.date)}</p>
-        <span class="press-read">Read the ${newsTime(latest.date) ? newsDate.format(new Date(latest.date))+' ' : ''}brief</span>
-        <span class="press-total">${count} ${count===1?'headline':'headlines'} · ${esc([...new Set(latest.stories.map(s=>s.source))].join(', '))}</span>
+        <p class="press-byline"><span>${esc(head.source)}</span> <span class="press-sep" aria-hidden="true">·</span> ${newsTime(head.date)}</p>
+        <span class="press-read">Read the ${newsTime(latest.date) ? newsDate.format(new Date(latest.date))+' ' : ''}brief</span> <span class="press-sep" aria-hidden="true">·</span> <span class="press-total">${count} ${count===1?'headline':'headlines'} · ${esc([...new Set(latest.stories.map(s=>s.source))].join(', '))}</span>
       </div></a></article>
     ${highlights?`<h2 class="press-section-title">More from this edition</h2><div class="press-tiles">${highlights}</div>`:''}
     ${latest.stories.length>4?`<div class="press-tail">${latest.stories.slice(4).map(s=>`<a class="press-row" href="${newsPath(latest)}#${storyId(s)}"><span>${kicker({category:s.source,date:s.date})}<strong>${esc(s.title)}</strong></span></a>`).join('')}</div>`:''}
@@ -291,8 +290,7 @@ for(const file of ['index.html','news.html','products.html','services.html']){
     const recent = [...editorialNews].sort((a,b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0,3);
     const headlines = recent.map((article,i) => `
       <article><a href="${esc(newsPath(article))}">
-      <div class="news-text"><time datetime="${esc(article.date||'')}">${esc(article.date || '')}</time>
-      <h3>${esc(article.stories?.[0] ? article.stories[0].source + ' · ' + article.stories[0].title : article.title)}</h3></div></a></article>`).join('');
+      <div class="news-text"><time datetime="${esc(article.date||'')}">${esc(article.date || '')}</time> <h3>${esc(article.stories?.[0] ? article.stories[0].source + ' · ' + article.stories[0].title : article.title)}</h3></div></a></article>`).join('');
     const withCas=activeProducts.filter(p=>String(p.cas||'').trim()).length;
     html = html.replace('data-product-count></span>', 'data-product-count>' + activeProducts.length + '</span>')
       .replace('data-entry-total></strong>', 'data-entry-total>'+activeProducts.length+'</strong>')

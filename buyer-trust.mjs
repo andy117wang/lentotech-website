@@ -101,10 +101,37 @@ function network(h,zh){h=h.replaceAll('100 metric metric tons','100 metric tons'
  const section='<section class="sp-wrap quality-network-evidence"><h2>'+t(zh,'Evidence status by manufacturing project','制造项目证据核查状态')+'</h2><p>'+t(zh,'The five profiles are cooperating manufacturing categories. The 100 metric tons/month fermentation figure is a partner-reported network reference, not reserved, validated or released product output. Site credentials, specific product scope, usable campaign capacity, batch release and commercial terms are confirmed per project.','五类为合作制造能力方向。每月 100 吨发酵为合作网络报告的参考产能，不代表预留、验证或已放行的产品产出。场地资质、品种范围、实际排产能力、质量放行及商业条件均按项目核验。')+'</p>'+a(p(zh,'/quality/'),t(zh,'View evidence protocol and buyer checklist','查看资质证据规则及买方清单'),'button')+'</section>';
  h=h.replace('</main>',section+'</main>');return h}
 function contactBuyer(h,zh){h=h.replace(/<h1>Start a technical inquiry\.?<\/h1>/,'<h1>Request a quote</h1>').replace(/<h1>提交技术询单。?<\/h1>/,'<h1>提交询价</h1>');
- const identity=h.match(/<div class="form-row"><div><label for="brief-company"[\s\S]*?id="brief-product"[^>]*><\/div><\/div>/)?.[0];
- if(identity&&h.includes('id="inquiry-type"')){
-   h=h.replace(identity,'').replace(/(<select id="inquiry-type"[\s\S]*?<\/select>)/,'$1'+identity);
- }
+ h=h.replace(/<form id="inquiry-form">[\s\S]*?<\/form>/,form=>{
+   const reqMark=' <span class="req" aria-hidden="true">*</span>';
+   const consent=form.match(/<label class="consent"[\s\S]*?<\/label>/)?.[0]||'<label class="consent" for="privacy-consent"><input id="privacy-consent" type="checkbox" required><span data-i18n="consent">'+t(zh,'I agree to contact LentoTech about this request.','我同意就本次需求与兰途科技联系。')+'</span></label>';
+   const fileNote=form.match(/<p class="file-note"[\s\S]*?<\/p>/)?.[0]||'';
+   const note=form.match(/<p id="lt-intake-pending"[\s\S]*?<\/p>/)?.[0]||'<p id="lt-intake-pending" class="lt-intake-pending" role="status" hidden><span aria-hidden="true"></span> '+t(zh,'Checking online submission availability…','正在检查在线提交服务…')+'</p>';
+   const fNote=form.match(/<p class="form-note"[\s\S]*?<\/p>/)?.[0]||'<p class="form-note" id="form-note" role="status"></p>';
+   const submitBtn=form.match(/<button class="button" type="submit">[\s\S]*?<\/button>/)?.[0]||'<button class="button" type="submit"><span>'+t(zh,'Send inquiry','提交询价')+'</span><span>↗</span></button>';
+   const opt=(v,en,cn)=>'<option value="'+v+'">'+t(zh,en,cn)+'</option>';
+   return '<form id="inquiry-form">'
+     +'<fieldset class="rfq-group"><legend>'+t(zh,'01. Material & quality scope','01. 物料与质量文件范围')+'</legend>'
+     +'<div class="form-row"><div><label for="inquiry-type" data-i18n="typeLabel">'+t(zh,'Inquiry type','咨询类型')+reqMark+'</label><select id="inquiry-type" name="type" required>'+opt('Product sourcing','Product sourcing','产品采购')+opt('CDMO project','CDMO project','CDMO 项目')+opt('Supplier search','Second-source qualification / supplier search','二供及供应商评估')+opt('Other','Other','其他')+'</select></div>'
+     +'<div><label for="brief-product" data-i18n="briefProduct">'+t(zh,'Product name or CAS (optional)','产品名称或 CAS 号（选填）')+'</label><input id="brief-product" name="product" maxlength="180" autocomplete="off" placeholder="'+t(zh,'e.g. Amphotericin B · 1397-89-3','例如 两性霉素 B · 1397-89-3')+'"></div></div>'
+     +'<div class="form-row"><div><label for="brief-quantity" data-i18n="briefQuantity">'+t(zh,'Quantity / unit (optional)','需求数量 / 单位（选填）')+'</label><input id="brief-quantity" name="quantity" maxlength="80" placeholder="'+t(zh,'e.g. 5 kg, 200 kg/yr','例如 5 kg / 年需求 200 kg')+'"></div>'
+     +'<div><label for="brief-specification" data-i18n="briefSpec">'+t(zh,'Grade / pharmacopoeia (optional)','质量等级 / 药典标准（选填）')+'</label><input id="brief-specification" name="specification" maxlength="160" placeholder="'+t(zh,'e.g. USP / EP, micronized','例如 USP / EP、微粉化')+'"></div></div>'
+     +'<label for="brief-documents" data-i18n="briefDocs">'+t(zh,'Requested quality / regulatory documents (optional)','所需质量与注册文件（选填）')+'</label>'
+     +'<input id="brief-documents" name="documents" maxlength="160" placeholder="'+t(zh,'Select below or specify (e.g. COA, GMP, DMF, CEP)','点选下方标签或输入（如 COA、GMP、DMF、CEP）')+'">'
+     +'</fieldset>'
+     +'<fieldset class="rfq-group"><legend>'+t(zh,'02. Project background & requirements','02. 项目背景与技术要求')+'</legend>'
+     +'<div class="form-row"><div><label for="project-stage" data-i18n="briefStage">'+t(zh,'Project stage (optional)','项目阶段（选填）')+'</label><select id="project-stage" name="stage"><option value="">'+t(zh,'Select if applicable','按需选择')+'</option>'+opt('Preclinical','Preclinical','临床前')+opt('Clinical (Phase I–III)','Clinical (Phase I–III)','临床阶段（I–III 期）')+opt('Commercial','Commercial','商业化')+opt('Other / not sure','Other / not sure','其他 / 暂不确定')+'</select></div>'
+     +'<div><label for="target-market" data-i18n="briefMarket">'+t(zh,'Target markets (optional)','目标市场（选填）')+'</label><input id="target-market" name="market" maxlength="120" placeholder="'+t(zh,'e.g. US, EU, China','例如 美国、欧盟、中国')+'"></div></div>'
+     +'<label for="requirement" data-i18n="detailsLabel">'+t(zh,'Technical notes & timeline','技术说明与时间要求')+reqMark+'</label>'
+     +'<textarea id="requirement" name="requirement" rows="4" required maxlength="3000" placeholder="'+t(zh,'Share scale, containment, specifications or timeline. Do not submit confidential material.','请说明批量、隔离级别、质量要求或计划时间。请勿提交保密工艺文件。')+'"></textarea>'+fileNote
+     +'</fieldset>'
+     +'<fieldset class="rfq-group"><legend>'+t(zh,'03. Contact & compliance','03. 联系人与合规授权')+'</legend>'
+     +'<div class="form-row"><div><label for="name" data-i18n="nameLabel">'+t(zh,'Name','姓名')+reqMark+'</label><input id="name" name="name" required maxlength="120" autocomplete="name" placeholder="'+t(zh,'Your name','您的姓名')+'"></div>'
+     +'<div><label for="email" data-i18n="emailLabel">'+t(zh,'Work email','工作邮箱')+reqMark+'</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@company.com"></div></div>'
+     +'<label for="brief-company" data-i18n="briefCompany">'+t(zh,'Company / organization (optional)','公司 / 机构名称（选填）')+'</label><input id="brief-company" name="company" maxlength="100" autocomplete="organization" placeholder="'+t(zh,'Corporate domain recommended for regulatory access','建议使用企业邮箱以便优先推进资料核验')+'">'
+     +consent
+     +'</fieldset>'
+     +submitBtn+note+fNote+'</form>';
+ });
  h=h.replace(/(<div class="inquiry-copy"><h1>[^<]+<\/h1><p>)[^<]+/, '$1'+t(zh,'Tell us what you need, where it will be used and the quantity. We’ll follow up on supplier options, documentation and pricing.','请说明物料、目标市场及需求量，方便我们核对供应商、可提供的资料及报价。'));
  const next=zh?['提交非保密技术需求：物料、等级、阶段及目标市场','技术窗口核对生产场地、产品范围与可提供的资料','如涉及保密资料，先确定 NDA 与安全交换通道','按项目协调原厂批次文件、样品、技术评估及书面报价']:['Submit a non-confidential brief: material, grade, stage and destination market','Technical desk reviews potential manufacturing site and documentation scope','Arrange NDA and secure document exchange for confidential information','Coordinate original manufacturer documents, evaluation samples and a project-specific written quote'];
  const flow='<section class="wrap what-next"><h2>'+t(zh,'What happens after you submit','提交后如何推进')+'</h2><ol>'+next.map(x=>'<li>'+e(x)+'</li>').join('')+'</ol><p>'+t(zh,'LentoTech is your single business contact. Initial inquiries do not expose buyer or supplier business details publicly; actual manufacturing source and quality evidence are provided to authorized quality teams during qualification.','兰途科技是统一商务对接窗口，初始询单不会公开买卖双方商务信息；在资质审核过程中向获授权的质量团队提供实际制造来源与质量证据。')+'</p>'+a(p(zh,'/quality/'),t(zh,'Qualification and responsibility','资质评估与责任边界'))+'</section>';

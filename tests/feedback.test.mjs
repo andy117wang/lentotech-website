@@ -19,10 +19,11 @@ test('validates Turnstile before storing an inquiry',async()=>{
   globalThis.fetch=async()=>Response.json({success:false});
   try{const db={prepare(){return{bind(){return{run(){writes++;}}}}}};const request=new Request(base,{method:'POST',headers:{Origin:'https://example.test','Content-Type':'application/json'},body:JSON.stringify({name:'Test',email:'test@example.com',message:'A question',challenge:'token'})});const r=await api.onRequestPost({request,env:{FEEDBACK_DB:db,TURNSTILE_SECRET:'secret',TURNSTILE_SITE_KEY:'site'}});assert.equal(r.status,403);assert.equal(writes,0)}finally{globalThis.fetch=original}
 });
-test('accepts a verified inquiry and stores it privately',async()=>{
+test('accepts a verified inquiry up to 3000 chars and returns a real reference id',async()=>{
   const original=globalThis.fetch;let values;
+  const longMsg='Item brief '.repeat(220);
   globalThis.fetch=async()=>Response.json({success:true,hostname:'example.test'});
-  try{const db={prepare(){return{bind(...args){values=args;return{async run(){}}}}}};const request=new Request(base,{method:'POST',headers:{Origin:'https://example.test','Content-Type':'application/json'},body:JSON.stringify({name:'Test',email:'test@example.com',type:'Product',message:'A question',challenge:'token'})});const r=await api.onRequestPost({request,env:{FEEDBACK_DB:db,TURNSTILE_SECRET:'secret',TURNSTILE_SITE_KEY:'site'}});assert.equal(r.status,201);assert.equal(values[1],'Test');assert.equal(values[4],'A question')}finally{globalThis.fetch=original}
+  try{const db={prepare(){return{bind(...args){values=args;return{async run(){}}}}}};const request=new Request(base,{method:'POST',headers:{Origin:'https://example.test','Content-Type':'application/json'},body:JSON.stringify({name:'Test',email:'test@example.com',type:'Product',message:longMsg,challenge:'token'})});const r=await api.onRequestPost({request,env:{FEEDBACK_DB:db,TURNSTILE_SECRET:'secret',TURNSTILE_SITE_KEY:'site'}});const body=await r.json();assert.equal(r.status,201);assert.equal(body.ok,true);assert.match(body.ref,/^LT-[A-F0-9]{8}$/);assert.equal(values[1],'Test');assert.equal(values[4],longMsg.trim())}finally{globalThis.fetch=original}
 });
 test('stores the guided assistant phone and request in the private inquiry message',async()=>{
   const original=globalThis.fetch;let values;globalThis.fetch=async()=>Response.json({success:true,hostname:'example.test'});

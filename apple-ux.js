@@ -66,7 +66,7 @@
       if(title)title.textContent=d.name||'';
       if(badge)badge.textContent=d.badge||'';
       if(casBtn){casBtn.dataset.copyVal=d.cas||'';casBtn.textContent='CAS '+(d.cas||'')}
-      if(formula)formula.textContent=d.formula||'';
+      if(formula)formula.innerHTML=String(d.formula||'').replace(/(\d+)/g,'<sub>$1</sub>');
       if(mw)mw.textContent=(d.mw||'')+' g/mol';
       if(viewLink&&d.href)viewLink.href=d.href;
       if(quoteLink&&d.quote)quoteLink.href=d.quote;
@@ -104,24 +104,25 @@
     }
   }
 
-  /* 3. Global 1-Click Copy CAS across homepage, catalog & detail pages */
+  /* 3. Global 1-Click Copy CAS, formula & molecular weight */
   const casRe=/\b(\d{2,7}-\d{2}-\d)\b/;
   function enhanceCopyCas(root=document){
-    for(const el of root.querySelectorAll('.cas, .cas-tag, .product-cas')){
+    for(const el of root.querySelectorAll('.cas, .cas-tag, .product-cas, .spec-copyable')){
       if(el.dataset.copyReady)continue;
-      const m=el.textContent.match(casRe);
-      if(!m)continue;
-      const cas=m[1];
+      const isSpec=el.classList.contains('spec-copyable');
+      const m=isSpec?null:el.textContent.match(casRe);
+      const val=isSpec?(el.dataset.copy||el.textContent).trim():m?.[1];
+      if(!val)continue;
       el.dataset.copyReady='1';
       el.classList.add('cas-copyable');
-      el.setAttribute('title',t('Click to copy CAS '+cas,'点击复制 CAS '+cas));
+      el.setAttribute('title',t('Click to copy '+val,'点击复制 '+val));
       el.setAttribute('role','button');
       el.setAttribute('tabindex','0');
       const runCopy=async(e)=>{
         e.preventDefault();e.stopPropagation();
-        if(await copyText(cas)){
+        if(await copyText(val)){
           el.classList.add('is-copied');
-          showToast(t('Copied CAS '+cas,'已复制 CAS '+cas));
+          showToast(t('Copied '+val,'已复制 '+val));
           setTimeout(()=>el.classList.remove('is-copied'),1300);
         }
       };
@@ -167,12 +168,19 @@
       syncChips();
     }
 
-    /* 4b. Search input 1-click Clear button */
+    /* 4b. Search input 1-click Clear button (placed outside implicit label) */
     const searchInput=document.querySelector('#product-search');
     if(searchInput&&searchInput.parentElement){
       const wrap=document.createElement('span');
       wrap.className='lt-search-wrap';
-      searchInput.before(wrap);
+      const parentLabel=searchInput.closest('label');
+      if(parentLabel&&!parentLabel.htmlFor){
+        parentLabel.htmlFor=searchInput.id;
+        parentLabel.classList.add('lt-search-field-label');
+        parentLabel.after(wrap);
+      }else{
+        searchInput.before(wrap);
+      }
       wrap.append(searchInput);
       const clearBtn=document.createElement('button');
       clearBtn.type='button';
@@ -209,8 +217,8 @@
           <p class="qv-desc" data-qv-desc></p>
           <div class="qv-badges">
             <span>${t('CoA & MOA Coordination','原厂 CoA / MOA 协调')}</span>
+            <span>${t('GMP / DMF / CEP Scope Review','GMP / DMF / CEP 核验')}</span>
             <span>${t('ICH Q7 Traceable Origin','ICH Q7 原厂可追溯')}</span>
-            <span>${t('Response target: 24 business hours','人工响应目标：24 个工作小时')}</span>
           </div>
           <div class="qv-actions">
             <a class="button" data-qv-quote href="/contact">${t('Request quote','索取报价')}</a>
@@ -221,7 +229,8 @@
       </div>
     </div>`;
     document.body.append(qv);
-    let activeCard=null;
+    let activeCard=null,lastTrigger=null;
+    qv.addEventListener('close',()=>{lastTrigger?.focus?.();lastTrigger=null});
     const qvKind=qv.querySelector('[data-qv-kind]'),qvVisual=qv.querySelector('[data-qv-visual]'),qvName=qv.querySelector('[data-qv-name]'),qvInn=qv.querySelector('[data-qv-inn]'),qvCas=qv.querySelector('[data-qv-cas]'),qvDesc=qv.querySelector('[data-qv-desc]'),qvQuote=qv.querySelector('[data-qv-quote]'),qvAdd=qv.querySelector('[data-qv-add]'),qvDetail=qv.querySelector('[data-qv-detail]');
 
     const syncQvAdd=()=>{
@@ -250,8 +259,8 @@
     qv.querySelector('[data-qv-close]').addEventListener('click',()=>qv.close());
     qv.addEventListener('click',e=>{if(e.target===qv)qv.close()});
 
-    function openQuickView(card){
-      activeCard=card;
+    function openQuickView(card,trigger){
+      activeCard=card;lastTrigger=trigger||null;
       const titleLink=card.querySelector('.material-copy h2 a');
       const inn=card.querySelector('.material-inn');
       const kind=card.querySelector('.material-meta .kind');
@@ -271,7 +280,10 @@
       qvVisual.replaceChildren();
       if(struct){
         const clone=document.createElement('img');
-        clone.src=struct.getAttribute('src');clone.alt=struct.alt;
+        clone.alt=struct.alt;
+        clone.style.opacity='0';clone.style.transition='opacity .16s ease';
+        clone.onload=()=>{clone.style.opacity='1'};clone.onerror=()=>{clone.style.opacity='1'};
+        clone.src=struct.getAttribute('src');
         qvVisual.append(clone);
       }else if(ident){
         qvVisual.append(ident.cloneNode(true));
@@ -288,7 +300,7 @@
       btn.className='qv-trigger';
       btn.textContent=t('Quick view','预览');
       btn.setAttribute('aria-label',t('Quick preview ','快速预览 ')+(card.querySelector('h2 a')?.textContent||''));
-      btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openQuickView(card)});
+      btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openQuickView(card,btn)});
       meta.append(btn);
     }
 
@@ -304,14 +316,14 @@
     window.addEventListener('scroll',()=>{topBtn.hidden=window.scrollY<650},{passive:true});
   }
 
-  /* 5. Subtle Apple Scroll-Reveal (progressive, never hides above-the-fold) */
+  /* 5. Subtle synchronized reveal (opacity-only, no vertical shift mismatch) */
   if(!reduced&&'IntersectionObserver' in window){
-    const targets=[...document.querySelectorAll('.discipline, .sla-grid li, .sp-sector-grid > a, .service-evidence-grid article, .scenario-grid article')];
+    const targets=[...document.querySelectorAll('.discipline, .sla-grid, .sp-sector-grid > a, .service-evidence-grid article, .scenario-grid article')];
     const io=new IntersectionObserver(entries=>{
       for(const en of entries){
         if(en.isIntersecting){en.target.classList.add('is-revealed');io.unobserve(en.target)}
       }
-    },{threshold:0.08,rootMargin:'0px 0px -24px 0px'});
+    },{threshold:0.06,rootMargin:'0px 0px -16px 0px'});
     for(const el of targets){
       const rect=el.getBoundingClientRect();
       if(rect.top>window.innerHeight*0.92){

@@ -17,15 +17,15 @@ export async function onRequestGet({request,env}){
 export async function onRequestPost({request,env}){
   if(!env.FEEDBACK_DB||!env.TURNSTILE_SECRET||!env.TURNSTILE_SITE_KEY)return json({error:'Feedback service unavailable'},503);
   if(request.headers.get('Origin')!==new URL(request.url).origin)return json({error:'Invalid origin'},403);
-  if(Number(request.headers.get('Content-Length')||0)>8000)return json({error:'Request too large'},413);
-  let input;try{const body=await request.text();if(body.length>8000)return json({error:'Request too large'},413);input=JSON.parse(body)}catch{return json({error:'Invalid request'},400)}
+  if(Number(request.headers.get('Content-Length')||0)>16000)return json({error:'Request too large'},413);
+  let input;try{const body=await request.text();if(body.length>16000)return json({error:'Request too large'},413);input=JSON.parse(body)}catch{return json({error:'Invalid request'},400)}
   if(!input||typeof input!=='object'||Array.isArray(input))return json({error:'Invalid request'},400);
-  const name=limit(input.name,120),email=limit(input.email,254),type=limit(input.type,80),message=limit(input.message,1200),challenge=limit(input.challenge,2048);
+  const name=limit(input.name,120),email=limit(input.email,254),type=limit(input.type,80),message=limit(input.message,3000),challenge=limit(input.challenge,2048);
   if(!name||!email||!message||!challenge||!/^\S+@\S+\.\S+$/.test(email))return json({error:'Please complete the required fields'},400);
   const result=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:challenge})});
   if(!result.ok)return json({error:'Verification unavailable'},503);
   const verdict=await result.json();if(!verdict.success||verdict.hostname!==new URL(request.url).hostname)return json({error:'Verification failed'},403);
-  const id=crypto.randomUUID();await env.FEEDBACK_DB.prepare("INSERT INTO feedback (id,name,email,type,message,status) VALUES (?,?,?,?,?,'new')").bind(id,name,email,type,message).run();return json({ok:true},201);
+  const id=crypto.randomUUID();const ref='LT-'+id.slice(0,8).toUpperCase();await env.FEEDBACK_DB.prepare("INSERT INTO feedback (id,name,email,type,message,status) VALUES (?,?,?,?,?,'new')").bind(id,name,email,type,message).run();return json({ok:true,ref},201);
 }
 export async function onRequestPatch({request,env}){
   if(!env.FEEDBACK_DB)return json({error:'Feedback service unavailable'},503);

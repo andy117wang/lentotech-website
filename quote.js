@@ -39,7 +39,9 @@
       bar.hidden = !chosen.size;
       status.textContent = chosen.size === 10 ? limit : selected + ' · ' + chosen.size + ' / 10';
       clear.textContent = reset;
-      review.textContent = next + ' →';
+      const compact = typeof window.matchMedia === 'function' && window.matchMedia('(max-width:520px)').matches;
+      review.textContent = (compact ? (document.documentElement.lang.startsWith('zh') ? '核对' : 'Review') : next) + ' →';
+      review.setAttribute('aria-label', next);
       const params = new URLSearchParams();
       for (const value of chosen.values()) params.append('item', value);
       review.href = (document.documentElement.lang.startsWith('zh')?'/zh/contact?':'/contact?') + params;
@@ -70,6 +72,7 @@
       document.getElementById('product-search')?.focus();
     };
     document.addEventListener('lento:language', render);
+    if (typeof window.matchMedia === 'function') window.matchMedia('(max-width:520px)').addEventListener?.('change', render);
     restore();
     window.addEventListener('pageshow', event => {
       if (event.persisted) {
@@ -87,13 +90,14 @@
     const field = form.elements.requirement;
     const list=document.createElement('div');list.className='selected-materials';
     const picked=[...items];const prefix=words()[4]+'\n';let old='';
-    function present(){list.replaceChildren();const heading=document.createElement('strong');heading.textContent=words()[4];list.append(heading);for(const [i,v] of picked.entries()){const b=document.createElement('button');b.type='button';b.textContent=v+' ×';b.setAttribute('aria-label',(document.documentElement.lang.startsWith('zh')?'移除 ':'Remove ')+v);b.onclick=()=>{const removed=picked.splice(i,1)[0];try{const key='lentotech:inquiry-selection-v2';const saved=JSON.parse(sessionStorage.getItem(key)||'[]');if(Array.isArray(saved))sessionStorage.setItem(key,JSON.stringify(saved.filter(pair=>!Array.isArray(pair)||String(pair[1]||'').replace(/[\r\n]/g,' ').trim().slice(0,200)!==removed)));const next=new URL(location.href);next.searchParams.delete('item');for(const v of picked)next.searchParams.append('item',v);history.replaceState(null,'',next);}catch{}present();};list.append(b);}const rest=old&&field.value.startsWith(old)?field.value.slice(old.length):field.value;old=picked.length?prefix+picked.join('\n')+'\n\n':'';field.value=old+rest;list.hidden=!picked.length;}
+    function present(){list.replaceChildren();const heading=document.createElement('strong');heading.textContent=words()[4];list.append(heading);for(const [i,v] of picked.entries()){const label=v.replace(/\s*·\s*PRO-[a-f0-9]{12}$/i,'');const b=document.createElement('button');b.type='button';b.textContent=label+' ×';b.setAttribute('aria-label',(document.documentElement.lang.startsWith('zh')?'移除 ':'Remove ')+label);b.onclick=()=>{const removed=picked.splice(i,1)[0];try{const key='lentotech:inquiry-selection-v2';const saved=JSON.parse(sessionStorage.getItem(key)||'[]');if(Array.isArray(saved))sessionStorage.setItem(key,JSON.stringify(saved.filter(pair=>!Array.isArray(pair)||String(pair[1]||'').replace(/[\r\n]/g,' ').trim().slice(0,200)!==removed)));const next=new URL(location.href);next.searchParams.delete('item');for(const v of picked)next.searchParams.append('item',v);history.replaceState(null,'',next);}catch{}present();};list.append(b);}const rest=old&&field.value.startsWith(old)?field.value.slice(old.length):field.value;old=picked.length?prefix+picked.join('\n')+'\n\n':'';field.value=old+rest;list.hidden=!picked.length;}
     form.prepend(list);present();form.addEventListener("reset",()=>{picked.length=0;queueMicrotask(()=>{old="";present()})});
   }
   const docs = form.elements.documents;
   if (new URLSearchParams(location.search).get('intent') === 'documents') {
     docs.closest('details').open = true;
-    const requested=(new URLSearchParams(location.search).get('docs')||'').split(',');
+    const qs=new URLSearchParams(location.search);
+    const requested=(qs.get('docs')||(qs.get('intent')==='documents'?'COA':'')).split(',').map(s=>s.trim().toUpperCase());
     if(!docs.value)docs.value=['COA','GMP','DMF','CEP'].filter(key=>requested.includes(key)).join(', ');
     const field = form.elements.requirement;
     if (!field.value) field.value = document.documentElement.lang.startsWith('zh') ? '请确认该产品可提供哪些质量和注册资料。' : 'Please confirm which quality and regulatory documents are available for this product.';

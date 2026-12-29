@@ -50,9 +50,10 @@ for(const u of sitemap){const route=new URL(u);const p=route.pathname,f=fileFor(
    }
  }catch{failures.push('invalid JSON-LD '+p)}}
  if(/\b(?:SEO|GEO|Not supplied|To be confirmed|Illustrative image|72 catalog entries|LinkedIn|WhatsApp|Chemical identification panel)\b/i.test(visible(h)))failures.push('visible forbidden copy '+p);
+ if(/(?:PR Newswire|BioSpace|FDA|EMA|NMPA)(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b|brief\d+ headline|andintermediates/i.test(visible(h)))failures.push('glued copy '+p);
  if(/<div class="swiss-top"\b/.test(h)||/\?lang=(?:ja|es|pt)"/.test(h))failures.push('legacy nav '+p);
- if(/^\/products\/[a-z0-9-]+$/.test(p)){en++;if(!h.includes('class="wrap product-detail"')||!h.includes('class="product-hero"')||!h.includes('class="lt-dossier"'))failures.push('template '+p)}
- if(/^\/zh\/products\/[a-z0-9-]+$/.test(p)){cn++;if(!h.includes('class="wrap product-detail"')||!h.includes('class="product-hero"')||!h.includes('class="lt-dossier"'))failures.push('template '+p)}
+ if(/^\/products\/[a-z0-9-]+$/.test(p)){en++;if(!h.includes('class="wrap product-detail"')||!h.includes('class="detail-tds-layout"')||!h.includes('class="tds-sticky-card"')||!h.includes('class="lt-dossier"')||!h.includes('intent=documents&amp;docs=COA'))failures.push('template '+p)}
+ if(/^\/zh\/products\/[a-z0-9-]+$/.test(p)){cn++;if(!h.includes('class="wrap product-detail"')||!h.includes('class="detail-tds-layout"')||!h.includes('class="tds-sticky-card"')||!h.includes('class="lt-dossier"')||!h.includes('intent=documents&amp;docs=COA'))failures.push('template '+p)}
  for(const x of h.matchAll(/<a\b[^>]+href="([^"]+)"/gi)){const v=x[1].replace(/&amp;/g,'&');let a;try{a=new URL(v,u)}catch{continue}if(a.origin!==host||a.pathname===p)continue;links++;if(!fileFor(a.pathname)&&!redirects.has(a.pathname)&&!a.pathname.startsWith('/api/'))failures.push('missing link '+p+' -> '+a.pathname)}
  for(const x of h.matchAll(/<script\b[^>]+src="([^"]+)"|<link\b[^>]*rel="(?:shortcut )?icon"[^>]*href="([^"]+)"/gi)){let v;try{v=new URL(x[1]||x[2],u)}catch{continue}if(v.origin!==host)continue;if(!fileFor(v.pathname))failures.push('missing executable/icon asset '+p+' -> '+v.pathname)}
  for(const x of h.matchAll(/<img\b[^>]+src="([^"]+)"/gi)){let v;try{v=new URL(x[1],u)}catch{continue}if(v.origin!==host)continue;imgs++;if(!fileFor(v.pathname))failures.push('missing image '+p+' -> '+v.pathname)}

@@ -68,9 +68,17 @@ function editorialAnalysis(s,cat,zh){
     exec:T(zh,'New drug application accepted in China, signaling sustained biologics and complex-molecule review momentum under NMPA.','新药申请获国家药监局受理，反映出复杂分子与生物药在中国审评与商业化转化节奏保持活跃。'),
     impact:T(zh,'Review CMC documentation depth and domestic site filing readiness early before committing to single-region China sourcing.','在锁定单一中国供应链前，应提前核对原料药/原液 CMC 档案完备度与本土场地注册准备度。')
   };
-  if(/gdufa|pdufa|sbia|user fee|formal meeting/.test(txt))return {
-    exec:T(zh,'FDA highlights structured industry communication pathways and user-fee timelines supporting ANDA, DMF and regulatory review predictability.','FDA 强调药企沟通机制与审评付费周期安排，直接影响仿制药申请（ANDA）、DMF 与合规评估节点。'),
-    impact:T(zh,'Align DMF holder letter-of-access timing, pre-submission questions and batch stability data with target FDA filing windows.','采购方需将原厂 DMF 授权函周期、沟通节点及代表性批次稳定性数据与目标申报窗口提前对齐。')
+  if(/sbia|small business/.test(txt))return {
+    exec:T(zh,'FDA Small Business & Industry Assistance resources help generic, API and emerging drug sponsors prepare compliant submissions.','FDA 中小企业与产业援助资源（SBIA）为原料药与仿制药企业提供申报合规指引。'),
+    impact:T(zh,'Check whether overseas API partners follow current FDA CDER electronic filing and Q7 inspection-readiness standards.','核对海外原料药合作方是否具备最新版 FDA CDER 电子申报与 ICH Q7 迎检规范。')
+  };
+  if(/gdufa/.test(txt))return {
+    exec:T(zh,'GDUFA III updates generic-drug user-fee commitments and facility review schedules affecting ANDA and Type II DMF timelines.','GDUFA III 更新仿制药审评付费与设施评审周期，直接关系 ANDA 与 II 类 DMF 进度。'),
+    impact:T(zh,'Verify active DMF fee status and letter-of-access lead times before locking an API site into an ANDA filing.','在 ANDA 申报前核实原厂 DMF 付费激活状态及授权函出具周期。')
+  };
+  if(/pdufa|formal meeting/.test(txt))return {
+    exec:T(zh,'FDA outlines structured PDUFA VII meeting timelines and communication practices supporting predictable NDA and BLA reviews.','FDA 明确 PDUFA VII 正式会议节点与沟通实践，提升 NDA/BLA 申报与沟通可预期性。'),
+    impact:T(zh,'Synchronize API process-validation lots and stability commitments with sponsor pre-NDA meeting milestones.','将原料药工艺验证批次与稳定性计划提前对齐申办方 Pre-NDA 会议里程碑。')
   };
   if(/pre-approval inspection|reject|manufacturing issues|safety review|halts/.test(txt))return {
     exec:T(zh,'Facility inspections and clinical safety reviews continue to drive approval timelines and supply-continuity risk across drug programs.','场地获批前检查与安全性审查仍直接决定药品审批节奏与商业化断供风险。'),
@@ -122,8 +130,12 @@ const css=`
 .lt-nr-guide-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:auto;padding-top:12px}
 .lt-nr-btn-light{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:#fff;color:#0f172a;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
 .lt-nr-btn-light:hover{background:#f0f9ff;color:#0369a1}
-.lt-nr-link-light{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#e0f2fe;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:4px}
-.lt-nr-link-light:hover{color:#fff}
+.lt-nr-link-light{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#e0f2fe!important;font-size:14px;font-weight:500;text-decoration:underline!important;text-underline-offset:4px}
+.lt-nr-link-light:hover{color:#fff!important}
+.lt-nr-guide-points{list-style:none;margin:8px 0 0;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.16);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;font-size:13px;color:#e2e8f0}
+.lt-nr-guide-points li::before{content:"✓ ";color:#38bdf8;font-weight:700}
+.lt-nr-feed-zone{margin-top:0}
+@media(max-width:720px){.lt-nr-guide-points{grid-template-columns:1fr}}
 .lt-nr-alerts{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px}
 .lt-nr-alerts-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid #e2e8f0;padding-bottom:10px}
 .lt-nr-alerts-head h2{font-size:16px;margin:0;color:#0f172a}
@@ -221,7 +233,8 @@ const css=`
 .lt-nr-dialog-form input{height:40px;border:1px solid #cbd5e1;border-radius:8px;padding:0 12px;font-size:14px}
 .lt-nr-dialog-note{font-size:12px;color:#475569}
 @media(max-width:1024px){.lt-nr-body{grid-template-columns:1fr}.lt-nr-sidebar{position:static}.lt-nr-hero-grid{grid-template-columns:1fr}}
-@media(max-width:720px){.lt-nr{width:calc(100% - 32px);padding-top:18px}.lt-nr-card{grid-template-columns:1fr;gap:14px;padding:14px}.lt-nr-search-row{max-width:100%;margin-left:0}.lt-nr-filterbar{top:56px}.lt-nr-chip{min-height:40px}.lt-nr-month li{flex-direction:column;gap:4px}.lt-nr-cta-band{padding:18px}.lt-nr-guide{padding:22px!important}}
+html[lang^=zh] .lt-nr-hero h1{max-width:100%}
+@media(max-width:720px){.lt-nr{width:calc(100% - 32px);padding-top:18px}.lt-nr-card{grid-template-columns:1fr;gap:14px;padding:14px}.lt-nr-search-row{max-width:100%;margin-left:0}.lt-nr-filterbar{position:static}.lt-nr-chip{min-height:40px}.lt-nr-month li{flex-direction:column;gap:4px}.lt-nr-cta-band{padding:18px}.lt-nr-guide{padding:22px!important}}
 `;
 
 const sourceDirectory=[
@@ -238,7 +251,27 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
   const pdf=zh?'/uploads/public-guides/lentotech-buyer-qualification-zh.pdf':'/uploads/public-guides/lentotech-buyer-qualification-en.pdf';
   const guide=contentNews.find(x=>x.id==='editorial-cdmo-guide')||{id:'editorial-cdmo-guide',title:'A practical starting point for API manufacturing and CDMO selection',summary:'Evaluate technical fit, quality systems, documentation scope and transfer readiness before committing to a manufacturing partner.'};
   const guideHref='/news-'+guide.id;
-  const localizeTitle=t=>zh?(zhMap[t]||zhMap[cleanTitle(t)]||cleanTitle(t)):cleanTitle(t);
+  const extraZh={
+    'CDER Small Business and Industry Assistance (SBIA) Learn':'FDA CDER 中小企业与产业援助学习资源',
+    'CDER Small Business & Industry Assistance (SBIA)':'FDA CDER 中小企业与产业援助学习资源',
+    '5 biopharma stocks to watch in 2027':'2027 年值得关注的 5 家生物医药企业动向',
+    'GDUFA III Reauthorization':'GDUFA III 仿制药用户付费法案续授权',
+    'Multi-agency report emphasises need for sustained action on antimicrobial use to tackle resistance':'多机构联合报告强调持续加强抗微生物药物使用管理',
+    'Rare Disease Drug Approvals':'FDA 罕见病药物审批动态',
+    'Meeting highlights from the Committee for Medicinal Products for Human Use (CHMP) 7-10 December 2026':'EMA CHMP 2026 年 12 月 7–10 日会议要点',
+    'Meeting highlights from CHMP 7-10 December 2026':'EMA CHMP 2026 年 12 月 7–10 日会议要点',
+    'With a year or less of cash on hand, 3 biotechs cut staff in California, Massachusetts':'现金储备不足一年：3 家生物科技企业在美裁员',
+    'New report provides first EU-level analysis of antimicrobial sales and use in animals':'欧盟发布首份兽用抗微生物药物销售与使用分析报告',
+    'EMA welcomes publication of new EU pharmaceutical legislation':'EMA 欢迎欧盟新医药立法正式发布',
+    'EMA Management Board: highlights of December 2026 meeting':'EMA 管理委员会 2026 年 12 月会议要点',
+    'The FDA\'s notable approvals list records its decision for Awiqli on October 23.':'FDA 重要批准清单记录了 10 月 23 日对 Awiqli（周制剂胰岛素）的批准决定。',
+    'The October CHMP meeting included positive opinions for six medicines.':'EMA CHMP 10 月会议给出 6 项药品的积极推荐意见。',
+    'The FDA approval of asundexian opens a defined add-on role in secondary stroke prevention.':'FDA 批准 asundexian 为卒中二级预防开辟新的辅助治疗路径。',
+    'Asymchem says the EMA coordinated pre-approval inspection at its Tianjin 3 API plant ended with zero critical observations.':'凯莱英表示 EMA 协调的天津第三原料药工厂获批前检查零严重缺陷通过。'
+  };
+  const allZh={...zhMap,...extraZh};
+  const localizeTitle=t=>zh?(allZh[t]||allZh[cleanTitle(t)]||cleanTitle(t)):cleanTitle(t);
+  const localizeSummary=txt=>{if(!zh||!txt)return txt||'';const exact=allZh[txt.trim()];if(exact)return exact;if(/[\u4e00-\u9fff]/.test(txt))return txt;return '';};
 
   // Build normalized feed items from industry-news.json + editorial insights.
   const digestEditions=[];
@@ -305,7 +338,7 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
     const caps=relatedCaps(item,item.cat,zh);
     const displayTitle=localizeTitle(item.title);
     const searchKey=E(`${item.title} ${displayTitle} ${item.source} ${item.body} ${catLabel(item.cat,zh)} ${item.date}`.toLowerCase());
-    const card=`<article class="lt-nr-card" data-body="${E(item.body)}" data-cat="${E(item.cat)}" data-search="${searchKey}">${renderThumb(item)}<div class="lt-nr-card-body"><div class="lt-nr-card-meta"><span>${E(item.source)}</span><span aria-hidden="true">·</span><span class="lt-nr-cat">${E(catLabel(item.cat,zh))}</span><span aria-hidden="true">·</span><time datetime="${E(item.date)}">${T(zh,'Published ','原文发布 ')}${E(fmtDate(item.date,zh))}</time></div><h3><a href="${E(item.href)}">${E(displayTitle)}</a></h3><p class="lt-nr-exec">${E(item.summary||an.exec)}</p><p class="lt-nr-implication"><strong>${T(zh,'LentoTech Supply Chain Implication: ','兰途供应链研判：')}</strong>${E(an.impact)}</p><div class="lt-nr-caps"><span>${T(zh,'Related','相关能力')}</span>${caps.map(([lbl,u])=>`<a href="${E(u)}">${E(lbl)}</a>`).join('')}</div></div></article>`;
+    const card=`<article class="lt-nr-card" data-body="${E(item.body)}" data-cat="${E(item.cat)}" data-search="${searchKey}">${renderThumb(item)}<div class="lt-nr-card-body"><div class="lt-nr-card-meta"><span>${E(item.source)}</span><span aria-hidden="true">·</span><span class="lt-nr-cat">${E(catLabel(item.cat,zh))}</span><span aria-hidden="true">·</span><time datetime="${E(item.date)}">${T(zh,'Published ','原文发布 ')}${E(fmtDate(item.date,zh))}</time></div><h3><a href="${E(item.href)}">${E(displayTitle)}</a></h3><p class="lt-nr-exec">${E(localizeSummary(item.summary)||an.exec)}</p><p class="lt-nr-implication"><strong>${T(zh,'LentoTech Supply Chain Implication: ','兰途供应链研判：')}</strong>${E(an.impact)}</p><div class="lt-nr-caps"><span>${T(zh,'Related','相关能力')}</span>${caps.map(([lbl,u])=>`<a href="${E(u)}">${E(lbl)}</a>`).join('')}</div></div></article>`;
     return ((i+1)%4===0&&i<feed.length-1)?card+renderCtaBand(Math.floor((i+1)/4)):card;
   }).join('');
 
@@ -316,7 +349,7 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
     if(!byMonth.has(ym))byMonth.set(ym,[]);
     byMonth.get(ym).push(ed);
   }
-  const archiveHtml=[...byMonth.entries()].map(([ym,list],idx)=>`<details class="lt-nr-month"${idx===0?' open':''}><summary>${E(fmtMonth(ym,zh))}<span>${list.length} ${T(zh,'editions','期')}</span></summary><ul>${list.map(ed=>`<li><a href="${E(ed.slug)}">${E(localizeTitle(ed.headline))}</a><time datetime="${E(ed.date)}">${E(fmtDate(ed.date,zh))} · ${ed.count} ${T(zh,'items','条')}</time></li>`).join('')}</ul></details>`).join('');
+  const archiveHtml=[...byMonth.entries()].map(([ym,list],idx)=>`<details class="lt-nr-month"${idx===0?' open':''}><summary>${E(fmtMonth(ym,zh))}<span>${list.length} ${zh?'期':(list.length===1?'edition':'editions')}</span></summary><ul>${list.map(ed=>`<li><a href="${E(ed.slug)}">${E(localizeTitle(ed.headline))}</a><time datetime="${E(ed.date)}">${E(fmtDate(ed.date,zh))} · ${ed.count} ${zh?'条':(ed.count===1?'item':'items')}</time></li>`).join('')}</ul></details>`).join('');
 
   const pageTitle=T(zh,'Pharma Supply Chain, Regulatory & API Sourcing Intelligence | LentoTech','医药供应链、法规动态与原料药寻源情报 | 兰途科技 LentoTech');
   const pageDesc=T(zh,'Daily FDA, EMA and NMPA regulatory alerts, API manufacturing intelligence and CDMO selection guides with supply-chain analysis and sourcing support.','聚焦 FDA、EMA、NMPA 药品监管动态、原料药制造与 CDMO 选型指南，提供供应链影响分析、原厂合规资料核查与备选寻源支持。');
@@ -332,6 +365,11 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
             <span class="lt-nr-guide-badge">${T(zh,'Featured Procurement Guide · LT-QA-01','精选采购指南 · LT-QA-01')}</span>
             <h2>${T(zh,'A practical starting point for API manufacturing and CDMO selection','原料药制造与 CDMO 合作方评估实用起点')}</h2>
             <p>${T(zh,'Structured evaluation framework covering process fit, ICH Q7 quality systems, original COA / DMF / CEP dossier readiness and technology-transfer execution before commercial commitment.','系统梳理工艺匹配度、ICH Q7 质量体系、原厂批次 COA / DMF / CEP 资料范围与技术转移准备要点，降低单一场地与跨国合规风险。')}</p>
+            <ul class="lt-nr-guide-points">
+              <li>${T(zh,'Site & license verification','实体厂址与许可核验')}</li>
+              <li>${T(zh,'Original COA & MOA alignment','原厂 COA 与 MOA 对齐')}</li>
+              <li>${T(zh,'DMF / CEP & change control','DMF / CEP 与变更控制')}</li>
+            </ul>
             <div class="lt-nr-guide-actions">
               <button type="button" class="lt-nr-btn-light" data-open-checklist>${T(zh,'Download PDF Checklist','下载 PDF 核查清单')}</button>
               <a class="lt-nr-link-light" href="${E(guideHref)}">${T(zh,'Read full guide →','阅读完整指南 →')}</a>
@@ -348,6 +386,7 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
       </div>
     </section>
 
+    <div class="lt-nr-feed-zone">
     <div class="lt-nr-filterbar" role="region" aria-label="${E(T(zh,'News filter controls','新闻筛选栏'))}">
       <div class="lt-nr-filter-row">
         <div class="lt-nr-pill-group" data-filter-group="body">
@@ -413,6 +452,7 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
           </div>
         </section>
       </aside>
+    </div>
     </div>
 
     <section class="lt-nr-archive" id="previous-editions" aria-labelledby="lt-nr-arch-title">

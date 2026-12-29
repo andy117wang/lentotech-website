@@ -40,6 +40,8 @@ function bodyTag(s){
 }
 function categoryOf(s){
   const rt=s.resourceType||'';
+  if(s.documentDate)return 'approvals';
+  if(/anitocabtagene autoleucel|CAR[- ]T\b/i.test(s.title))return 'biologics';
   if(rt==='regulatory-training')return 'training';
   if(rt==='biologics-nda')return 'biologics';
   const txt=`${s.title||''} ${s.summary||''}`;
@@ -58,6 +60,7 @@ const catLabel=(cat,zh)=>({
 }[cat]||T(zh,'API & Intermediates','原料药与中间体'));
 
 function dateMetaLabel(item,zh){
+  if(item.documentDate)return T(zh,'Letter ','文书日期 ')+fmtDate(item.documentDate,zh)+T(zh,' · Collected ',' · 简报收录 ')+fmtDate(item.editionDate,zh);
   if(item.publishedAtLabel||item.publishedAtLabelZh)return T(zh,'Published '+item.publishedAtLabel,'原文发布 '+(item.publishedAtLabelZh||item.publishedAtLabel));
   if(item.eventDate)return T(zh,`Event ${fmtDate(item.eventDate,false)}${item.collectedAt?' · Collected '+fmtDate(item.collectedAt,false):''}`,`活动日期 ${fmtDate(item.eventDate,true)}${item.collectedAt?' · 收录 '+fmtDate(item.collectedAt,true):''}`);
   if(item.resourceType==='regulatory-training'&&!item.date)return T(zh,`Evergreen resource${item.collectedAt?' · Collected '+fmtDate(item.collectedAt,false):''}`,`常设资料库${item.collectedAt?' · 收录 '+fmtDate(item.collectedAt,true):''}`);
@@ -67,6 +70,14 @@ function dateMetaLabel(item,zh){
 
 function editorialAnalysis(s,cat,zh){
   const txt=`${s.title||''} ${s.summary||''}`.toLowerCase();
+  if(s.documentDate)return {
+    exec:T(zh,'The two FDA letters concern one case at the Lianyungang site (FEI 3007373503). The December 2026 closeout follows the July 2024 warning letter.','两份 FDA 文书涉及同一连云港场地（FEI 3007373503）。2026 年 12 月的关闭函对应 2024 年 7 月的警告信。'),
+    impact:T(zh,'Confirm the actual manufacturing site and the current inspection record. The closeout does not certify other sites.','核对实际生产地址和最新检查记录。该关闭函不涵盖企业其他场地。')
+  };
+  if(/anitocabtagene autoleucel/.test(txt))return {
+    exec:T(zh,'Zenddmya is a BCMA-directed autologous CAR T-cell therapy. FDA granted accelerated approval on December 21, 2026.','Zenddmya 是靶向 BCMA 的自体 CAR-T 细胞疗法。FDA 于 2026 年 12 月 21 日给予加速批准。'),
+    impact:T(zh,'Review the biologics license (BLA), chain of identity, chain of custody and site-specific handling records.','核对生物制品许可申请（BLA）批准范围、患者身份追溯、交接记录和具体场地的储运要求。')
+  };
   if(/gsk halts|5 adc trials/.test(txt))return {
     exec:T(zh,'GSK paused enrollment across five ADC studies during a safety review, highlighting heightened scrutiny on payload-linker programs.','GSK 在安全性审查期间暂停 5 项 ADC 临床入组，凸显监管层对高活性偶联药物项目的审慎态度。'),
     impact:T(zh,'Separate high-potency payload OEB-5 sourcing from standard API vendors and audit containment qualification records early.','ADC/高活性项目需将 OEB-5 毒素与普通原料药供应商隔离评估，提前核查密闭防护验证记录。')
@@ -154,6 +165,8 @@ function editorialAnalysis(s,cat,zh){
 }
 
 function relatedCaps(s,cat,zh){
+  if(/anitocabtagene autoleucel/i.test(s.title))return [[T(zh,'FDA · Zenddmya ↗','FDA · 细胞治疗产品档案 ↗'),'https://www.fda.gov/vaccines-blood-biologics/zenddmya']];
+  if(s.documentDate)return [[T(zh,'FDA letter ↗','FDA 原函 ↗'),s.url]];
   const txt=`${s.title||''} ${s.summary||''}`.toLowerCase();
   const out=[];
   if(/ferment|antibiotic|polyene|antifungal|antimicrobial|macrolide/.test(txt))out.push([T(zh,'Fermentation APIs','发酵原料药'),L(zh,'/sourcing/fermentation-apis/')]);
@@ -284,7 +297,7 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={},home=fal
     'The FDA approval of asundexian opens a defined add-on role in secondary stroke prevention.':'FDA 批准 asundexian 为卒中二级预防开辟新的辅助治疗路径。',
     'Asymchem says the EMA coordinated pre-approval inspection at its Tianjin 3 API plant ended with zero critical observations.':'凯莱英表示 EMA 协调的天津第三原料药工厂获批前检查零严重缺陷通过。'
   };
-  const allZh={...zhMap,...extraZh,'FDA correspondence with Jiangsu Hengrui · December 2026':'FDA 与江苏恒瑞医药的监管往来（2026 年 12 月）','Jiangsu Hengrui · FDA warning letter of July 2024':'江苏恒瑞医药 · FDA 2024 年 7 月警告信'};
+  const allZh={...zhMap,...extraZh};
   const localizeTitle=t=>zh?(allZh[t]||allZh[cleanTitle(t)]||cleanTitle(t)):cleanTitle(t);
   const localizeSummary=txt=>{if(!zh||!txt)return txt||'';const exact=allZh[txt.trim()];if(exact)return exact;if(/[\u4e00-\u9fff]/.test(txt))return txt;return '';};
 
@@ -293,8 +306,9 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={},home=fal
   const feedItems=[];
   const seenUrls=new Set();
   for(const ed of archive||[]){
-    const kept=(ed.stories||[]).filter(v=>!unsafeRetail.test(v.title)&&(relevantRx.test(`${v.title} ${v.summary||''}`)||v.url?.startsWith('https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/'))).map(v=>({...v,title:v.url?.endsWith('679790-12152026')?'FDA correspondence with Jiangsu Hengrui · December 2026':v.url?.endsWith('679790-07112024')?'Jiangsu Hengrui · FDA warning letter of July 2024':cleanTitle(v.title)}));
+    const kept=(ed.stories||[]).filter(v=>!unsafeRetail.test(v.title)&&(relevantRx.test(`${v.title} ${v.summary||''}`)||v.url?.startsWith('https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/'))).map(v=>({...v,title:cleanTitle(v.title)}));
     if(!kept.length)continue;
+    for(const s of kept)if(s.titleZh)allZh[s.title]=s.titleZh;
     digestEditions.push({date:ed.date,publishedAt:ed.publishedAt||ed.date,modifiedAt:ed.modifiedAt||ed.publishedAt||ed.date,headline:kept[0].title,count:kept.length,slug:'/news-industry-brief-'+ed.date});
     for(const s of kept){
       if(s.url&&seenUrls.has(s.url))continue;
@@ -305,7 +319,8 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={},home=fal
         source:s.source||'Industry',
         body:bodyTag(s),
         cat:categoryOf(s),
-        date:s.date||'',
+        date:s.documentDate||s.date||'',
+        documentDate:s.documentDate,
         eventDate:s.eventDate||'',
         collectedAt:s.collectedAt||'',
         publishedAtLabel:s.publishedAtLabel||'',

@@ -59,7 +59,7 @@ function localizeChineseMetadata(html,path,origin) {
 }
 
 // A final publishing pass keeps the managed source records and compatibility routes intact.
-export async function upgrade({root,dist,activeProducts,publicFocus,focusIdentity,materialCN,semanticPath,scopeIndex,sourcingIndex,esc}){
+export async function upgrade({root,dist,newsArchive=[],activeProducts,publicFocus,focusIdentity,materialCN,semanticPath,scopeIndex,sourcingIndex,esc}){
  const molecules=JSON.parse(await readFile(join(root,'molecule-index.json'),'utf8'));
  const logoBytes=await readFile(join(root,'brand-lockup.png'));
  const logoLightBytes=await readFile(join(root,'brand-lockup-light.png'));
@@ -202,7 +202,7 @@ export async function upgrade({root,dist,activeProducts,publicFocus,focusIdentit
    if(newsSrc)html=html.replace(/<script\b([^>]*?)\bsrc="(?:\/)?newsroom\.js(?:\?[^"]*)?"([^>]*)><\/script>/gi,'<script$1src="'+newsSrc+'"$2></script>');
    return html;
  };
- let newsArchive=[],contentNews=[];try{newsArchive=JSON.parse(await readFile(join(root,'industry-news.json'),'utf8'))}catch{}try{contentNews=JSON.parse(await readFile(join(root,'content.json'),'utf8')).news||[]}catch{}
+ let contentNews=[];try{contentNews=JSON.parse(await readFile(join(root,'content.json'),'utf8')).news||[]}catch{}
  let chatTag='<script defer src="/assistant/chat-widget.js"></script>';try{const chatBytes=await readFile(join(root,'assistant','chat-widget.js'));const chatFile='assets/js/chat-widget-'+createHash('sha256').update(chatBytes).digest('hex').slice(0,12)+'.js';await put(chatFile,chatBytes);chatTag='<script defer src="/'+chatFile+'"></script>';}catch{}
  // Match the stylesheet URL to its bytes so returning buyers cannot mix two deployments.
  const styles=fontCss+'\n'+flagshipCss;
@@ -252,6 +252,7 @@ export async function upgrade({root,dist,activeProducts,publicFocus,focusIdentit
     if(path.endsWith('/about'))h=h.replace('</main>','<section class="wrap division">'+visit+role+'</section></main>');
     else h=h.replace(/<a [^>]*href="[^"]*contact\?topic=[^"]*"[^>]*>[^<]+<\/a>/,visit).replace('</main>','<div class="wrap">'+role+'</div></main>');
   }
+  if(path.startsWith('/zh/'))h=h.replaceAll('alt="2D reference structure: ','alt="二维参考结构：').replaceAll(' (reference component)"','（参考组分）"');
   h=await bundle(h);await put(file,h)}
  for(const prefix of ['', '/zh'])for(const [from,to] of [['cdmo','services'],['intelligence','news'],['manufacturing-network','sourcing/cdmo/manufacturing-network/'],['supplier-qualification','supplier-partners'],['guides','insights/'],['privacy-policy','privacy'],['terms-of-use','terms']]){
    redirect.set(prefix+'/'+from,prefix+'/'+to);

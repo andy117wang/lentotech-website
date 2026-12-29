@@ -65,6 +65,25 @@ const industrySources={
 };
 let digestArchive=[];
 try{digestArchive=JSON.parse(await readFile(join(root,'industry-news.json'),'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}
+// One editorial record feeds the daily page, news indexes, home and discovery files.
+const hengruiRoot='https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/jiangsu-hengrui-pharmaceuticals-co-ltd-679790-';
+const linkedLetters=new Map([
+  [hengruiRoot+'12152026',['2026-12-15','FDA closes the 2024 warning letter for Jiangsu Hengrui’s Lianyungang site','FDA 关闭江苏恒瑞连云港场地 2024 年警告信']],
+  [hengruiRoot+'07112024',['2024-07-11','Jiangsu Hengrui · original FDA warning letter 320-24-51','江苏恒瑞 · 原警告信 320-24-51（2024 年）']]
+]);
+for(const edition of digestArchive){
+  for(const story of edition.stories||[]){
+    const letter=linkedLetters.get(story.url);
+    if(!letter)continue;
+    const [documentDate,title,titleZh]=letter;
+    Object.assign(story,{title,titleZh,documentDate,collectedAt:edition.date});
+  }
+  const pair=(edition.stories||[]).filter(s=>linkedLetters.has(s.url));
+  if(pair.length===2&&pair[0].url!==pair[1].url){
+    edition.headline=linkedLetters.get(hengruiRoot+'12152026')[1];
+    edition.intro='One FDA case, two documents · MARCS-CMS 679790, FEI 3007373503. The December 2026 closeout addresses the July 2024 warning letter. FDA evaluated the corrective actions and retains oversight. The finding is specific to this site and does not certify other facilities.';
+  }
+}
 const digestItems=digestArchive.map(({date,stories,headline,intro,buyerNote,publishedAt,modifiedAt})=>{
   const sources=[...new Set(stories.map(item=>item.source))];
   const title=headline || stories[0]?.title || 'Daily pharma news';
@@ -80,14 +99,13 @@ function newsTime(date){
 const digestMarkup=stories=>[...new Set(stories.map(item=>item.source))].map(name=>{
   const items=stories.filter(item=>item.source===name);
   return `<section class="digest-source" aria-label="${esc(name)}"><h2>${esc(name)}${['PR Newswire','GlobeNewswire'].includes(name)?' <small>Company announcements</small>':''}</h2><ul>${items.map(item=>
-    `<li id="${storyId(item)}"><a class="source-date" href="#${storyId(item)}" aria-label="Link to ${esc(item.title)}">${item.eventDate?'Event '+newsTime(item.eventDate):item.publishedAtLabel?esc(item.publishedAtLabel):item.date?newsTime(item.date):(item.collectedAt?'Collected '+newsTime(item.collectedAt):'')}</a><div>
+    `<li id="${storyId(item)}"><a class="source-date" href="#${storyId(item)}" aria-label="Link to ${esc(item.title)}">${item.documentDate?'Letter '+newsTime(item.documentDate)+' · Collected '+newsTime(item.collectedAt):item.eventDate?'Event '+newsTime(item.eventDate):item.publishedAtLabel?esc(item.publishedAtLabel):item.date?newsTime(item.date):(item.collectedAt?'Collected '+newsTime(item.collectedAt):'')}</a><div>
       <a href="${esc(url(item.url))}" rel="noopener noreferrer">${esc(item.title)}</a>
       ${item.summary ? `<p>${esc(item.summary)}</p>` : ''}${newsPicture(item)}
     </div></li>`
   ).join('')}</ul></section>`;
 }).join('');
 for(const n of digestItems){
-  if(n.date==='2026-12-30'&&n.stories?.some(s=>s.url?.endsWith('679790-12152026')))n.title='FDA correspondence with Jiangsu Hengrui · 2024 and 2026 records';
   if(n.date==='2026-12-29'&&n.stories?.some(s=>s.url?.endsWith('/warning-letters/tramotabs-wwwtramotabscom-741633-12112026')))n.title='FDA warning letter to Tramotabs and other regulatory updates';
 }
 const newsItems=[...(content.news||[]),...digestItems].filter(x=>x.title).sort((a,b)=>(b.pinned==='yes')-(a.pinned==='yes')||String(b.date||'').localeCompare(String(a.date||'')));
@@ -95,7 +113,7 @@ const unsafeRetail=/dose4cure|vietnamus\.store|communitymedstore|usapainreliefst
 const relevantManufacturing=/\b(?:api|apis|cdmo|cmo|gmp|cgmp|dmf|cep|cmc|manufactur\w*|ferment\w*|purification|supply chain|supply-chain|quality control|quality assurance|site inspection|drug shortages?|drug substance|drug product|active pharmaceutical|regulatory guidance|framework|process validation|process development|containment|technology transfer|user fee amendments|formulation|molecular glue partnership|drug application|PDUFA|GDUFA|CHMP|CDER|pharmaceutical legislation|rare disease drug|antimicrobial|biopharma|biotechs|Phase 3|ADC trials|investment trends|rebounding markets)\b|原料药|制剂|发酵|生产|供应链|质量|药品监管/i;
 const cleanHeadline=t=>String(t||'').replace(/\s+-\s+\d{5,8}\s+-\s+\d{1,2}\/\d{1,2}\/\d{4}\s*$/,'').replace(/https?:\/\/[^\s]+/g,'').replace(/\s{2,}/g,' ').trim();
 const editorialNews=newsItems.map(n=>{
-if(!n.stories)return unsafeRetail.test(n.title)?null:n;const stories=n.stories.filter(v=>!unsafeRetail.test(v.title)&&(relevantManufacturing.test([v.title,v.summary].filter(Boolean).join(' '))||v.url?.startsWith('https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/'))).map(v=>({...v,title:v.url?.endsWith('679790-12152026')?'FDA correspondence with Jiangsu Hengrui · December 2026':v.url?.endsWith('679790-07112024')?'Jiangsu Hengrui · FDA warning letter of July 2024':cleanHeadline(v.title)}));if(!stories.length)return null;return {...n,stories,title:stories.length===n.stories.length&&!unsafeRetail.test(n.title)?cleanHeadline(n.title):stories[0].title};}).filter(Boolean);
+if(!n.stories)return unsafeRetail.test(n.title)?null:n;const stories=n.stories.filter(v=>!unsafeRetail.test(v.title)&&(relevantManufacturing.test([v.title,v.summary].filter(Boolean).join(' '))||v.url?.startsWith('https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/'))).map(v=>({...v,title:cleanHeadline(v.title)}));if(!stories.length)return null;return {...n,stories,title:stories.length===n.stories.length&&!unsafeRetail.test(n.title)?cleanHeadline(n.title):stories[0].title};}).filter(Boolean);
 const sourcingIndex=activeProducts.map(x=>({name:String(x.name||''),cas:String(x.cas||''),alias:String(x.alias||''),formula:String(x.formula||x.molecularFormula||''),category:x.developmentStage==='R&D'?'Research':String(x.category||'Other'),path:semanticPath(x),inquiry:(x.developmentStage==='R&D'?'/contact?topic=CDMO+project&source=phase3-pipeline&cas='+encodeURIComponent(x.cas)+'&product=':'/contact?product=')+encodeURIComponent(x.name)+(x.tradeCode?'&trade_code='+encodeURIComponent(x.tradeCode):''),specification:!!String(x.specification||'').trim(),documentation:!!String(x.documentation||'').trim()}));
 const sourcingJSON=JSON.stringify(sourcingIndex).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
 const newsPath=x=>'news-'+String(x.id||createHash('sha256').update(x.title).digest('hex').slice(0,16)).replace(/[^a-z0-9-]/gi,'').toLowerCase()+'.html';
@@ -230,6 +248,8 @@ function nextReading(item){
 }
 function briefContext(item){
   if(!item.stories) return '';
+  if(item.stories.some(s=>s.documentDate))return '<p class="source-guide">The letter dates and briefing collection date are displayed separately. <a href="/news">All briefings</a></p>';
+  if(item.stories.some(s=>/anitocabtagene autoleucel/i.test(s.title)))return '<aside class="buyer-note"><h2>Cell therapy · Zenddmya</h2><p>The FDA approval concerns a BCMA-directed autologous CAR T-cell product. Review the biologics license, patient-specific chain of identity and custody, and site-specific handling requirements.</p><a href="https://www.fda.gov/vaccines-blood-biologics/zenddmya">FDA product record and approval letter ↗</a></aside>';
   const note=item.buyerNote ? `<aside class="buyer-note"><h2>For API sourcing teams</h2>
     <p>${esc(item.buyerNote)}</p>
     <a href="/api-second-source">API supplier assessment checklist</a></aside>` : '';
@@ -529,7 +549,7 @@ const latestIndex=latestEdition ? `## Latest daily pharma news
 
 Dates below refer to the sources. Newswire announcements represent company statements.
 
-${latestEdition.stories.map(s=>`- [${mdText(s.title)}](${canonical(newsPath(latestEdition))}#${storyId(s)}) · ${mdText(s.source)} · ${mdText(s.date)}`).join('\n')}
+${latestEdition.stories.map(s=>`- [${mdText(s.title)}](${canonical(newsPath(latestEdition))}#${storyId(s)}) · ${mdText(s.source)} · ${mdText(s.documentDate||s.date)}`).join('\n')}
 
 ` : '';
 await writeFile(join(dist,'llms.txt'),intro+'\n\n## Pharmaceutical sourcing specialties\n\n- [Specialty overview]('+origin+'/sourcing/): Professional sourcing and CDMO categories. · [中文]('+origin+'/sourcing/zh/)\n'+specialtyGEO+'\n\n## Expanded material enquiry scope\n\n'+coverageGEO+'\n\n## Specialized CDMO services\n\n'+serviceGEO+'\n\n## Priority fermentation material profiles\n\n'+publicFocus.map(p=>'- ['+p[0]+']('+origin+'/material-'+p[1]+'): '+p[2]+' · CAS '+focusIdentity[p[1]][0]+'. '+p[3]+' · ['+materialCN[p[1]][0]+']('+origin+cnPath(p[1])+')').join('\n')+'\n\n'+latestIndex+'## Published product profiles\n\n'+productIndex+'\n\n## Published news and insights\n\n'+newsIndex+'\n\n## Discovery\n\n- [XML sitemap]('+origin+'/sitemap.xml): Current public canonical page URLs.\n');
@@ -592,4 +612,4 @@ const spotlightServices=[...specialtyIndex.map(x=>({name:x.name,zh:x.zh,cas:'',a
 await writeFile(join(dist,'public-search.json'),JSON.stringify([...spotlightRecords,...spotlightServices]));
 
 // Optional in isolated historical test fixtures; real production checkout always supplies this module.
-try { await readFile(join(root,"swiss-upgrade.mjs")); const {upgrade}=await import("./swiss-upgrade.mjs"); await upgrade({root,dist,activeProducts,publicFocus,focusIdentity,materialCN,semanticPath,scopeIndex,sourcingIndex,esc}); } catch (e) { if(e.code!=="ENOENT"||!String(e.path||"").endsWith("swiss-upgrade.mjs"))throw e; }
+try { await readFile(join(root,"swiss-upgrade.mjs")); const {upgrade}=await import("./swiss-upgrade.mjs"); await upgrade({root,dist,newsArchive:digestArchive,activeProducts,publicFocus,focusIdentity,materialCN,semanticPath,scopeIndex,sourcingIndex,esc}); } catch (e) { if(e.code!=="ENOENT"||!String(e.path||"").endsWith("swiss-upgrade.mjs"))throw e; }

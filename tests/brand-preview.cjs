@@ -96,6 +96,55 @@ module.exports = async function brandPreview(browser, fileFor, variant = 'B') {
     assert.equal(await page.locator('h1').count(),1);
     assert.equal(await page.locator('.doc-stack a[href="/china-supply-network-'+lang+'.svg"]').count(),1);
     await page.screenshot({path:path.join(dir,key+'-about.jpg'),quality:88,animations:'disabled',fullPage:true});
+    if (variant === 'B') {
+      const routes=['news','products','services','quality/','contact','sourcing/fermentation-apis/','products/nystatin','insights/'];
+      const screens={};
+      for (const route of routes) {
+        await page.goto(base+route);
+        await page.evaluate(()=>document.fonts.ready);
+        if (['services','quality/'].includes(route)) await page.locator('.about-view img').evaluate(img=>img.decode());
+        const metrics=await page.evaluate(()=>{
+          const headings=document.querySelectorAll('main h1');
+          const heading=headings[0];
+          return {overflow:document.documentElement.scrollWidth-innerWidth,h1:headings.length,
+            top:Math.round(heading.getBoundingClientRect().top-document.querySelector('.editorial-header').getBoundingClientRect().bottom),
+            height:Math.round(heading.getBoundingClientRect().height)};
+        });
+        screens[route]=metrics;
+        if (metrics.overflow>1 || metrics.h1!==1 || metrics.top<0) errors.push(key+' '+route+JSON.stringify(metrics));
+        await page.screenshot({path:path.join(dir,key+'-'+route.replaceAll('/','_')+'.jpg'),quality:86,animations:'disabled'});
+        if (route==='news') {
+          assert.equal(await page.locator('.nr-lead:visible').count(),1);
+          assert.equal(await page.locator('.nr-analysis[open],.nr-tools details[open],img[src*="news-placeholder"]').count(),0);
+          const visible=page.locator('.lt-nr-card:visible');
+          assert.equal(await visible.count(),5);
+          if (width===390 || width===1440) {
+            await page.locator('#nr-more').click();
+            assert.equal(await visible.count(),11);
+            await visible.first().locator('summary').click();
+            assert.ok(await visible.first().locator('.nr-analysis p').first().isVisible());
+            await page.locator('#lt-nr-search').fill('zzz-no-result');
+            assert.ok(await page.locator('#lt-nr-empty').isVisible());
+            await page.locator('#lt-nr-reset').click();
+            await page.locator('.nr-tools summary').click();
+            await page.locator('[data-filter-body="FDA"]').click();
+            assert.ok(await visible.count()>0);
+            assert.equal(await page.locator('.lt-nr-card:visible:not([data-body="FDA"])').count(),0);
+            await page.reload();
+            assert.equal(await page.locator('[data-filter-body="FDA"]').getAttribute('aria-pressed'),'true');
+            await page.locator('#lt-nr-reset').click();
+            await page.locator('a[href="#buyer-guide"]').click();
+            await page.locator('[data-open-checklist]').click();
+            assert.ok(await page.locator('#lt-checklist-dialog').isVisible());
+            assert.equal(await page.locator('#lt-checklist-dialog a[download]').getAttribute('href'),pdf);
+            await page.keyboard.press('Escape');
+            assert.equal(await page.locator('#lt-checklist-dialog').isVisible(),false);
+          }
+        }
+      }
+      rows.at(-1).screens=screens;
+      console.log('Layouts',key,JSON.stringify(screens));
+    }
   }
   fs.writeFileSync(dir+'/metrics.json',JSON.stringify(rows,null,2));
   if (variant==='B') {
@@ -120,5 +169,5 @@ module.exports = async function brandPreview(browser, fileFor, variant = 'B') {
   }
   await page.close();
   assert.deepEqual(errors,[]);
-  console.log('PASS',variant,'96 section captures, 12 bilingual layouts, checklist and font checks');
+  console.log('PASS',variant,fs.readdirSync(dir).filter(x=>x.endsWith('.jpg')).length,'section captures, 12 bilingual layouts, checklist and font checks');
 };

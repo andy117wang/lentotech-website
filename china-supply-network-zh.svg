@@ -34,53 +34,53 @@
   <!-- Left Anchor: Shanghai Operations & QA Desk -->
   <g transform="translate(88, 224)">
     <rect width="400" height="496" rx="16" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.12" stroke-width="1.5"/>
-    <text x="40" y="58" font-family="'SF Mono','PingFang SC','Noto Sans SC',sans-serif" font-size="15" font-weight="600" fill="#6e6e73" letter-spacing="0.06em">单一责任对接窗口 · GMT+8</text>
+    <text x="40" y="58" font-family="'SF Mono','PingFang SC','Noto Sans SC',sans-serif" font-size="17" font-weight="600" fill="#6e6e73" letter-spacing="0.06em">单一责任对接窗口 · GMT+8</text>
     <text x="40" y="116" font-family="-apple-system,'PingFang SC','Noto Sans SC',sans-serif" font-size="42" font-weight="600" fill="#1d1d1f">上海运营中心</text>
     <text x="40" y="156" font-family="-apple-system,'PingFang SC','Noto Sans SC',sans-serif" font-size="21" font-weight="400" fill="#6e6e73">技术寻源与质量法规专席</text>
 
     <line x1="40" y1="192" x2="360" y2="192" stroke="#1d1d1f" stroke-opacity="0.1" stroke-width="1.2"/>
 
-    <text x="40" y="238" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#86868b">01</text>
+    <text x="40" y="238" font-family="'SF Mono',ui-monospace,monospace" font-size="16" font-weight="600" fill="#86868b">01</text>
     <text x="82" y="238" font-family="-apple-system,'PingFang SC','Noto Sans SC',sans-serif" font-size="20" font-weight="500" fill="#1d1d1f">24 小时内技术需求初评</text>
     <line x1="40" y1="266" x2="360" y2="266" stroke="#1d1d1f" stroke-opacity="0.08"/>
 
-    <text x="40" y="312" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#86868b">02</text>
+    <text x="40" y="312" font-family="'SF Mono',ui-monospace,monospace" font-size="16" font-weight="600" fill="#86868b">02</text>
     <text x="82" y="312" font-family="-apple-system,'PingFang SC','Noto Sans SC',sans-serif" font-size="20" font-weight="500" fill="#1d1d1f">双向 NDA 原厂主体披露</text>
     <line x1="40" y1="340" x2="360" y2="340" stroke="#1d1d1f" stroke-opacity="0.08"/>
 
-    <text x="40" y="386" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#86868b">03</text>
+    <text x="40" y="386" font-family="'SF Mono',ui-monospace,monospace" font-size="16" font-weight="600" fill="#86868b">03</text>
     <text x="82" y="386" font-family="-apple-system,'PingFang SC','Noto Sans SC',sans-serif" font-size="20" font-weight="500" fill="#1d1d1f">原厂批次 COA 与 DMF 对齐</text>
     <line x1="40" y1="414" x2="360" y2="414" stroke="#1d1d1f" stroke-opacity="0.08"/>
 
-    <text x="40" y="458" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#86868b">04</text>
+    <text x="40" y="458" font-family="'SF Mono',ui-monospace,monospace" font-size="16" font-weight="600" fill="#86868b">04</text>
     <text x="82" y="458" font-family="-apple-system,'PingFang SC','Noto Sans SC',sans-serif" font-size="20" font-weight="500" fill="#1d1d1f">样品验证与商业交付协同</text>
   </g>
 
   <!-- Right 4 GMP Manufacturing Clusters -->
   <g transform="translate(680, 178)">
     <rect width="632" height="128" rx="14" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.1" stroke-width="1.5"/>
-    <text x="34" y="44" font-family="'SF Mono','PingFang SC','Noto Sans SC',sans-serif" font-size="15" font-weight="600" fill="#6e6e73">01 · 浙江产业带（台州 · 绍兴）</text>
+    <text x="34" y="44" font-family="'SF Mono','PingFang SC','Noto Sans SC',sans-serif" font-size="17" font-weight="600" fill="#6e6e73">01 · 浙江产业带（台州 · 绍兴）</text>
     <text x="34" y="80" font-family="-apple-system,'PingFang SC','Noto Sans SC',sans-serif" font-size="25" font-weight="600" fill="#1d1d1f">特色原料药与手性关键中间体</text>
     <text x="34" y="108" font-family="-apple-system,'PingFang SC','Noto Sans SC',sans-serif" font-size="17" fill="#6e6e73">多步化学合成 · 出口型 cGMP 规范基地</text>
   </g>
 
   <g transform="translate(680, 331)">
     <rect width="632" height="128" rx="14" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.1" stroke-width="1.5"/>
-    <text x="34" y="44" font-family="'SF Mono','PingFang SC','Noto Sans SC',sans-serif" font-size="15" font-weight="600" fill="#6e6e73">02 · 江苏与长三角产业带</text>
+    <text x="34" y="44" font-family="'SF Mono','PingFang SC','Noto Sans SC',sans-serif" font-size="17" font-weight="600" fill="#6e6e73">02 · 江苏与长三角产业带</text>
     <text x="34" y="80" font-family="-apple-system,'PingFang SC','Noto Sans SC',sans-serif" font-size="25" font-weight="600" fill="#1d1d1f">CDMO 工艺放大、微粉化吸入与制剂</text>
     <text x="34" y="108" font-family="-apple-system,'PingFang SC','Noto Sans SC',sans-serif" font-size="17" fill="#6e6e73">技术转移 · 粒径与晶型控制 · 口服与无菌制剂线</text>
   </g>
 
   <g transform="translate(680, 484)">
     <rect width="632" height="128" rx="14" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.1" stroke-width="1.5"/>
-    <text x="34" y="44" font-family="'SF Mono','PingFang SC','Noto Sans SC',sans-serif" font-size="15" font-weight="600" fill="#6e6e73">03 · 山东 · 内蒙古 · 河北产业带</text>
+    <text x="34" y="44" font-family="'SF Mono','PingFang SC','Noto Sans SC',sans-serif" font-size="17" font-weight="600" fill="#6e6e73">03 · 山东 · 内蒙古 · 河北产业带</text>
     <text x="34" y="80" font-family="-apple-system,'PingFang SC','Noto Sans SC',sans-serif" font-size="25" font-weight="600" fill="#1d1d1f">规模化微生物发酵与半合成基地</text>
     <text x="34" y="108" font-family="-apple-system,'PingFang SC','Noto Sans SC',sans-serif" font-size="17" fill="#6e6e73">多烯类 · 棘白菌素 · 利福霉素 · 月均 100 吨参考产能</text>
   </g>
 
   <g transform="translate(680, 638)">
     <rect width="632" height="128" rx="14" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.1" stroke-width="1.5"/>
-    <text x="34" y="44" font-family="'SF Mono','PingFang SC','Noto Sans SC',sans-serif" font-size="15" font-weight="600" fill="#6e6e73">04 · 四川与西南产业带</text>
+    <text x="34" y="44" font-family="'SF Mono','PingFang SC','Noto Sans SC',sans-serif" font-size="17" font-weight="600" fill="#6e6e73">04 · 四川与西南产业带</text>
     <text x="34" y="80" font-family="-apple-system,'PingFang SC','Noto Sans SC',sans-serif" font-size="25" font-weight="600" fill="#1d1d1f">头孢母核、侧链与无菌原料药</text>
     <text x="34" y="108" font-family="-apple-system,'PingFang SC','Noto Sans SC',sans-serif" font-size="17" fill="#6e6e73">7-ACA · 7-ADCA · 6-APA · β-内酰胺专用隔离产线</text>
   </g>

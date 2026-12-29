@@ -51,22 +51,85 @@ function placeholderFor(s){
   return '/news-placeholder-lab.svg';
 }
 function categoryOf(s){
+  const rt=s.resourceType||'';
+  if(rt==='regulatory-training')return 'training';
+  if(rt==='biologics-nda')return 'biologics';
   const txt=`${s.title||''} ${s.summary||''}`;
-  if(/\b(approv|nda|bla|chmp|inspection|pre-approval|reject|safety|halts|recall|pdufa|gdufa|framework|legislation|untitled|compliance|warning|rare disease|meeting|sbia)\b/i.test(txt))return 'approvals';
+  if(/\b(bispecific|monoclonal|fusion protein|antibody|adc trial)\b/i.test(txt))return 'biologics';
+  if(/\b(sbia|learning resource|training|webinar|formal meetings under pdufa)\b/i.test(txt))return 'training';
+  if(/\b(approv|nda|bla|chmp|inspection|pre-approval|reject|safety|halts|recall|pdufa|gdufa|framework|legislation|untitled|compliance|warning|rare disease|meeting)\b/i.test(txt))return 'approvals';
   if(/\b(cdmo|cmo|manufactur|plant|site|facility|layoff|cuts|scale-up|transfer|purification|biotech|m&a|investment|partnership|molecular glue|rebounding)\b/i.test(txt))return 'cdmo';
   return 'api';
 }
 const catLabel=(cat,zh)=>({
   approvals:T(zh,'Approvals & Inspections','审批与检查'),
+  biologics:T(zh,'Biologics & NDA Filings','生物药与注册受理'),
+  training:T(zh,'Regulatory Training & Resources','监管培训与资料'),
   cdmo:T(zh,'CDMO & Manufacturing','CDMO 与制造'),
   api:T(zh,'API & Intermediates','原料药与中间体')
 }[cat]||T(zh,'API & Intermediates','原料药与中间体'));
 
+function dateMetaLabel(item,zh){
+  if(item.publishedAtLabel||item.publishedAtLabelZh)return T(zh,'Published '+item.publishedAtLabel,'原文发布 '+(item.publishedAtLabelZh||item.publishedAtLabel));
+  if(item.eventDate)return T(zh,`Event ${fmtDate(item.eventDate,false)}${item.collectedAt?' · Collected '+fmtDate(item.collectedAt,false):''}`,`活动日期 ${fmtDate(item.eventDate,true)}${item.collectedAt?' · 收录 '+fmtDate(item.collectedAt,true):''}`);
+  if(item.resourceType==='regulatory-training'&&!item.date)return T(zh,`Evergreen resource${item.collectedAt?' · Collected '+fmtDate(item.collectedAt,false):''}`,`常设资料库${item.collectedAt?' · 收录 '+fmtDate(item.collectedAt,true):''}`);
+  if(item.date)return T(zh,`Published ${fmtDate(item.date,false)}`,`原文发布 ${fmtDate(item.date,true)}`);
+  return T(zh,`Collected ${fmtDate(item.collectedAt||item.editionDate,false)}`,`收录 ${fmtDate(item.collectedAt||item.editionDate,true)}`);
+}
+
 function editorialAnalysis(s,cat,zh){
   const txt=`${s.title||''} ${s.summary||''}`.toLowerCase();
+  if(/gsk halts|5 adc trials/.test(txt))return {
+    exec:T(zh,'GSK paused enrollment across five ADC studies during a safety review, highlighting heightened scrutiny on payload-linker programs.','GSK 在安全性审查期间暂停 5 项 ADC 临床入组，凸显监管层对高活性偶联药物项目的审慎态度。'),
+    impact:T(zh,'Separate high-potency payload OEB-5 sourcing from standard API vendors and audit containment qualification records early.','ADC/高活性项目需将 OEB-5 毒素与普通原料药供应商隔离评估，提前核查密闭防护验证记录。')
+  };
+  if(/19 biotechs closed/.test(txt))return {
+    exec:T(zh,'Even amid broader market recovery, 19 biotechs wound down operations in 2026, underscoring persistent sponsor financing pressure.','尽管板块回暖，2026 年仍有 19 家生物科技企业关停，显示中小研发企业现金流压力依然显著。'),
+    impact:T(zh,'Structure milestone-based raw-material POs and confirm partner solvency before committing to multi-year dedicated capacity.','签署长周期专属产能前，建议采用分阶段采购订单并核实合作方财务稳健度。')
+  };
+  if(/m&a deals/.test(txt))return {
+    exec:T(zh,'2026 biopharma M&A concentrated capital around differentiated assets with clear late-stage manufacturing pathways.','2026 年医药并购高度集中于具备明确后期制造与商业化路径的差异化管线。'),
+    impact:T(zh,'Review change-control and site-assignment clauses during post-merger supplier consolidations to prevent supply gaps.','并购整合期应重点复核变更控制与厂址转移条款，防范供货衔接中断。')
+  };
+  if(/investment trends/.test(txt))return {
+    exec:T(zh,'Investor priorities shifted toward capital-efficient clinical execution and resilient cross-border supply chains in 2026.','2026 年资本更偏好高效临床推进与更具韧性的跨国供应链布局。'),
+    impact:T(zh,'Benchmark total landed cost alongside regulatory-dossier readiness rather than unit price alone during RFQ comparisons.','比价阶段应综合考量到岸总成本与注册档案成熟度，而非单一单价。')
+  };
+  if(/rebounding markets/.test(txt))return {
+    exec:T(zh,'Broad market recovery coexisted with pricing and rare-disease policy debates across major pharmaceutical markets.','行业复苏与罕见病定价、监管政策争议在 2026 年并行出现。'),
+    impact:T(zh,'Plan dual-region backup supply for specialty and orphan-drug APIs sensitive to pricing or policy resets.','对政策与价格敏感的专科/罕见病原料药，宜提前规划双区域备选供应。')
+  };
+  if(/volrustomig/.test(txt))return {
+    exec:T(zh,'AstraZeneca discontinued its late-stage volrustomig program after Phase 3 setbacks, illustrating sudden commercial-demand shifts.','阿斯利康在 III 期受挫后终止 volrustomig，反映晚期临床项目对产能与中间体需求的突然波动。'),
+    impact:T(zh,'Build flexible batch-size tiers and exit clauses into clinical-phase CDMO and key-intermediate supply agreements.','临床阶段 CDMO 与关键中间体协议中应设置弹性批量阶梯与终止机制。')
+  };
+  if(/molecular glue|hitgen/.test(txt))return {
+    exec:T(zh,'Pfizer expanded collaboration with China-based HitGen on molecular glues, reflecting sustained global appetite for Chinese discovery chemistry.','辉瑞与成都先导拓展分子胶合作，体现跨国药企对中国创新化学与早期工艺能力的持续关注。'),
+    impact:T(zh,'Protect IP boundaries under mutual NDA and verify analytical-method transfer rights when sourcing novel intermediates from China.','在中国开展新型中间体合作时，须以双向 NDA 固化知识产权边界并明确分析方法转移权。')
+  };
+  if(/asymchem|pre-approval inspection/.test(txt))return {
+    exec:T(zh,'Asymchem disclosed an EMA-coordinated pre-approval inspection outcome at its Tianjin 3 API facility.','凯莱英披露天津第三原料药工厂获批前检查进展，为出口欧盟高端 API 产能提供重要参考。'),
+    impact:T(zh,'Request recent inspection history summaries and CAPA closure records when evaluating export-oriented China API sites.','评估出口型中国 API 场地时，应同步核验近期检查历史摘要与 CAPA 闭环情况。')
+  };
+  if(/novo continues cuts|layoffs|indiana/.test(txt))return {
+    exec:T(zh,'Footprint restructuring at an established US manufacturing site highlights ongoing capacity rebalancing across global networks.','跨国药企对美国基地的人力与产能调整，反映了全球制造网络持续再平衡。'),
+    impact:T(zh,'Monitor lead-time drift and line-allocation notices when primary fill-finish or API supply depends on restructuring sites.','若主供或制剂厂址正处调整期，需重点跟踪交期偏移与产线排产变动。')
+  };
+  if(/jiacra|esuavet|antimicrobial/.test(txt))return {
+    exec:T(zh,'Joint EU antimicrobial reports strengthen monitoring of veterinary and human antibiotic consumption and resistance trends.','欧盟多机构联合报告强化了人用与兽用抗微生物药物消耗及耐药趋势监测。'),
+    impact:T(zh,'Verify EU-grade residual-solvent, potency and environmental-discharge compliance across β-lactam and antibiotic API suppliers.','出口欧盟的头孢/抗生素原料药须同步核查环保合规、效价与残留溶剂标准。')
+  };
+  if(/rare disease drug approvals|rare disease news/.test(txt))return {
+    exec:T(zh,'FDA highlighted orphan and rare-disease drug approval programs emphasizing small-batch flexibility and expedited quality review.','FDA 聚焦罕见病审批通道，强调小批量柔性生产与加速质量审评衔接。'),
+    impact:T(zh,'Select CMOs experienced in low-volume commercial validation and ICH Q7 traceability for rare-disease APIs.','罕见病 API 应优先考察具备小批量商业验证经验与完整 ICH Q7 追溯能力的场地。')
+  };
+  if(/eu pharmaceutical legislation|npl/.test(txt))return {
+    exec:T(zh,'Updated EU pharmaceutical legislation revises regulatory timelines, supply-continuity obligations and environmental assessments.','欧盟新医药立法更新了审评周期、断供预防义务及环境风险评估要求。'),
+    impact:T(zh,'Update EU-bound supplier quality agreements to address mandatory shortage-notification windows and CEP continuity.','面向欧盟市场的质量协议应纳入断供预警窗口与 CEP 持续维护条款。')
+  };
   if(/nmpa|innovent|efdamrofusp/.test(txt))return {
-    exec:T(zh,'New drug application accepted in China, signaling sustained biologics and complex-molecule review momentum under NMPA.','新药申请获国家药监局受理，反映出复杂分子与生物药在中国审评与商业化转化节奏保持活跃。'),
-    impact:T(zh,'Review CMC documentation depth and domestic site filing readiness early before committing to single-region China sourcing.','在锁定单一中国供应链前，应提前核对原料药/原液 CMC 档案完备度与本土场地注册准备度。')
+    exec:T(zh,'China NMPA accepted Innovent\'s NDA for a recombinant bispecific fusion protein (biologic, not a small-molecule API).','国家药监局受理信达生物重组双特异融合蛋白新药申请（属生物药注册受理，非小分子原料药）。'),
+    impact:T(zh,'Track domestic biologics filings separately from small-molecule API capacity; verify drug-substance vs chemical-API scope per site.','应将生物药注册动态与小分子原料药产能分开评估，按场地明确原液与化学原料药范围。')
   };
   if(/sbia|small business/.test(txt))return {
     exec:T(zh,'FDA Small Business & Industry Assistance resources help generic, API and emerging drug sponsors prepare compliant submissions.','FDA 中小企业与产业援助资源（SBIA）为原料药与仿制药企业提供申报合规指引。'),
@@ -122,12 +185,12 @@ const css=`
 .lt-nr-hero h1{font-size:clamp(30px,3.6vw,46px);line-height:1.12;letter-spacing:-.03em;margin:0 0 12px;max-width:26ch;color:#0f172a}
 .lt-nr-lead{font-size:17px;line-height:1.6;color:#475569;max-width:74ch;margin:0 0 26px}
 .lt-nr-hero-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:24px;align-items:stretch}
-.lt-nr-guide{display:flex!important;flex-direction:column!important;justify-content:space-between;background:linear-gradient(155deg,#0f172a 0%,#0c4a6e 100%)!important;color:#fff!important;border:0!important;border-radius:12px!important;padding:28px!important;text-decoration:none!important}
-.lt-nr-guide .press-copy{padding:0!important;display:flex;flex-direction:column;gap:12px;height:100%}
+.lt-nr-guide{display:flex!important;flex-direction:column!important;justify-content:center;background:linear-gradient(155deg,#0f172a 0%,#0c4a6e 100%)!important;color:#fff!important;border:0!important;border-radius:12px!important;padding:24px 26px!important;text-decoration:none!important}
+.lt-nr-guide .press-copy{padding:0!important;display:flex;flex-direction:column;gap:12px}
 .lt-nr-guide-badge{display:inline-flex;align-self:flex-start;padding:4px 10px;border-radius:999px;background:rgba(56,189,248,.18);border:1px solid rgba(186,230,253,.35);color:#e0f2fe;font:600 11.5px/1.2 var(--font-mono);letter-spacing:.04em;text-transform:uppercase}
 .lt-nr-guide h2{color:#fff!important;font-size:clamp(22px,2.3vw,30px);line-height:1.22;margin:0}
 .lt-nr-guide p{color:#cbd5e1!important;font-size:15px;line-height:1.6;margin:0;max-width:58ch}
-.lt-nr-guide-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:auto;padding-top:12px}
+.lt-nr-guide-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px;padding-top:6px}
 .lt-nr-btn-light{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:#fff;color:#0f172a;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
 .lt-nr-btn-light:hover{background:#f0f9ff;color:#0369a1}
 .lt-nr-link-light{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#e0f2fe!important;font-size:14px;font-weight:500;text-decoration:underline!important;text-underline-offset:4px}
@@ -179,14 +242,14 @@ const css=`
 .lt-nr-caps span{font:600 11px/1 var(--font-mono);color:#475569;text-transform:uppercase;letter-spacing:.04em;margin-right:2px}
 .lt-nr-caps a{font-size:12px;font-weight:500;color:#0369a1;background:#f0f9ff;border:1px solid #bae6fd;padding:3px 9px;border-radius:999px;text-decoration:none;white-space:nowrap}
 .lt-nr-caps a:hover{background:#0369a1;color:#fff;border-color:#0369a1}
-.lt-nr-cta-band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px;background:#0f172a;color:#fff;border-radius:12px;padding:20px 24px}
-.lt-nr-cta-band strong{display:block;font-size:17px;color:#fff;margin-bottom:3px}
-.lt-nr-cta-band p{margin:0;font-size:13.5px;color:#cbd5e1}
+.lt-nr-cta-band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1;border-left:4px solid #0369a1;border-radius:10px;padding:18px 22px}
+.lt-nr-cta-band strong{display:block;font-size:16px;color:#0f172a;margin-bottom:3px}
+.lt-nr-cta-band p{margin:0;font-size:13.5px;color:#475569}
 .lt-nr-cta-actions{display:flex;flex-wrap:wrap;gap:10px}
 .lt-nr-cta-primary{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:8px;background:#0369a1;color:#fff;font-size:13.5px;font-weight:600;text-decoration:none}
 .lt-nr-cta-primary:hover{background:#075985;color:#fff}
-.lt-nr-cta-secondary{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,255,255,.32);color:#f8fafc;font-size:13.5px;text-decoration:none}
-.lt-nr-cta-secondary:hover{border-color:#fff;color:#fff}
+.lt-nr-cta-secondary{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:13.5px;text-decoration:none}
+.lt-nr-cta-secondary:hover{border-color:#0369a1;color:#0369a1}
 .lt-nr-sidebar{position:sticky;top:150px;display:grid;gap:18px;min-width:0}
 .lt-nr-widget{background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:20px;display:grid;gap:12px}
 .lt-nr-widget h2{font-size:16px;margin:0;color:#0f172a}
@@ -232,7 +295,7 @@ const css=`
 .lt-nr-dialog-form label{font-size:12.5px;font-weight:600;display:grid;gap:4px}
 .lt-nr-dialog-form input{height:40px;border:1px solid #cbd5e1;border-radius:8px;padding:0 12px;font-size:14px}
 .lt-nr-dialog-note{font-size:12px;color:#475569}
-@media(max-width:1024px){.lt-nr-body{grid-template-columns:1fr}.lt-nr-sidebar{position:static}.lt-nr-hero-grid{grid-template-columns:1fr}}
+@media(max-width:1024px){.lt-nr-body{grid-template-columns:1fr}.lt-nr-sidebar{position:static}.lt-nr-hero-grid{grid-template-columns:1fr}.lt-nr-alerts{order:-1}}
 html[lang^=zh] .lt-nr-hero h1{max-width:100%}
 @media(max-width:720px){.lt-nr{width:calc(100% - 32px);padding-top:18px}.lt-nr-card{grid-template-columns:1fr;gap:14px;padding:14px}.lt-nr-search-row{max-width:100%;margin-left:0}.lt-nr-filterbar{position:static}.lt-nr-chip{min-height:40px}.lt-nr-month li{flex-direction:column;gap:4px}.lt-nr-cta-band{padding:18px}.lt-nr-guide{padding:22px!important}}
 `;
@@ -290,7 +353,12 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
         source:s.source||'Industry',
         body:bodyTag(s),
         cat:categoryOf(s),
-        date:s.date||ed.date,
+        date:s.date||'',
+        eventDate:s.eventDate||'',
+        collectedAt:s.collectedAt||'',
+        publishedAtLabel:s.publishedAtLabel||'',
+        publishedAtLabelZh:s.publishedAtLabelZh||'',
+        resourceType:s.resourceType||'',
         editionDate:ed.date,
         url:s.url,
         href:'/news-industry-brief-'+ed.date+'#'+storyId(s),
@@ -301,7 +369,8 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
     }
   }
   const latestEdition=digestEditions[0];
-  const topAlerts=feedItems.filter(x=>latestEdition&&x.editionDate===latestEdition.date).slice(0,3);
+  // Exclude evergreen training resources and past events from Top 3 highlights.
+  const topAlerts=feedItems.filter(x=>latestEdition&&x.editionDate===latestEdition.date&&x.cat!=='training'&&!x.eventDate).slice(0,3);
 
   // Include non-featured editorial insights in main feed.
   const editorialItems=(contentNews||[]).filter(x=>x.title&&x.id!=='editorial-cdmo-guide'&&!unsafeRetail.test(x.title)).map(x=>({
@@ -324,11 +393,13 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
 
   const renderThumb=item=>{
     const imgSrc=item.cover?item.cover.url:item.placeholder;
-    const alt=item.cover?.alt||(zh?`${item.source} 原文配图：${localizeTitle(item.title)}`:`${item.source} ${catLabel(item.cat,false)} briefing: ${item.title}`);
+    const alt=item.cover
+      ?(item.cover.alt||`${item.cover.source} ${T(zh,'original article image: ','原文配图：')}${localizeTitle(item.title)}`)
+      :'';
     const caption=item.cover
       ?`${T(zh,'Image source: ','图片来源：')}<a href="${E(item.cover.href)}" target="_blank" rel="nofollow noopener noreferrer">${E(item.cover.source)}</a>`
-      :`${T(zh,'Source brief · ','信息来源 · ')}${E(item.source)}`;
-    return `<figure class="lt-nr-thumb" data-nr-thumb><span class="lt-nr-thumb-box"><img src="${E(imgSrc)}" alt="${E(alt)}" width="640" height="360" loading="lazy" decoding="async"${item.cover?' referrerpolicy="no-referrer" data-fallback="'+E(item.placeholder)+'" data-fallback-label="'+E(T(zh,'Source brief · ','信息来源 · ')+item.source)+'"':''}></span><figcaption>${caption}</figcaption></figure>`;
+      :T(zh,'Section graphic · Not source photo','栏目图示 · 非原文配图');
+    return `<figure class="lt-nr-thumb" data-nr-thumb><span class="lt-nr-thumb-box"><img src="${E(imgSrc)}" alt="${E(alt)}"${item.cover?'':' aria-hidden="true"'} width="640" height="360" loading="lazy" decoding="async"${item.cover?' referrerpolicy="no-referrer" data-fallback="'+E(item.placeholder)+'" data-fallback-label="'+E(T(zh,'Section graphic · Not source photo','栏目图示 · 非原文配图'))+'"':''}></span><figcaption>${caption}</figcaption></figure>`;
   };
 
   const renderCtaBand=idx=>`<aside class="lt-nr-cta-band" data-nr-infeed="${idx}" aria-label="${E(T(zh,'Sourcing quote assistance','采购报价协助'))}"><div><strong>${T(zh,'24-Hour Backup API & CDMO Sourcing Quotes','24 小时备选原料药与 CDMO 寻源评估')}</strong><p>${T(zh,'Share molecule, CAS number and target market to verify qualified China manufacturing sites and COA/DMF scope.','提交分子名、CAS 号与目标市场，核验中国合规生产场地与 COA/DMF 资料范围。')}</p></div><div class="lt-nr-cta-actions"><a class="lt-nr-cta-primary" href="${E(L(zh,'/contact')+'?source=news-infeed')}">${T(zh,'Request backup quote →','申请备选报价 →')}</a><a class="lt-nr-cta-secondary" href="${E(L(zh,'/products'))}">${T(zh,'Browse 95 APIs','浏览 95 项原料')}</a></div></aside>`;
@@ -338,8 +409,9 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
     const caps=relatedCaps(item,item.cat,zh);
     const displayTitle=localizeTitle(item.title);
     const searchKey=E(`${item.title} ${displayTitle} ${item.source} ${item.body} ${catLabel(item.cat,zh)} ${item.date}`.toLowerCase());
-    const card=`<article class="lt-nr-card" data-body="${E(item.body)}" data-cat="${E(item.cat)}" data-search="${searchKey}">${renderThumb(item)}<div class="lt-nr-card-body"><div class="lt-nr-card-meta"><span>${E(item.source)}</span><span aria-hidden="true">·</span><span class="lt-nr-cat">${E(catLabel(item.cat,zh))}</span><span aria-hidden="true">·</span><time datetime="${E(item.date)}">${T(zh,'Published ','原文发布 ')}${E(fmtDate(item.date,zh))}</time></div><h3><a href="${E(item.href)}">${E(displayTitle)}</a></h3><p class="lt-nr-exec">${E(localizeSummary(item.summary)||an.exec)}</p><p class="lt-nr-implication"><strong>${T(zh,'LentoTech Supply Chain Implication: ','兰途供应链研判：')}</strong>${E(an.impact)}</p><div class="lt-nr-caps"><span>${T(zh,'Related','相关能力')}</span>${caps.map(([lbl,u])=>`<a href="${E(u)}">${E(lbl)}</a>`).join('')}</div></div></article>`;
-    return ((i+1)%4===0&&i<feed.length-1)?card+renderCtaBand(Math.floor((i+1)/4)):card;
+    const timeAttr=item.eventDate||item.date||item.collectedAt||item.editionDate;
+    const card=`<article class="lt-nr-card" data-body="${E(item.body)}" data-cat="${E(item.cat)}" data-search="${searchKey}">${renderThumb(item)}<div class="lt-nr-card-body"><div class="lt-nr-card-meta"><span>${E(item.source)}</span><span aria-hidden="true">·</span><span class="lt-nr-cat">${E(catLabel(item.cat,zh))}</span><span aria-hidden="true">·</span><time datetime="${E(timeAttr)}">${E(dateMetaLabel(item,zh))}</time></div><h3><a href="${E(item.href)}">${E(displayTitle)}</a></h3><p class="lt-nr-exec">${E(localizeSummary(item.summary)||an.exec)}</p><p class="lt-nr-implication"><strong>${T(zh,'LentoTech Supply Chain Implication: ','兰途供应链研判：')}</strong>${E(an.impact)}</p><div class="lt-nr-caps"><span>${T(zh,'Related','相关能力')}</span>${caps.map(([lbl,u])=>`<a href="${E(u)}">${E(lbl)}</a>`).join('')}</div></div></article>`;
+    return ((i===5||i===13)&&i<feed.length-1)?card+renderCtaBand(i===5?1:2):card;
   }).join('');
 
   // Group all editions by month for crawlable collapsible accordion.
@@ -376,12 +448,12 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
             </div>
           </div>
         </article>
-        <aside class="lt-nr-alerts" aria-label="${E(T(zh,'Today\'s Supply & Regulatory Alerts','今日监管与供应链快讯'))}">
+        <aside class="lt-nr-alerts" aria-label="${E(T(zh,'Latest Edition Highlights','最新一期重点动态'))}">
           <div class="lt-nr-alerts-head">
-            <h2>${T(zh,'Today\'s Supply & Regulatory Alerts','今日监管与供应链快讯')}</h2>
+            <h2>${T(zh,'Latest Edition Highlights','最新一期重点动态')}</h2>
             ${latestEdition?`<span>${T(zh,'Edition: ','编发：')}${E(fmtDate(latestEdition.date,zh))}</span>`:''}
           </div>
-          ${topAlerts.map(a=>{const an=editorialAnalysis(a,a.cat,zh);return `<a class="lt-nr-alert" href="${E(a.href)}"><span class="lt-nr-alert-meta">${E(a.source)} · <time datetime="${E(a.date)}">${E(fmtDate(a.date,zh))}</time></span><strong>${E(localizeTitle(a.title))}</strong><p class="lt-nr-impact-mini"><strong>${T(zh,'LentoTech Impact: ','兰途研判：')}</strong>${E(an.impact)}</p></a>`;}).join('')}
+          ${topAlerts.map(a=>{const an=editorialAnalysis(a,a.cat,zh);return `<a class="lt-nr-alert" href="${E(a.href)}"><span class="lt-nr-alert-meta">${E(a.source)} · <time datetime="${E(a.date||a.editionDate)}">${E(dateMetaLabel(a,zh))}</time></span><strong>${E(localizeTitle(a.title))}</strong><p class="lt-nr-impact-mini"><strong>${T(zh,'LentoTech Impact: ','兰途研判：')}</strong>${E(an.impact)}</p></a>`;}).join('')}
         </aside>
       </div>
     </section>
@@ -400,7 +472,7 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
       <div class="lt-nr-filter-row">
         <div class="lt-nr-pill-group" data-filter-group="cat">
           <span class="lt-nr-filter-label">${T(zh,'Category','主题分类')}</span>
-          ${[['all',T(zh,'All','全部')],['api',T(zh,'API & Intermediates','原料药与中间体')],['cdmo',T(zh,'CDMO & Manufacturing','CDMO 与制造')],['approvals',T(zh,'Approvals & Inspections','审批与检查')]].map(([v,lbl])=>`<button type="button" class="lt-nr-chip" data-filter-cat="${v}" aria-pressed="${v==='all'?'true':'false'}">${E(lbl)}</button>`).join('')}
+          ${[['all',T(zh,'All','全部')],['api',T(zh,'API & Intermediates','原料药与中间体')],['cdmo',T(zh,'CDMO & Manufacturing','CDMO 与制造')],['approvals',T(zh,'Approvals & Inspections','审批与检查')],['biologics',T(zh,'Biologics & NDA','生物药与注册')],['training',T(zh,'Training & Resources','培训与资料')]].map(([v,lbl])=>`<button type="button" class="lt-nr-chip" data-filter-cat="${v}" aria-pressed="${v==='all'?'true':'false'}">${E(lbl)}</button>`).join('')}
         </div>
         <div class="lt-nr-pill-group">
           <span class="lt-nr-count" id="lt-nr-count" aria-live="polite">${T(zh,`Showing ${feed.length} of ${feed.length} briefings`,`共 ${feed.length} 条情报`)}</span>
@@ -498,10 +570,10 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={}){
           '@type':'NewsArticle',
           headline:localizeTitle(item.title),
           url:O+item.href,
-          datePublished:item.date,
-          dateModified:item.editionDate||item.date,
+          datePublished:item.date||item.eventDate||undefined,
+          dateModified:item.collectedAt||item.editionDate||item.date||undefined,
           inLanguage:zh?'zh-CN':'en',
-          image:item.cover?item.cover.url:O+item.placeholder,
+          ...(item.cover?{image:item.cover.url}:{}),
           author:{'@type':'Organization',name:'LentoTech Regulatory & Supply Intelligence Desk'},
           publisher:{'@type':'Organization','@id':O+'/#organization',name:'LentoTech PharmTech Co., Ltd.'},
           mainEntityOfPage:O+item.href,

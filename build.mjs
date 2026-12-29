@@ -80,7 +80,7 @@ function newsTime(date){
 const digestMarkup=stories=>[...new Set(stories.map(item=>item.source))].map(name=>{
   const items=stories.filter(item=>item.source===name);
   return `<section class="digest-source" aria-label="${esc(name)}"><h2>${esc(name)}${['PR Newswire','GlobeNewswire'].includes(name)?' <small>Company announcements</small>':''}</h2><ul>${items.map(item=>
-    `<li id="${storyId(item)}"><a class="source-date" href="#${storyId(item)}" aria-label="Link to ${esc(item.title)}">${newsTime(item.date)}</a><div>
+    `<li id="${storyId(item)}"><a class="source-date" href="#${storyId(item)}" aria-label="Link to ${esc(item.title)}">${item.eventDate?'Event '+newsTime(item.eventDate):item.publishedAtLabel?esc(item.publishedAtLabel):item.date?newsTime(item.date):(item.collectedAt?'Collected '+newsTime(item.collectedAt):'')}</a><div>
       <a href="${esc(url(item.url))}" rel="noopener noreferrer">${esc(item.title)}</a>
       ${item.summary ? `<p>${esc(item.summary)}</p>` : ''}${newsPicture(item)}
     </div></li>`

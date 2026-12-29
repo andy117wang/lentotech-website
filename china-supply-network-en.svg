@@ -34,58 +34,58 @@
   <!-- Left Anchor: Shanghai Operations & QA Desk -->
   <g transform="translate(88, 224)">
     <rect width="400" height="496" rx="16" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.12" stroke-width="1.5"/>
-    <text x="40" y="58" font-family="'SF Mono',ui-monospace,monospace" font-size="15" font-weight="600" fill="#6e6e73" letter-spacing="0.06em">SINGLE ACCOUNTABLE DESK</text>
+    <text x="40" y="58" font-family="'SF Mono',ui-monospace,monospace" font-size="17" font-weight="600" fill="#6e6e73" letter-spacing="0.06em">SINGLE ACCOUNTABLE DESK</text>
     <text x="40" y="114" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,sans-serif" font-size="42" font-weight="600" fill="#1d1d1f" letter-spacing="-0.02em">Shanghai</text>
     <text x="40" y="152" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="21" font-weight="400" fill="#6e6e73">Operations, QA &amp; Sourcing</text>
 
     <line x1="40" y1="190" x2="360" y2="190" stroke="#1d1d1f" stroke-opacity="0.1" stroke-width="1.2"/>
 
-    <text x="40" y="236" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#86868b">01</text>
+    <text x="40" y="236" font-family="'SF Mono',ui-monospace,monospace" font-size="16" font-weight="600" fill="#86868b">01</text>
     <text x="82" y="236" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="19" font-weight="500" fill="#1d1d1f">&lt;24h Technical Triage</text>
     <line x1="40" y1="264" x2="360" y2="264" stroke="#1d1d1f" stroke-opacity="0.08"/>
 
-    <text x="40" y="310" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#86868b">02</text>
+    <text x="40" y="310" font-family="'SF Mono',ui-monospace,monospace" font-size="16" font-weight="600" fill="#86868b">02</text>
     <text x="82" y="310" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="19" font-weight="500" fill="#1d1d1f">NDA Site Disclosure</text>
     <line x1="40" y1="338" x2="360" y2="338" stroke="#1d1d1f" stroke-opacity="0.08"/>
 
-    <text x="40" y="384" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#86868b">03</text>
+    <text x="40" y="384" font-family="'SF Mono',ui-monospace,monospace" font-size="16" font-weight="600" fill="#86868b">03</text>
     <text x="82" y="384" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="19" font-weight="500" fill="#1d1d1f">Original Batch COA &amp; DMF</text>
     <line x1="40" y1="412" x2="360" y2="412" stroke="#1d1d1f" stroke-opacity="0.08"/>
 
-    <text x="40" y="456" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#86868b">04</text>
+    <text x="40" y="456" font-family="'SF Mono',ui-monospace,monospace" font-size="16" font-weight="600" fill="#86868b">04</text>
     <text x="82" y="456" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="19" font-weight="500" fill="#1d1d1f">Samples &amp; Export Continuity</text>
   </g>
 
   <!-- Right 4 GMP Manufacturing Clusters -->
   <g transform="translate(680, 178)">
     <rect width="632" height="128" rx="14" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.1" stroke-width="1.5"/>
-    <text x="34" y="44" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#6e6e73" letter-spacing="0.05em">01 · ZHEJIANG (TAIZHOU · SHAOXING)</text>
+    <text x="34" y="44" font-family="'SF Mono',ui-monospace,monospace" font-size="16" font-weight="600" fill="#6e6e73" letter-spacing="0.05em">01 · ZHEJIANG (TAIZHOU · SHAOXING)</text>
     <text x="34" y="80" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="25" font-weight="600" fill="#1d1d1f">Specialty APIs &amp; Chiral Intermediates</text>
     <text x="34" y="108" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="17" fill="#6e6e73">Multi-step synthesis · Export-inspected cGMP plants</text>
   </g>
 
   <g transform="translate(680, 331)">
     <rect width="632" height="128" rx="14" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.1" stroke-width="1.5"/>
-    <text x="34" y="44" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#6e6e73" letter-spacing="0.05em">02 · JIANGSU &amp; YANGTZE DELTA</text>
+    <text x="34" y="44" font-family="'SF Mono',ui-monospace,monospace" font-size="16" font-weight="600" fill="#6e6e73" letter-spacing="0.05em">02 · JIANGSU &amp; YANGTZE DELTA</text>
     <text x="34" y="80" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="25" font-weight="600" fill="#1d1d1f">CDMO Scale-Up &amp; Micronized Inhalation</text>
     <text x="34" y="108" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="17" fill="#6e6e73">Process transfer · PSD &amp; polymorph control · Dosage forms</text>
   </g>
 
   <g transform="translate(680, 484)">
     <rect width="632" height="128" rx="14" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.1" stroke-width="1.5"/>
-    <text x="34" y="44" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#6e6e73" letter-spacing="0.05em">03 · SHANDONG · INNER MONGOLIA · HEBEI</text>
+    <text x="34" y="44" font-family="'SF Mono',ui-monospace,monospace" font-size="16" font-weight="600" fill="#6e6e73" letter-spacing="0.05em">03 · SHANDONG · INNER MONGOLIA · HEBEI</text>
     <text x="34" y="80" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="25" font-weight="600" fill="#1d1d1f">Microbial Fermentation &amp; Semi-Synthesis</text>
     <text x="34" y="108" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="17" fill="#6e6e73">Polyenes · Echinocandins · Rifamycins · 100 MT/mo network ref.</text>
   </g>
 
   <g transform="translate(680, 638)">
     <rect width="632" height="128" rx="14" fill="#ffffff" stroke="#1d1d1f" stroke-opacity="0.1" stroke-width="1.5"/>
-    <text x="34" y="44" font-family="'SF Mono',ui-monospace,monospace" font-size="14" font-weight="600" fill="#6e6e73" letter-spacing="0.05em">04 · SICHUAN &amp; SOUTHWEST CHINA</text>
+    <text x="34" y="44" font-family="'SF Mono',ui-monospace,monospace" font-size="16" font-weight="600" fill="#6e6e73" letter-spacing="0.05em">04 · SICHUAN &amp; SOUTHWEST CHINA</text>
     <text x="34" y="80" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="25" font-weight="600" fill="#1d1d1f">Cephalosporins &amp; Dedicated β-Lactam Nuclei</text>
     <text x="34" y="108" font-family="-apple-system,BlinkMacSystemFont,Inter,sans-serif" font-size="17" fill="#6e6e73">7-ACA · 7-ADCA · 6-APA · Segregated sterile &amp; oral lines</text>
   </g>
 
   <!-- Quiet bottom rule -->
   <line x1="88" y1="826" x2="1312" y2="826" stroke="#1d1d1f" stroke-opacity="0.12" stroke-width="1.5"/>
-  <text x="88" y="868" font-family="'SF Mono',ui-monospace,monospace" font-size="15" fill="#6e6e73">95 PUBLISHED PROFILES  ·  UNLISTED CAS CUSTOM SOURCING  ·  SITE VERIFIED PER PROJECT</text>
+  <text x="88" y="868" font-family="'SF Mono',ui-monospace,monospace" font-size="17" fill="#6e6e73">95 PUBLISHED PROFILES  ·  UNLISTED CAS CUSTOM SOURCING  ·  SITE VERIFIED PER PROJECT</text>
 </svg>

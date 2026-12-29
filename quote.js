@@ -7,24 +7,40 @@
     pt: ['Adicionar à consulta','Selecionado','Rever consulta','Limpar','Produtos solicitados','Preparar e-mail','Até 10 produtos']
   };
   const words = () => labels[document.documentElement.lang.split('-')[0]] || labels.en;
+  const storageKey = 'lentotech:inquiry-selection-v2';
+  const readStore = () => {
+    const map = new Map();
+    try {
+      const items = JSON.parse(sessionStorage.getItem(storageKey));
+      if (Array.isArray(items)) for (const pair of items.slice(0,10)) {
+        if (Array.isArray(pair) && typeof pair[0] === 'string' && /^(?:cas:[0-9-]+|[/](?:catalog-|product-|products[/]|material-|sourcing[/]))/.test(pair[0]) && typeof pair[1] === 'string' && pair[1].length <= 200) map.set(pair[0], pair[1]);
+      }
+    } catch {}
+    return map;
+  };
+  const syncHeaderCount = (n) => {
+    const zh = document.documentElement.lang.startsWith('zh');
+    const qLink = document.querySelector('.editorial-quote');
+    if (qLink) qLink.textContent = n > 0 ? (zh ? `询价 (${n})` : `Inquiry (${n})`) : (zh ? '提交询单' : 'Request quote');
+    const mLink = document.querySelector('.mobile-inquiry-link');
+    if (mLink) mLink.textContent = n > 0 ? (zh ? `询价 (${n})` : `Inquiry (${n})`) : (zh ? '提交询单' : 'Request quote');
+  };
   const grid = document.querySelector('.catalog-grid,[data-buyer-list]');
-  if (grid) {
+  const detailAdd = document.querySelector('[data-detail-add]');
+  if (grid || detailAdd) {
     const chosen = new Map();
-    const storageKey = 'lentotech:inquiry-selection-v2';
     function save() {
       try { sessionStorage.setItem(storageKey, JSON.stringify([...chosen.entries()].slice(0,10))); } catch {}
     }
     function restore() {
-      try {
-        const items=JSON.parse(sessionStorage.getItem(storageKey));
-        if(Array.isArray(items))for(const pair of items.slice(0,10)){if(Array.isArray(pair)&&typeof pair[0]==='string'&&/^(?:cas:[0-9-]+|[/](?:catalog-|product-|products[/]|material-|sourcing[/]))/.test(pair[0])&&typeof pair[1]==='string'&&pair[1].length<=200)chosen.set(pair[0],pair[1]);}
-      }catch{}
+      chosen.clear();
+      for (const [k,v] of readStore()) chosen.set(k,v);
       render();
     }
     const bar = document.createElement('div');
     bar.className = 'quote-bar';
     bar.innerHTML = '<span role="status"></span><button type="button"></button><a></a>';
-    grid.before(bar);
+    if (grid) grid.before(bar); else document.body.append(bar);
     const [status, clear, review] = bar.children;
     const entries = [];
     function render() {
@@ -36,6 +52,13 @@
         button.disabled = !active && chosen.size >= 10;
         card.classList.toggle('is-chosen', active);
       }
+      if (detailAdd) {
+        const key = detailAdd.dataset.addKey || '';
+        const active = chosen.has(key);
+        detailAdd.textContent = active ? '✓ ' + selected : '+ ' + add;
+        detailAdd.setAttribute('aria-pressed', String(active));
+        detailAdd.disabled = !active && chosen.size >= 10;
+      }
       bar.hidden = !chosen.size;
       status.textContent = chosen.size === 10 ? limit : selected + ' · ' + chosen.size + ' / 10';
       clear.textContent = reset;
@@ -45,8 +68,9 @@
       const params = new URLSearchParams();
       for (const value of chosen.values()) params.append('item', value);
       review.href = (document.documentElement.lang.startsWith('zh')?'/zh/contact?':'/contact?') + params;
+      syncHeaderCount(chosen.size);
     }
-    for (const card of grid.querySelectorAll('.catalog-card,.featured-molecule')) {
+    if (grid) for (const card of grid.querySelectorAll('.catalog-card,.featured-molecule')) {
       const name = card.querySelector('h2 a,h3 a')?.textContent.trim();
       const actions = card.querySelector('.card-actions,.molecule-bottom');
       if (!name || !actions) continue;
@@ -65,6 +89,16 @@
       entries.push({card, button, path, value});
       actions.append(button);
     }
+    if (detailAdd) {
+      detailAdd.addEventListener('click', () => {
+        const key = detailAdd.dataset.addKey || '', value = detailAdd.dataset.addVal || '';
+        if (!key || !value) return;
+        if (chosen.has(key)) chosen.delete(key);
+        else if (chosen.size < 10) chosen.set(key, value);
+        save();
+        render();
+      });
+    }
     clear.onclick = () => {
       chosen.clear();
       save();
@@ -74,12 +108,9 @@
     document.addEventListener('lento:language', render);
     if (typeof window.matchMedia === 'function') window.matchMedia('(max-width:520px)').addEventListener?.('change', render);
     restore();
-    window.addEventListener('pageshow', event => {
-      if (event.persisted) {
-        chosen.clear();
-        restore();
-      }
-    });
+    window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  } else {
+    syncHeaderCount(readStore().size);
   }
 
   const form = document.querySelector('#inquiry-form');
@@ -89,9 +120,46 @@
   if (items.length) {
     const field = form.elements.requirement;
     const list=document.createElement('div');list.className='selected-materials';
-    const picked=[...items];const prefix=words()[4]+'\n';let old='';
-    function present(){list.replaceChildren();const heading=document.createElement('strong');heading.textContent=words()[4];list.append(heading);for(const [i,v] of picked.entries()){const label=v.replace(/\s*·\s*PRO-[a-f0-9]{12}$/i,'');const b=document.createElement('button');b.type='button';b.textContent=label+' ×';b.setAttribute('aria-label',(document.documentElement.lang.startsWith('zh')?'移除 ':'Remove ')+label);b.onclick=()=>{const removed=picked.splice(i,1)[0];try{const key='lentotech:inquiry-selection-v2';const saved=JSON.parse(sessionStorage.getItem(key)||'[]');if(Array.isArray(saved))sessionStorage.setItem(key,JSON.stringify(saved.filter(pair=>!Array.isArray(pair)||String(pair[1]||'').replace(/[\r\n]/g,' ').trim().slice(0,200)!==removed)));const next=new URL(location.href);next.searchParams.delete('item');for(const v of picked)next.searchParams.append('item',v);history.replaceState(null,'',next);}catch{}present();};list.append(b);}const rest=old&&field.value.startsWith(old)?field.value.slice(old.length):field.value;old=picked.length?prefix+picked.join('\n')+'\n\n':'';field.value=old+rest;list.hidden=!picked.length;}
-    form.prepend(list);present();form.addEventListener("reset",()=>{picked.length=0;queueMicrotask(()=>{old="";present()})});
+    const picked=[...items];const prefix=words()[4]+'\n';let old='';let lastRemoved=null,undoTimer=null;
+    const zh=document.documentElement.lang.startsWith('zh');
+    function syncUrl(){
+      try{const next=new URL(location.href);next.searchParams.delete('item');for(const v of picked)next.searchParams.append('item',v);history.replaceState(null,'',next);}catch{}
+      syncHeaderCount(picked.length);
+    }
+    function present(){
+      list.replaceChildren();
+      const heading=document.createElement('strong');heading.textContent=words()[4]+(picked.length?' ('+picked.length+')':'');list.append(heading);
+      for(const [i,v] of picked.entries()){
+        const label=v.replace(/\s*·\s*PRO-[a-f0-9]{12}$/i,'');
+        const b=document.createElement('button');b.type='button';b.textContent=label+' ×';
+        b.setAttribute('aria-label',(zh?'移除 ':'Remove ')+label);
+        b.onclick=()=>{
+          const removed=picked.splice(i,1)[0];
+          const saved=readStore();let savedEntry=null;
+          for(const [k,val] of saved){if(val.replace(/[\r\n]/g,' ').trim().slice(0,200)===removed){savedEntry=[k,val];saved.delete(k);}}
+          try{sessionStorage.setItem(storageKey,JSON.stringify([...saved.entries()]));}catch{}
+          lastRemoved={item:removed,index:i,savedEntry};clearTimeout(undoTimer);
+          undoTimer=setTimeout(()=>{lastRemoved=null;present()},6000);
+          syncUrl();present();
+        };
+        list.append(b);
+      }
+      if(lastRemoved){
+        const u=document.createElement('div');u.className='lt-undo';u.setAttribute('role','status');
+        const msg=document.createElement('span');msg.textContent=(zh?'已移除：':'Removed: ')+lastRemoved.item.replace(/\s*·\s*PRO-[a-f0-9]{12}$/i,'');
+        const ub=document.createElement('button');ub.type='button';ub.textContent=zh?'撤销':'Undo';
+        ub.onclick=()=>{
+          picked.splice(Math.min(lastRemoved.index,picked.length),0,lastRemoved.item);
+          if(lastRemoved.savedEntry){const s=readStore();s.set(lastRemoved.savedEntry[0],lastRemoved.savedEntry[1]);try{sessionStorage.setItem(storageKey,JSON.stringify([...s.entries()].slice(0,10)));}catch{}}
+          lastRemoved=null;clearTimeout(undoTimer);syncUrl();present();
+        };
+        u.append(msg,ub);list.append(u);
+      }
+      const rest=old&&field.value.startsWith(old)?field.value.slice(old.length):field.value;
+      old=picked.length?prefix+picked.join('\n')+'\n\n':'';field.value=old+rest;list.hidden=!picked.length&&!lastRemoved;
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    form.prepend(list);present();form.addEventListener("reset",()=>{picked.length=0;lastRemoved=null;clearTimeout(undoTimer);queueMicrotask(()=>{old="";present()})});
   }
   const docs = form.elements.documents;
   if (new URLSearchParams(location.search).get('intent') === 'documents') {

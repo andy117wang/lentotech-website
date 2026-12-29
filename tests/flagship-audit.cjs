@@ -12,6 +12,7 @@ const css=new Set(),failures=[],pageTitles=new Map();let en=0,cn=0,imgs=0,links=
 for(const u of sitemap){const route=new URL(u);const p=route.pathname,f=fileFor(p);if(!f){failures.push('missing route '+p);continue}const h=read(f);
  if(['/','/zh/','/products','/zh/products'].includes(p)){
    const isHome=p.endsWith('/');
+   if(p==='/zh/products'&&(!h.includes('提交寻源需求</a>')||!h.includes('申请目录外寻源 ↗</a>')))failures.push('untranslated catalog help '+p);
    const rows=[...h.matchAll(/<article class="(?:catalog-card|featured-molecule)[^>]*>([\s\S]*?)<\/article>/g)];
    if(rows.length!==(isHome?8:95))failures.push('material count '+p);
    for(const [,row] of rows){

@@ -137,6 +137,12 @@ export async function upgrade({root,dist,activeProducts,publicFocus,focusIdentit
   if(path==='/news')h=h.replace(/<img\b[^>]*(?:illustrative|sourcing-vials|editorial-vials|news-capsule|news-cell|news-architecture)[^>]*>/gi,'');
   h=canonical(h,path,zhPath,false);await put(file,h);
   let cn=staticTranslate(absolute(h));
+  if(path==='/products'){
+    cn=cn.replace(/(<div id="no-results"[^>]*><p>)[^<]*(<a [^>]*>)[^<]*<\/a>[^<]*<\/p>/,
+      '$1没有匹配的物料。请尝试其他品名、CAS 号或分子式，也可以$2提交寻源需求</a>。</p>')
+      .replace(/(<p [^>]*id="lento-trade-sourcing"[^>]*>)[^<]*(<a [^>]*>)[^<]*<\/a>/,
+      '$1没有找到所需物料？$2提交规格和目标市场，申请目录外寻源 ↗</a>');
+  }
   // These pages get independent, genuinely Chinese introductions and navigation; records keep INN names.
   const summaries={
    '/services':'<h1>中国医药供应链与CDMO服务</h1><p>针对发酵、半合成、头孢、喹诺酮与吸入原料药，提供供应商筛选、技术转移、质量资料协调和国际交付服务。</p><ul><li>原料药与中间体寻源：质量标准、批次COA与第二供应商开发。</li><li>CDMO项目：工艺与场地适配、放大和技术转移协调。</li><li>法规与跨境交付：根据目标市场核对GMP、DMF、CEP及单证。</li></ul><p><a href="/zh/sourcing/cdmo/manufacturing-network/">合作制造网络与产能</a> · <a href="/zh/contact">提交技术需求</a></p>',

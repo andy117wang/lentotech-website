@@ -29,8 +29,8 @@
         for(const key of fields){
           const input=control(key),value=draft.values[key];
           if(!input||typeof value!=='string')continue;
-          input.value=key==='requirement'&&form.querySelector('.selected-materials')?
-            value.replace(/^(Requested products|询价产品)\n/,code()==='zh'?'询价产品\n':'Requested products\n'):value;
+          input.value=value;
+          if(key==='product'||key==='requirement')input.dispatchEvent(new Event('input',{bubbles:true}));
         }
         control('documents')?.dispatchEvent(new Event('input',{bubbles:true}));
         if(draft.open)form.querySelector('.sourcing-brief-fields')?.setAttribute('open','');

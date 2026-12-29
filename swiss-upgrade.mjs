@@ -297,6 +297,7 @@ export async function upgrade({root,dist,newsArchive=[],activeProducts,publicFoc
  ...guideIndex.map(g=>'- ['+g.name+']('+origin+g.path+') · [中文]('+origin+g.zhPath+')'),
  '- [Guide library]('+origin+'/insights/) · [中文]('+origin+'/zh/insights/)',
  '- [Privacy]('+origin+'/privacy) · [Terms]('+origin+'/terms)',
+ ...fullRaw.split('\n').filter(line=>line.startsWith('- [')&&line.includes(']('+origin+'/news-industry-brief-')&&!line.includes('#')).slice(0,1),
  '## Machine-readable indexes',
  '[Full material table, pharmacopoeia & procurement FAQ]('+origin+'/llms-full.txt) | [XML Sitemap]('+origin+'/sitemap.xml) | [Daily pharma news]('+origin+'/news)',
  'For news and technical articles, check the original source and publication date.'];await put('llms.txt',lines.join('\n')+'\n');

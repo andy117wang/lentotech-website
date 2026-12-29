@@ -106,6 +106,12 @@ for(const prefix of ['','zh/']){
  }
  const home=read(path.join(root,prefix,'index.html')),news=read(path.join(root,prefix,'news.html'));
  const latest=news.match(/class="nr-edition" datetime="([^"]+)"/)?.[1];
+ const newest=sitemap.filter(url=>/\/news-industry-brief-\d{4}-\d{2}-\d{2}$/.test(url)).sort().at(-1);
+ if(newest){
+   assert.equal(latest,newest.slice(-10));
+   assert.ok(news.includes('href="/news-industry-brief-'+latest));
+   for(const name of ['llms.txt','llms-full.txt'])assert.ok(read(path.join(root,name)).includes(']('+newest+')'),name+' missing latest edition');
+ }
  if(latest)assert.ok(home.includes('data-buyer-news><article><a href="/news-industry-brief-'+latest));
  for(const page of ['contact','supplier-partners']){
    const form=read(path.join(root,prefix,page+'.html')).match(/<form id="inquiry-form"[\s\S]*?<\/form>/)[0];

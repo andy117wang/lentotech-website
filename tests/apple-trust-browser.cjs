@@ -26,7 +26,7 @@ assert.equal(await p.locator('.discipline img').count(),4);
 await p.locator('.discipline').first().scrollIntoViewIfNeeded();
 await p.waitForFunction(()=>[...document.querySelectorAll('.discipline img,.crystal-art')].every(x=>x.complete&&x.naturalWidth>0));
 assert.ok(await p.locator('[data-buyer-news] time').count()>0);
-const aligned=await p.locator('.featured-molecule .card-quote').evaluateAll(links=>new Set(links.map(x=>Math.round(x.getBoundingClientRect().left))).size);
+const aligned=await p.locator('.featured-molecule .quote-add').evaluateAll(links=>new Set(links.map(x=>Math.round(x.getBoundingClientRect().left))).size);
 assert.equal(aligned,1);
 // The search must be reachable before the long product preview, even on a phone.
 for(const lang of ['','zh/']){
@@ -81,7 +81,8 @@ await p.locator('#catalog-query').fill('1397-89-3');
 await p.locator('#catalog-query').press('Enter');
 await p.waitForURL('**/products/amphotericin-b?source=cas-lookup');
 await p.goto('https://lentotech.com/');
-await p.locator('.card-quote').first().click();
+await p.locator('[data-hero-mol="amphotericin-b"]').click();
+await p.locator('[data-hc-quote]').click();
 await p.waitForURL('**/contact?**');
 assert.equal(await p.locator('#brief-product').inputValue(),'Amphotericin B · CAS 1397-89-3');
 assert.ok(await p.locator('#brief-product').isVisible());
@@ -98,15 +99,34 @@ await p.goto('https://lentotech.com/products');assert.equal(await p.locator('.ca
 await p.locator('.lt-chip[data-val="Quinolones"]').click();assert.equal(await p.locator('.lt-chip[data-val="Quinolones"]').getAttribute('aria-pressed'),'true');assert.equal(await p.locator('#core-vertical').inputValue(),'Quinolones');
 assert.ok(await p.locator('.catalog-card:visible').filter({hasText:'Nemonoxacin malate hemihydrate'}).count());
 await p.locator('.lt-chip[data-val=""]').click();assert.equal(await p.locator('#product-type option').count(),4);assert.equal(await p.locator('#area-filter').isVisible(),false);assert.equal(await p.locator('#stage-filter').isVisible(),false);assert.equal(await p.locator('.catalog-card .identity-visual').count(),0);await p.locator('[data-catalog-view=table]').click();assert.ok(await p.locator('.catalog-grid.compact-view').count());await p.locator('[data-catalog-view=grid]').click();let buttons=p.locator('.catalog-card .quote-add');for(let i=0;i<10;i++)await buttons.nth(i).click();assert.equal(await p.locator('.catalog-card.is-chosen').count(),10);assert.equal(await buttons.nth(10).isDisabled(),true);
-await p.locator('.quote-bar a').click();await p.locator('.selected-materials > button').first().waitFor();assert.equal(await p.locator('.selected-materials > button').count(),10);await p.locator('.selected-materials > button').first().click();assert.equal(await p.locator('.selected-materials > button').count(),9);assert.ok((await p.locator('#requirement').inputValue()).includes('Requested products'));assert.equal(await p.locator('label.consent a').getAttribute('href'),'/privacy');await p.reload();await p.locator('.selected-materials > button').first().waitFor();assert.equal(await p.locator('.selected-materials > button').count(),9);await p.goto('https://lentotech.com/products');await p.locator('.catalog-card .quote-add').first().waitFor();assert.equal(await p.locator('.catalog-card.is-chosen').count(),9);
+await p.locator('.quote-bar a').click();await p.locator('.selected-materials > button').first().waitFor();assert.equal(await p.locator('.selected-materials > button').count(),10);await p.locator('.selected-materials > button').first().click();assert.equal(await p.locator('.selected-materials > button').count(),9);assert.equal(await p.locator('#requirement').inputValue(),'');
+assert.equal(await p.locator('#requirement').evaluate(el=>el.required),false);
+const selected=await p.locator('#inquiry-form').evaluate(el=>new FormData(el).get('selectedProducts'));
+assert.equal(selected.split('\n').length,10);
+assert.match(selected,/^Requested products\n/);
+assert.equal(await p.locator('label.consent a').getAttribute('href'),'/privacy');await p.reload();await p.locator('.selected-materials > button').first().waitFor();assert.equal(await p.locator('.selected-materials > button').count(),9);await p.goto('https://lentotech.com/products');await p.locator('.catalog-card .quote-add').first().waitFor();assert.equal(await p.locator('.catalog-card.is-chosen').count(),9);
 await p.goto('https://lentotech.com/zh/supplier-partners?ref=LT-RFQ-ABC123');assert.equal(await p.locator('[name=type]').inputValue(),'Supplier offer');assert.equal(await p.locator('[name=reference]').inputValue(),'LT-RFQ-ABC123');await p.locator('#supplier-query').fill('Pneumocandin B0');assert.equal(await p.locator('.supplier-family:visible').count(),1);
 await p.goto('https://lentotech.com/quality/');assert.equal(await p.locator('.quality-responsibility article').count(),3);assert.ok(await p.locator('a[href*="lentotech-company-quality-overview-en.pdf"]').count()>0);assert.ok(await p.locator('.quality-matrix tbody tr').count()>=5);await p.goto('https://lentotech.com/products/amphotericin-b');assert.equal(await p.locator('.buyer-product-matrix tbody tr').count(),3);await p.goto('https://lentotech.com/services');assert.equal(await p.locator('.service-evidence-grid article').count(),4);for(const route of ['/zh/quality/','/zh/privacy','/zh/terms','/zh/procurement-demand','/zh/supplier-partners']){await p.goto('https://lentotech.com'+route);assert.equal(await p.locator('html').getAttribute('lang'),'zh-CN');assert.equal(await p.locator('footer a[href="/zh/privacy"]').count(),1);}
 for(const locale of ['', '/zh']){
+ await p.goto('https://lentotech.com'+locale+'/');
+ const loaded=p.waitForResponse(r=>r.url().includes('/intent-index-'));
+ await p.locator('#catalog-query').fill(locale?'两性梅素':'amphotericn');
+ await loaded;
+ await p.locator('#sourcing-results .matcher-example').first().click();
+ await p.locator('#sourcing-results .matcher-product[href*="amphotericin-b"]').first().waitFor();
+ await p.locator('.phase3-card a[href*="product=Orforglipron"]').first().click();
+ assert.equal(await p.locator('[name=type]').inputValue(),'CDMO project');
+ assert.equal(await p.locator('.selected-materials').count(),0);
+ assert.match(await p.locator('[name=product]').inputValue(),/Orforglipron/);
  await p.goto('https://lentotech.com'+locale+'/contact?item=Amphotericin+B');
  assert.equal(await p.locator('[name=product]').inputValue(),'Amphotericin B');
+ assert.equal(await p.locator('#requirement').evaluate(el=>el.required),false);
+ await p.locator('#requirement').fill('Preserve my own notes');
  await p.locator('.selected-materials > button').first().click();
  assert.equal(await p.locator('[name=product]').inputValue(),'');
  assert.equal(new URL(p.url()).searchParams.has('item'),false);
+ assert.equal(await p.locator('#requirement').evaluate(el=>el.required),true);
+ assert.equal(await p.locator('#requirement').inputValue(),'Preserve my own notes');
  await p.locator('.lt-undo button').click();
  assert.equal(await p.locator('[name=product]').inputValue(),'Amphotericin B');
  await p.goto('https://lentotech.com'+locale+'/supplier-partners?item=Buyer&product=Buyer&topic=CDMO+project');

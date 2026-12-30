@@ -39,3 +39,23 @@ jobs:
           name: responsive-preview
           path: ui-preview/
           retention-days: 3
+  cross-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node build.mjs
+      - name: Install Playwright driver and ${{ matrix.engine }} browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/driver" --ignore-scripts --no-audit --no-fund playwright-core@1.58.2
+          "$RUNNER_TEMP/driver/node_modules/.bin/playwright-core" install --with-deps ${{ matrix.engine }}
+      - name: Run layout alignment smoke test on ${{ matrix.engine }}
+        env:
+          LT_ENGINE: ${{ matrix.engine }}
+        run: NODE_PATH="$RUNNER_TEMP/driver/node_modules" node tests/cross-browser-layout.cjs

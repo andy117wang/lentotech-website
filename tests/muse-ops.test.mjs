@@ -11,3 +11,41 @@ test('owner-gated production endpoint denies missing bindings, wrong credentials
 test('opaque operational tasks, idempotence, exact release, supplier separation and concurrent atomic claim',async()=>{const c=ctx();try{let t=await release(c);assert.equal(t.source_ref,ref);const dup=await c.req({data:projection()});assert.equal(dup.body.duplicate,true);assert.equal(dup.body.task.id,t.id);assert.equal((await c.req({data:{...projection(),grade:'injection'}})).status,409);const supplier=await release(c,ref2,'supplier');const buyerList=await c.req({role:'agent'});assert.deepEqual(buyerList.body.items.map(x=>x.id),[t.id]);assert.ok(!JSON.stringify(buyerList.body).includes(ref));assert.ok(!Object.hasOwn(buyerList.body.items[0],'source_ref'));assert.deepEqual((await c.req({role:'agent',lane:'supplier'})).body.items.map(x=>x.id),[supplier.id]);assert.equal((await change(c,t,'claim','agent',{},'supplier')).status,404);const claims=await Promise.all([change(c,t,'claim'),change(c,t,'claim')]);assert.deepEqual(claims.map(x=>x.status).sort(),[200,409]);t={...t,...claims.find(x=>x.status===200).body};const stale=t;t=await step(c,t,'requeue','reviewer');assert.equal((await change(c,stale,'start')).status,409);assert.equal(t.status,'queued') }finally{c.db.close()}});
 test('agent research result, missing/wrong-grade COA and six-part owner check gate; reviewer only approval',async()=>{const c=ctx();try{let t=await release(c);t=await step(c,t,'claim');t=await step(c,t,'start');assert.equal((await change(c,t,'submit','agent',{result:'research-ready',questions:[],evidence:['https://evil.example/a']})).status,400);assert.equal((await change(c,t,'submit','agent',{result:'research-ready',questions:[],evidence:['https://www.fda.gov/a?token=x']})).status,400);t=await step(c,t,'submit','agent',{result:'coa-mismatch',questions:['confirm-grade-lot','request-coa'],evidence:['https://www.fda.gov/drugs']});assert.equal((await change(c,t,'approve','reviewer')).status,409);assert.equal((await change(c,t,'coa-review','reviewer',{coa:'reviewer-verified',verified_checks:{...coaChecks,lot:false}})).status,409);t=await step(c,t,'coa-review','reviewer',{coa:'reviewer-verified',verified_checks:coaChecks});assert.equal((await change(c,t,'approve','reviewer')).status,409);t=await step(c,t,'requeue','reviewer');t=await step(c,t,'claim');t=await step(c,t,'start');t=await step(c,t,'submit','agent',{result:'research-ready',questions:['request-lead-time'],evidence:['https://www.fda.gov/drugs']});assert.equal((await change(c,t,'approve','agent')).status,403);t=await step(c,t,'approve','reviewer');t=await step(c,t,'close','reviewer');assert.equal(t.status,'closed');const a=await c.req({query:'&audit='+t.id});assert.equal(a.status,200);assert.equal(a.body.audit.at(-1).next_status,'closed');assert.ok(a.body.audit.some(x=>x.action==='coa-review'));assert.equal((await c.req({role:'agent',query:'&audit='+t.id})).status,403)}finally{c.db.close()}});
 test('independent per-role rate limit with expiry, stale credentials and anonymous requests never query private tables',async t=>{const fixed=Date.now();t.mock.method(Date,'now',()=>fixed);const c=ctx();try{assert.equal((await c.req({role:'agent',override:{OPS_AGENT_TOKEN:'rotated-agent-token-000000000000000000000000000'}})).status,401);assert.equal(c.db.prepare('SELECT COUNT(*) n FROM ops_rate').get().n,0);const x=await Promise.all(Array.from({length:31},()=>c.req({role:'agent'})));assert.equal(x.filter(r=>r.status===200).length,30);assert.equal(x.filter(r=>r.status===429).length,1);assert.equal((await c.req()).status,200);assert.equal(c.db.prepare('SELECT COUNT(*) n FROM ops_rate').get().n,2)}finally{c.db.close()}});
+
+test('least-privilege auto-release token can only enqueue minimized tasks and never read, approve, or close (#72)',async()=>{
+  const autoTok='synthetic-auto-release-token-000000000000000000000';
+  const c=ctx();
+  const autoOverride={OPS_AUTO_RELEASE_TOKEN:autoTok};
+  try{
+    // Collision with existing tokens fails closed
+    assert.equal((await c.req({role:agent,override:{OPS_AUTO_RELEASE_TOKEN:agent}})).status,404);
+    assert.equal((await c.req({role:autoTok,override:autoOverride,query:'catalog'})).status,403);
+    assert.equal((await c.req({role:autoTok,override:autoOverride})).status,403);
+    const payload={action:'auto-release',source_ref:ref,product_id:product.id,purpose:'sourcing',grade:'gmp',market:'eu',quantity:'10-50kg',docs:['coa','dmf'],due_band:'unknown'};
+    // Rejects PII fields and unauthorized manual-release action
+    assert.equal((await c.req({role:autoTok,override:autoOverride,data:{...payload,email:'secret@example.com'}})).status,400);
+    assert.equal((await c.req({role:autoTok,override:autoOverride,data:projection()})).status,403);
+    // Reviewer cannot call auto-release action either
+    assert.equal((await c.req({role:'reviewer',override:autoOverride,data:payload})).status,403);
+    // Valid auto-release inserts queued task + records audit actor 'auto-release'
+    const ok=await c.req({role:autoTok,override:autoOverride,data:payload});
+    assert.equal(ok.status,201);
+    assert.equal(ok.body.status,'queued');
+    assert.equal(ok.body.duplicate,false);
+    // Duplicate source_ref is idempotent
+    const dup=await c.req({role:autoTok,override:autoOverride,data:payload});
+    assert.equal(dup.status,200);
+    assert.equal(dup.body.duplicate,true);
+    // Auto-release cannot read audit or approve/close
+    assert.equal((await c.req({role:autoTok,override:autoOverride,query:'&audit='+ok.body.id})).status,403);
+    assert.equal((await c.req({role:autoTok,override:autoOverride,data:{action:'approve',id:ok.body.id,version:0}})).status,403);
+    const audit=await c.req({role:'reviewer',override:autoOverride,query:'&audit='+ok.body.id});
+    assert.equal(audit.status,200);
+    assert.equal(audit.body.audit[0].actor,'auto-release');
+    assert.equal(audit.body.audit[0].action,'auto-release');
+    // Muse sees queued task with zero source_ref leakage
+    const list=await c.req({role:'agent',override:autoOverride});
+    assert.equal(list.body.items.length,1);
+    assert.ok(!Object.hasOwn(list.body.items[0],'source_ref'));
+  }finally{c.db.close()}
+});

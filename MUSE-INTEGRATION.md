@@ -7,3 +7,6 @@
 The stable visitor interface is POST /api/chat and the #chat-widget mount; /assistant/chat-widget.js is loaded by the production build. The server-only adapter contract is in functions/lib/service-assistant-contract.js. An official Muse visitor service API, if later supplied and approved, can implement the same contract without altering public layout. Do not bind Andy's personal Muse account or forward visitor data by default.
 
 Public retrieval has bounded message processing, a short public-index cache, and best-effort per-isolate throttling. Bind the edge rate limiter and Turnstile, enforce budget controls, and conduct abuse tests before activating any model provider.
+
+## Phase 2: private inquiry operations (design/test only)
+See [Muse queue sandbox](docs/muse-queue-sandbox.md). The isolated synthetic API does not read real feedback or contact data and is disabled by default. The reviewed implementation and actual connector verification are prerequisites for any live integration. Do not enable the sandbox with production feedback bindings.

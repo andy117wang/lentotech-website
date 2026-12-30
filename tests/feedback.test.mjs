@@ -2,6 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as api from '../functions/api/feedback.js';
 import { classifyInbound } from '../functions/lib/auto-release.js';
+import autoCatalog from '../functions/lib/auto-release-catalog.js';
+import { readFileSync } from 'node:fs';
+test('auto-release catalog module stays synced with operations/muse/catalog.json',()=>{
+  const ops=JSON.parse(readFileSync(new URL('../operations/muse/catalog.json',import.meta.url),'utf8')).map(({id,name,cas})=>({id,name,cas:cas||''}));
+  assert.deepEqual(autoCatalog,ops);
+});
 const base='https://example.test/api/feedback';
 test('fails closed when database and verification are missing',async()=>{
   const r=await api.onRequestPost({request:new Request(base,{method:'POST'}),env:{}});assert.equal(r.status,503);

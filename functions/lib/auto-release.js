@@ -1,6 +1,6 @@
 // Minimal, non-identifying auto-release classifier and outbox dispatcher (#72).
 // Never exports customer name, email, company, phone, or free-text message.
-import catalog from '../../operations/muse/catalog.json' with { type: 'json' };
+import catalog from './auto-release-catalog.js';
 
 const CAS_RE = /\b\d{2,7}-\d{2}-\d\b/g;
 const URL_RE = /https?:\/\/\S+/gi;

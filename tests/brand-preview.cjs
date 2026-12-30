@@ -112,6 +112,19 @@ module.exports = async function brandPreview(browser, fileFor, variant = 'B') {
         });
         screens[route]=metrics;
         if (route==='products') {
+          const add = page.locator('.catalog-card:visible .quote-add').first();
+          await add.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+          const reachable=await add.evaluate(el=>{
+            const contact=document.querySelector('#lt-chat-btn');
+            const a=el.getBoundingClientRect(), b=contact.getBoundingClientRect();
+            const hit=(x,y)=>document.elementFromPoint(x,y);
+            return !!contact.getAttribute('aria-label') &&
+              contact.contains(hit(b.x+b.width/2,b.y+b.height/2)) &&
+              !(a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top) &&
+              el.contains(hit(a.right-8,a.y+a.height/2));
+          });
+          assert.ok(reachable,lang+' '+width+' contact and quote hit targets');
+          await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
           const active=page.locator('.lt-chip[aria-pressed=true]');
           assert.equal(await active.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
         }

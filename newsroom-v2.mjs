@@ -354,8 +354,19 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={},home=fal
     summary:x.summary||''
   }));
 
-  // Combine: latest digest items first, then editorial insights, then remaining recent digest items (cap feed DOM cleanly at 24 cards; archive holds all 33 editions!).
-  const feed=[...feedItems.slice(0,12),...editorialItems,...feedItems.slice(12,21)];
+  // The pinned edition participates in filters, but stays out of the chronological list.
+  const stamp=item=>item.eventDate||item.date||item.collectedAt||item.editionDate;
+  const known=new Set();
+  const timeline=[...feedItems,...editorialItems]
+    .filter(x=>x!==lead&&!(lead?.documentDate&&x.documentDate&&x.editionDate===lead.editionDate))
+    .sort((a,b)=>stamp(b).localeCompare(stamp(a)))
+    .filter(x=>{
+      const key=x.title.toLowerCase().replace(/[^a-z0-9]+/g,'');
+      if(!key)return true;
+      if(known.has(key))return false;
+      known.add(key);return true;
+    });
+  const feed=[...(lead?[lead]:[]),...timeline.slice(0,23)];
 
   // The lead is a link into the same dated archive as the feed.
   const leadTitle=lead&&localizeTitle(lead.title);
@@ -364,7 +375,7 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={},home=fal
     :leadTitle;
   if(home){
     if(!lead)return html;
-    const featured=`<article><a href="${E(lead.href)}"><time datetime="${E(latestEdition.date)}">${E(fmtDate(latestEdition.date,zh))}</time> <h3>${E(displayLead)}</h3></a></article>`;
+    const featured=`<article><a href="${E(lead.href)}"><time datetime="${E(latestEdition.date)}">${E(fmtDate(latestEdition.date,zh))}</time> <h3>${E(displayLead)}${zh?' <small>英文简报</small>':''}</h3></a></article>`;
     const earlier=digestEditions.slice(1,3).map(ed=>{
       const story=feedItems.find(x=>x.editionDate===ed.date&&x.cat!=='training'&&!x.eventDate);
       return '<article><a href="'+E(story?.href||ed.slug)+'"><time datetime="'+E(ed.date)+'">'+E(fmtDate(ed.date,zh))+'</time> <h3>'+E(localizeTitle(story?.title||ed.headline))+'</h3></a></article>';
@@ -375,7 +386,7 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={},home=fal
   const thumb=item=>item.cover?`<figure class="source-cover lt-nr-thumb"><img src="${E(item.cover.url)}" alt="${E(item.cover.alt)}" width="640" height="360" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>${T(zh,'Image by ','图片来源 ')}<a href="${E(item.cover.href)}" target="_blank" rel="nofollow noopener noreferrer">${E(item.cover.source)}</a></figcaption></figure>`:'';
   const meta=item=>`<div class="nr-meta"><strong>${E(item.source)}</strong> <time datetime="${E(item.eventDate||item.date||item.collectedAt||item.editionDate)}">${E(dateMetaLabel(item,zh))}</time></div>`;
   const hero=lead?`<article class="press-feature nr-lead">
-    <div>${thumb(lead)}<time class="nr-edition" datetime="${E(latestEdition.date)}" aria-label="${T(zh,'Edition ','编发日期 ')}${E(fmtDate(latestEdition.date,zh))}"><b>${E(latestEdition.date.slice(-2))}</b><span>${E(fmtDate(latestEdition.date,zh))}</span></time></div>
+    <div>${thumb(lead)}<time class="nr-edition" datetime="${E(latestEdition.date)}" aria-label="${T(zh,'Edition ','编发日期 ')}${E(fmtDate(latestEdition.date,zh))}"><small>${T(zh,'Latest edition','最新简报')}</small><b aria-hidden="true">${E(latestEdition.date.slice(-2))}</b><span>${E(fmtDate(latestEdition.date,zh))}</span></time></div>
     <div class="press-copy">
       ${meta(lead)}
       <h2><a href="${E(lead.href)}" title="${E(leadTitle)}">${E(displayLead)}</a></h2>
@@ -389,7 +400,7 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={},home=fal
     const searchKey=E(`${item.title} ${displayTitle} ${item.source} ${item.body} ${catLabel(item.cat,zh)} ${item.date}`.toLowerCase());
     return `<article class="lt-nr-card" ${item===lead?'data-lead hidden':''} data-body="${E(item.body)}" data-cat="${E(item.cat)}" data-search="${searchKey}">
       <div>${thumb(item)}${meta(item)}</div>
-      <div><h3><a href="${E(item.href)}">${E(displayTitle)}</a></h3>
+      <div><h3><a href="${E(item.href)}">${E(displayTitle)}${zh?' <small>英文原文</small>':''}</a></h3>
         <details class="nr-analysis"><summary>${T(zh,'Summary & sourcing notes','摘要与采购解读')}</summary>
           <p>${E(localizeSummary(item.summary)||an.exec)}</p>
           <p><strong>${T(zh,'LentoTech view','兰途观点')}</strong> · ${E(an.impact)}</p>

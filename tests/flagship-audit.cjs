@@ -155,3 +155,49 @@ assert.match(missing,/<html lang="zh-CN"/);
 assert.match(missing,/action="\/zh\/products"/);
 assert.match(missing,/href="\/zh\/contact"/);
 assert.doesNotMatch(missing,/Request quote|Page not found|>Quality</);
+
+// Site checks and a private working list for URL inspection. Never infer crawl status.
+async function discoveryReport(){
+ const {priority}=await import('../discovery.mjs');
+ const rows=['Canonical URL,Last modified,Linking pages,GSC indexed,Last crawl,Google canonical,28d impressions,28d clicks,Bing AI citations,Checked on'];
+ const targets=new Map(priority.flatMap(p=>[p,'/zh'+p]).map(p=>[p,new Set()]));
+ const descriptions=new Set(),images=new Set();
+ for(const u of sitemap){
+   const p=new URL(u).pathname,h=read(fileFor(p));
+   const description=h.match(/name="description" content="([^"]+)"/)?.[1];
+   assert.ok(description&&!descriptions.has(description),'Duplicate or missing description '+p);
+   descriptions.add(description);
+   for(const [,href] of h.matchAll(/<a [^>]*href="(\/[^"?#]*)"/g)){
+     if(href!==p)targets.get(href)?.add(p);
+   }
+   if(h.includes('property="og:type" content="article"')){
+     assert.ok(h.includes('property="article:author"'),p);
+     // The original CDMO guide has no source date. Do not borrow the related article's date.
+     if(p!=='/news-editorial-cdmo-guide')assert.ok(h.includes('property="article:published_time"'),p);
+   }
+   if(p.endsWith('/sourcing/fermentation-apis/')){
+     const ids=[...h.matchAll(/id="(material-[^"]+)"/g)].map(m=>m[1]);
+     assert.equal(ids.length,new Set(ids).size);
+     assert.ok(h.includes('id="material-amphotericin-b"><a class="sp-material"'));
+   }
+   if(!targets.has(p)&&!p.match(/^\/(zh\/)?insights\/.+\/$/))continue;
+   const img=h.match(/property="og:image" content="([^"]+)"/)?.[1];
+   assert.ok(img?.includes('/'+p.split('/').filter(Boolean).pop()+'-'),p+' wrong social image');
+   assert.ok(fileFor(new URL(img).pathname),p+' missing social asset');
+   images.add(img);
+   for(const key of ['width','height','alt'])assert.ok(h.includes('property="og:image:'+key+'"'),p);
+   if(p.includes('/products/'))assert.ok(h.includes('buyer-review'),p);
+ }
+ assert.equal(images.size,18);
+ const xml=read(path.join(root,'sitemap.xml'));
+ for(const [p,links] of targets){
+   const u=host+p;
+   assert.ok(sitemap.includes(u)&&links.size,u+' missing or orphan');
+   const last=xml.split('<loc>'+u+'</loc>')[1].match(/^<lastmod>([^<]+)/)?.[1]||'';
+   rows.push([u,last,links.size,...Array(7).fill('')].join(','));
+ }
+ fs.mkdirSync('ui-preview',{recursive:true});
+ fs.writeFileSync('ui-preview/priority-urls.csv',rows.join('\n')+'\n');
+ console.log('PASS',targets.size,'priority pages,',images.size,'topic images and unique descriptions');
+}
+discoveryReport().catch(err=>{console.error(err);process.exitCode=1});

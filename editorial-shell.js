@@ -82,8 +82,23 @@
   let tick=0;
   function safePath(x){return typeof x==='string'&&x.startsWith('/')&&!x.startsWith('//')}
   async function draw(){const my=++tick,q=norm(field.value).replace(/^(?:cas(?:no|number|rn|号|编号)?|登记号)(?=\d{5,10}$)/,'');const w=words();results.replaceChildren();if(q.length<2){const a=document.createElement('a');a.href=code()==='zh'?'/zh/products':'/products';a.textContent=w[2]+' ›';results.append(a);return}const all=await load();if(my!==tick)return;
+    const sections=[
+      ['/services','CDMO project assessment','CDMO 项目评估','technology transfer partner selection 技术转移 合同研发'],
+      ['/sourcing/cdmo/fermentation-cdmo/','Fermentation CDMO','发酵 CDMO','fermentation scale up 发酵 放大'],
+      ['/sourcing/cdmo/manufacturing-network/','Manufacturing network','合作制造网络','facility audit plant capacity 工厂 产能 验厂'],
+      ['/quality/','Supplier qualification','供应商质量评估','quality GMP COA audit DMF CEP 质量 审计 质检'],
+      ['/insights/','Technical procurement guides','采购技术指南','insights technical guides 技术洞察'],
+      ['/news','Pharma intelligence','产业情报','news industry 新闻 资讯'],
+      ['/contact','Request a quote','提交询价','quote RFQ contact 联系 报价']
+    ];
+    for(const [path,en,zh,terms] of sections){
+      if(!norm([en,zh,terms].join(' ')).includes(q))continue;
+      const link=document.createElement('a');link.className='spotlight-result';
+      link.href=(code()==='zh'?'/zh':'')+path;
+      link.textContent=code()==='zh'?zh:en;results.append(link);
+    }
     const scored=all.map(x=>{const name=norm(x.name),cas=norm(x.cas),alias=norm(x.alias),zh=norm(x.zh),formula=norm(x.formula),category=norm(x.category);if(/^\d{5,10}$/.test(q))return {x,score:cas===q?100:0};return {x,score:cas===q||name===q||zh===q||formula===q?100:name.startsWith(q)||cas.startsWith(q)||zh.startsWith(q)?70:name.includes(q)||alias.includes(q)||cas.includes(q)||zh.includes(q)||formula.includes(q)||category.includes(q)?35:0}}).filter(v=>v.score).sort((a,b)=>b.score-a.score);
-    const seen=new Set();for(const {x} of scored){const key=norm(x.cas)||norm(x.name);if(seen.has(key))continue;seen.add(key);const url=code()==='zh'&&safePath(x.zhPath)?x.zhPath:x.path;if(!safePath(url))continue;const a=document.createElement('a');a.href=url;a.className='spotlight-result';const strong=document.createElement('strong');strong.textContent=code()==='zh'&&x.zh?x.zh:x.name;const meta=document.createElement('small');meta.textContent=[x.cas?'CAS '+x.cas:'',String(x.category||'').split(' / ')[code()==='zh'?1:0]||String(x.category||'').split(' / ')[0]].filter(Boolean).join(' · ');a.append(strong,meta);results.append(a);if(seen.size>=8)break}
+    const seen=new Set();for(const {x} of scored){const key=norm(x.cas)||norm(x.name);if(seen.has(key))continue;seen.add(key);const url=code()==='zh'&&safePath(x.zhPath)?x.zhPath:x.path;if(!safePath(url))continue;const a=document.createElement('a');a.href=url;a.className='spotlight-result';const strong=document.createElement('strong');strong.textContent=code()==='zh'&&x.zh?x.zh:x.name;const meta=document.createElement('small');meta.textContent=[x.cas?'CAS '+x.cas:'',String(x.category||'').split(' / ')[code()==='zh'?1:0]||String(x.category||'').split(' / ')[0]].filter(Boolean).join(' · ');a.append(strong,meta);results.append(a);if(seen.size>=(q==="cdmo"?12:8))break}
     if(!results.children.length){const p=document.createElement('p');p.textContent=w[3];results.append(p);const a=document.createElement('a');a.href=(code()==='zh'?'/zh/contact':'/contact')+'?topic=Supplier%20search&product='+encodeURIComponent(field.value.trim().slice(0,180));a.textContent=w[9]+' ›';results.append(a)}
   }
   const type=document.querySelector('#product-type');

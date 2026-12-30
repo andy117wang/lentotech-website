@@ -43,7 +43,7 @@ function formatBeijing(iso) {
 
 function buildMail({ ref, id, created_at, name, email, type, message, test }, env) {
   const from = String(env.ALERT_FROM || 'inquiries@notify.lentotech.com').trim();
-  const to = String(env.ALERT_TO || 'andy.w@dotmail.com').trim();
+  const to = String(env.ALERT_TO || 'info@lentotech.com').trim();
   const cleanType = cleanHeader(type || 'Inquiry', 60);
   const cleanName = cleanHeader(name, 120);
   const cleanEmail = cleanHeader(email, 254);

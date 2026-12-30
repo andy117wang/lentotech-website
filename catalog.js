@@ -69,7 +69,7 @@
     return found.length;
   }
   let ignoredParams=[],filterWarn=null;
-  if(count?.before&&typeof document.createElement==='function'){filterWarn=document.createElement('p');filterWarn.id='filter-warning';filterWarn.className='lt-filter-warn';filterWarn.setAttribute?.('role','status');filterWarn.hidden=true;count.before(filterWarn)}
+  if(count?.before&&typeof document.createElement==='function'){filterWarn=document.createElement('p');filterWarn.id='filter-warning';filterWarn.className='lt-filter-warn';filterWarn.setAttribute?.('role','status');filterWarn.hidden=true;const bar=count.closest?.('.catalog-view-toggle');(bar?.before?bar:count).before(filterWarn)}
   function readLocation(){
     ignoredParams=[];
     const params=new URLSearchParams(location.search);

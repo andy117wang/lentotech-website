@@ -13,6 +13,18 @@
   const draftKey='lentotech:locale-draft';
   const form=/^\/(?:zh\/)?contact\/?$/.test(location.pathname)?document.querySelector('#inquiry-form'):null;
   const fields=['type','product','company','name','email','stage','market','quantity','specification','documents','requirement'];
+  const autoTemplates=[
+    ['Please confirm which quality and regulatory documents are available for this product.','请确认该产品可提供哪些质量和注册资料。'],
+    ['Please assess R&D feasibility. Target market, intended use and project stage: ','请评估研发项目可行性。目标市场、用途与项目阶段：']
+  ];
+  const translateAutoNote=val=>{
+    const trimmed=String(val||'').trim();
+    const targetZh=code()==='zh';
+    for(const [en,zh] of autoTemplates){
+      if(trimmed===en.trim()||trimmed===zh.trim())return targetZh?zh:en;
+    }
+    return val;
+  };
   const control=name=>form?.elements.namedItem(name);
   function route(a){
     const next=new URL(a.getAttribute('href'),location.href);
@@ -29,7 +41,7 @@
         for(const key of fields){
           const input=control(key),value=draft.values[key];
           if(!input||typeof value!=='string')continue;
-          input.value=value;
+          input.value=key==='requirement'?translateAutoNote(value):value;
           if(key==='product'||key==='requirement')input.dispatchEvent(new Event('input',{bubbles:true}));
         }
         control('documents')?.dispatchEvent(new Event('input',{bubbles:true}));

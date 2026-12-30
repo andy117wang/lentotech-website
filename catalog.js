@@ -68,7 +68,21 @@
     if(found.length){const h=document.createElement('p');h.textContent=zh?'匹配的寻源资料（不代表确认供货）':'Matching sourcing profiles (availability subject to confirmation)';scopeResult.append(h);const links=document.createElement('div');links.className='home-focus-links';for(const x of found){const a=document.createElement('a');a.href=zh&&x.zhPath?x.zhPath:x.path;a.textContent=(zh&&x.zh?x.zh:x.name)+(x.cas?' · CAS '+x.cas:'');links.append(a)}scopeResult.append(links)}
     return found.length;
   }
-  function readLocation(){const params=new URLSearchParams(location.search);for(const [key,control] of Object.entries(controls))control.value=params.get(key)==='Phase 3 Pipeline'&&key==='vertical'?'Research':params.get(key)||''}
+  let ignoredParams=[],filterWarn=null;
+  if(count?.before&&typeof document.createElement==='function'){filterWarn=document.createElement('p');filterWarn.id='filter-warning';filterWarn.className='lt-filter-warn';filterWarn.setAttribute?.('role','status');filterWarn.hidden=true;count.before(filterWarn)}
+  function readLocation(){
+    ignoredParams=[];
+    const params=new URLSearchParams(location.search);
+    for(const [key,control] of Object.entries(controls)){
+      const raw=params.get(key)||'';
+      if(key==='q'){control.value=raw;continue}
+      const mapped=raw==='Phase 3 Pipeline'&&key==='vertical'?'Research':raw;
+      if(!mapped){control.value='';continue}
+      const valid=!control.options||[...control.options].some(o=>o.value===mapped);
+      if(valid)control.value=mapped;
+      else{control.value='';ignoredParams.push(key+'='+raw.slice(0,40))}
+    }
+  }
   function update(writeUrl=false,keepLimit=false){
     if(!keepLimit)pageLimit=25;
     const paged=Boolean(more&&!search.value.trim()&&!type.value&&!area.value&&!stage.value&&!vertical?.value);
@@ -89,7 +103,7 @@
         if(path)seen.add(path.replace(/^\/zh\//,'/'));
       }
     }
-    const tr=(key,fallback)=>typeof window.lentoTranslate==='function'?window.lentoTranslate(key,fallback):fallback;count.textContent=document.documentElement?.lang?.startsWith('zh')?n+' 项物料':n+' '+tr(n===1?'catalogCountOne':'catalogCountMany',n===1?'product':'products');if(more){more.hidden=!paged||n<=pageLimit;more.textContent=document.documentElement?.lang?.startsWith('zh')?`继续查看（已显示 ${Math.min(n,pageLimit)} / ${n} 项）`:`Show more profiles (${Math.min(n,pageLimit)} / ${n})`;}const scopeCount=showScope(q,seen);if(scopeCount)count.textContent+=document.documentElement?.lang?.startsWith('zh')?' · '+scopeCount+' 项扩展档案':' · '+scopeCount+' additional profiles';empty.hidden=n!==0||scopeCount>0;
+    const tr=(key,fallback)=>typeof window.lentoTranslate==='function'?window.lentoTranslate(key,fallback):fallback;count.textContent=document.documentElement?.lang?.startsWith('zh')?n+' 项物料':n+' '+tr(n===1?'catalogCountOne':'catalogCountMany',n===1?'product':'products');if(filterWarn){if(ignoredParams.length){const zh=document.documentElement?.lang?.startsWith('zh');filterWarn.textContent=zh?`未识别的筛选条件（${ignoredParams.join('、')}）已忽略，当前显示全部 ${n} 项物料。`:`Unrecognized filter (${ignoredParams.join(', ')}) was ignored — showing ${n} matching materials.`;filterWarn.hidden=false}else filterWarn.hidden=true}if(more){more.hidden=!paged||n<=pageLimit;more.textContent=document.documentElement?.lang?.startsWith('zh')?`继续查看（已显示 ${Math.min(n,pageLimit)} / ${n} 项）`:`Show more profiles (${Math.min(n,pageLimit)} / ${n})`;}const scopeCount=showScope(q,seen);if(scopeCount)count.textContent+=document.documentElement?.lang?.startsWith('zh')?' · '+scopeCount+' 项扩展档案':' · '+scopeCount+' additional profiles';empty.hidden=n!==0||scopeCount>0;
     let dym=empty.querySelector?.('.lt-dym');
     if(!empty.hidden&&typeof document.createElement==='function'&&typeof empty.prepend==='function'){
       const alts=suggest(q);
@@ -108,7 +122,7 @@
   function syncControls(){
     if(typeof CustomEvent==='function')document.dispatchEvent(new CustomEvent('catalog:filters'));
   }
-  document.getElementById('clear-product-filters')?.addEventListener('click',()=>{for(const control of Object.values(controls))control.value='';update(true);syncControls();search.focus()});
+  document.getElementById('clear-product-filters')?.addEventListener('click',()=>{ignoredParams=[];for(const control of Object.values(controls))control.value='';update(true);syncControls();search.focus()});
   document.querySelectorAll('[data-catalog-view]').forEach(button=>button.addEventListener?.('click',()=>{const compact=button.dataset.catalogView==='table';document.querySelector('.catalog-grid')?.classList.toggle('compact-view',compact);document.querySelectorAll('[data-catalog-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));}));
-  readLocation();update();document.addEventListener('lento:language',()=>update());document.addEventListener('catalog:updated',()=>{cards=[...document.querySelectorAll('.catalog-card')];addOptions(type,'kind');addOptions(area,'area',document.getElementById('area-filter'));addOptions(stage,'stage',document.getElementById('stage-filter'));readLocation();update();syncControls()});search.addEventListener('input',()=>update(true));for(const control of [type,area,stage,...(vertical?[vertical]:[])])control.addEventListener('change',()=>update(true));window.addEventListener('popstate',()=>{readLocation();update();syncControls()});
+  readLocation();update();document.addEventListener('lento:language',()=>update());document.addEventListener('catalog:updated',()=>{cards=[...document.querySelectorAll('.catalog-card')];addOptions(type,'kind');addOptions(area,'area',document.getElementById('area-filter'));addOptions(stage,'stage',document.getElementById('stage-filter'));readLocation();update();syncControls()});search.addEventListener('input',()=>{ignoredParams=[];update(true)});for(const control of [type,area,stage,...(vertical?[vertical]:[])])control.addEventListener('change',()=>{ignoredParams=[];update(true)});window.addEventListener('popstate',()=>{readLocation();update();syncControls()});
 })();

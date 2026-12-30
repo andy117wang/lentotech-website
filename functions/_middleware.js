@@ -21,10 +21,12 @@ export async function onRequest(context){
   if(method==='GET'||method==='HEAD'){
     const base=url.pathname.startsWith('/zh/')?'/zh':'';
     const part=url.pathname.slice(base.length);
-    const aliases=new Map([['cdmo','services'],['intelligence','news'],['manufacturing-network','sourcing/cdmo/manufacturing-network/'],['supplier-qualification','supplier-partners'],['guides','insights/'],['privacy-policy','privacy'],['terms-of-use','terms']]);
+    const aliases=new Map([['cdmo','services'],['intelligence','news'],['manufacturing-network','sourcing/cdmo/manufacturing-network/'],['supplier-qualification','supplier-partners'],['guides','insights/'],['privacy-policy','privacy'],['terms-of-use','terms'],['sourcing/research-cdmo','sourcing/phase-3-pipeline/']]);
     const alias=aliases.get(part.slice(1).replace(/\/$/,''));
     let target=url.pathname;
     if(alias)target=base+'/'+alias;
+    else if(/^\/zh\/cdmo-guide\/?$/.test(url.pathname))target='/zh/services';
+    else if(/^\/zh\/api-second-source\/?$/.test(url.pathname))target='/zh/insights/second-source-api-qualification/';
     else if(/^\/(?:products(?:\/[a-z0-9-]+)?|about|services|contact|news(?:-[a-z0-9-]+)?|privacy|terms|supplier-partners|procurement-demand)\/$/.test(part))target=base+part.slice(0,-1);
     else if(/^\/(?:quality|sourcing|insights)(?:\/[a-z0-9-]+)*$/.test(part)||url.pathname==='/zh')target+='/';
     if(target!==url.pathname){

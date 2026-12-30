@@ -150,5 +150,20 @@ test('auto-release defaults to manual, exports zero PII in allowlist mode, quara
     const patchOk=await api.onRequestPatch({request:new Request(base,{method:'PATCH',headers:{Origin:'https://example.test',Authorization:'Bearer '+'x'.repeat(30)},body:JSON.stringify({id:'33333333-3333-4333-8333-333333333333',action:'retry-release'})}),env:{...baseEnv,MUSE_AUTO_RELEASE_MODE:'allowlist',FEEDBACK_DB:makeDb()}});
     assert.equal(patchOk.status,200);
     assert.equal((await patchOk.json()).release_state,'queued');
+    // Option A (#77): full details go ONLY to direct owner notify endpoint, never to Muse OPS_DB; spam skips notify
+    const opsCalls=[],notifyCalls=[];
+    globalThis.fetch=async(u,opts)=>{
+      if(String(u).includes('siteverify'))return Response.json({success:true,hostname:'example.test'});
+      if(String(u).includes('owner-notify')){notifyCalls.push(JSON.parse(opts.body));return Response.json({ok:true});}
+      opsCalls.push(opts.body);return Response.json({ok:true},{status:201});
+    };
+    const bothEnv={...baseEnv,MUSE_AUTO_RELEASE_MODE:'auto',OWNER_NOTIFY_MODE:'on',OWNER_NOTIFY_ENDPOINT:'https://notify.example/api/owner-notify',OWNER_NOTIFY_TOKEN:'n'.repeat(48),FEEDBACK_DB:makeDb()};
+    assert.equal((await post({message:'Product: Amphotericin B\nCAS: 1397-89-3\nPhone / WhatsApp: +1-555-9999'},bothEnv)).status,201);
+    assert.equal(opsCalls.length,1);assert.equal(notifyCalls.length,1);
+    assert.ok(!opsCalls[0].includes('555-9999')&&!opsCalls[0].includes('Secret Buyer'),'PII must stay out of Muse queue');
+    assert.ok(notifyCalls[0].message.includes('555-9999')&&notifyCalls[0].email==='buyer@pharma.example','Owner copy gets full details');
+    opsCalls.length=0;notifyCalls.length=0;
+    await post({email:'spam@mailinator.com',message:'Buy cheap casino backlink https://a.test https://b.test https://c.test'},bothEnv);
+    assert.equal(opsCalls.length,0);assert.equal(notifyCalls.length,0,'Spam quarantined from both Muse and owner inbox');
   }finally{globalThis.fetch=orig}
 });

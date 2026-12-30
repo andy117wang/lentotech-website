@@ -1,4 +1,5 @@
 import { classifyInbound, dispatchAutoRelease, recordReleaseOutcome } from '../lib/auto-release.js';
+import { dispatchOwnerNotify } from '../lib/owner-notify.js';
 
 const json=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const limit=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
@@ -54,14 +55,26 @@ export async function onRequestPost({request,env,waitUntil}){
     id=[hex.slice(0,8),hex.slice(8,12),'4'+hex.slice(13,16),'a'+hex.slice(17,20),hex.slice(20,32)].join('-');
   }
   const receipt='LT-'+id.slice(0,8).toUpperCase();
-  const recorded=message+'\n[Privacy notice '+input.consent+' · '+new Date().toISOString()+']';
+  const nowIso=new Date().toISOString();
+  const recorded=message+'\n[Privacy notice '+input.consent+' · '+nowIso+']';
   const resultWrite=await env.FEEDBACK_DB.prepare("INSERT INTO feedback (id,name,email,type,message,status) VALUES (?,?,?,?,?,'new') ON CONFLICT(id) DO NOTHING").bind(id,name,email,type,recorded).run();
   if(resultWrite?.success===false)return json({error:'Storage unavailable'},503);
   const mode=['manual','allowlist','auto'].includes(env.MUSE_AUTO_RELEASE_MODE)?env.MUSE_AUTO_RELEASE_MODE:'manual';
-  if(mode!=='manual'){
-    const task=runAutoRelease({env,id,email,type,message});
-    if(typeof waitUntil==='function')waitUntil(task);
-    else await task;
+  const notifyOn=env.OWNER_NOTIFY_MODE==='on'&&!!env.OWNER_NOTIFY_ENDPOINT&&!!env.OWNER_NOTIFY_TOKEN;
+  if(mode!=='manual'||notifyOn){
+    const work=(async()=>{
+      let decision=null;
+      if(mode!=='manual'){
+        decision=await runAutoRelease({env,id,email,type,message});
+      }else{
+        decision=classifyInbound({id,email,type,message,mode:'auto'});
+      }
+      if(notifyOn&&decision?.action!=='quarantine'){
+        await dispatchOwnerNotify({env,payload:{ref:receipt,id,created_at:nowIso,name,email,type,message}});
+      }
+    })();
+    if(typeof waitUntil==='function')waitUntil(work);
+    else await work;
   }
   return json({ok:true,ref:receipt},201);
 }

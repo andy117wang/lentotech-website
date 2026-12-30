@@ -1,0 +1,21 @@
+# Standalone private owner inquiry email notifier (#77 Option A).
+# Sends full inquiry details strictly to Andy's verified mailbox; never touches Muse AI.
+name = "lentotech-owner-notify"
+main = "worker.mjs"
+compatibility_date = "2026-12-28"
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = false
+
+[vars]
+NOTIFY_MODE = "on"
+ALERT_FROM = "inquiries@notify.lentotech.com"
+ALERT_TO = "andy.w@dotmail.com"
+
+[[send_email]]
+name = "EMAIL"
+destination_address = "andy.w@dotmail.com"
+
+# Set secret via: wrangler secret put OWNER_NOTIFY_TOKEN (43-128 chars [A-Za-z0-9_-])

@@ -27,6 +27,13 @@
   const tr=(key,fallback)=>typeof window.lentoTranslate==='function'?window.lentoTranslate(key,fallback):fallback;
   const say=text=>{if(note)note.textContent=text};
   const zh=typeof document.documentElement?.lang==='string'&&document.documentElement.lang.startsWith('zh');
+  if(zh&&typeof form.querySelectorAll==='function'){
+    for(const field of form.querySelectorAll('input,textarea,select')){
+      const clear=()=>field.setCustomValidity?.('');
+      field.addEventListener?.('input',clear);field.addEventListener?.('change',clear);
+      field.addEventListener?.('invalid',()=>{const v=field.validity;if(!v)return;if(v.valueMissing)field.setCustomValidity(field.type==='checkbox'?'请勾选同意后再提交':'请填写此项');else if(v.typeMismatch&&field.type==='email')field.setCustomValidity('请输入有效的工作邮箱');else if(v.tooLong)field.setCustomValidity('内容超出字数上限，请适当精简')});
+    }
+  }
   const pending=document.getElementById?.('lt-intake-pending');
   const doneCheck=()=>{if(!checking)return;checking=false;if(pending)pending.hidden=true;button.disabled=false;button.removeAttribute?.('aria-busy')};
   if(pending)pending.hidden=false;

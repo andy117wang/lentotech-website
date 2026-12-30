@@ -62,6 +62,20 @@ test('API second-source assessment is findable and connects to the native intake
   assert.match(build,/'api-second-source\.html':'China API second-source assessment'/);
 });
 
+test('research-cdmo and EN-only Chinese URLs redirect cleanly without 404s',async()=>{
+  const {onRequest}=await import(new URL('../functions/_middleware.js',import.meta.url));
+  for(const [from,to] of [
+    ['/sourcing/research-cdmo/','/sourcing/phase-3-pipeline/'],
+    ['/sourcing/research-cdmo','/sourcing/phase-3-pipeline/'],
+    ['/zh/cdmo-guide','/zh/services'],
+    ['/zh/api-second-source','/zh/insights/second-source-api-qualification/']
+  ]){
+    const r=await onRequest({request:new Request('https://lentotech.com'+from),next:()=>{throw Error('should redirect '+from)}});
+    assert.equal(r.status,301,from);
+    assert.equal(r.headers.get('location'),'https://lentotech.com'+to,from);
+  }
+});
+
 test('discovery aliases and alternate slash forms resolve directly with query retained',async()=>{
   const paths=[['manufacturing-network','sourcing/cdmo/manufacturing-network/'],['supplier-qualification','supplier-partners'],['guides','insights/'],['intelligence','news'],['privacy-policy','privacy'],['terms-of-use','terms'],['cdmo','services'],['products/','products'],['products/nystatin/','products/nystatin'],['quality','quality/']];
   for(const locale of ['', '/zh'])for(const [key,target] of paths)for(const suffix of (key.includes('/')||key==='quality'?['']:['','/'])){

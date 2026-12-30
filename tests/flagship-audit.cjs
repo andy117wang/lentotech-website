@@ -268,3 +268,21 @@ discoveryReport().catch(err=>{console.error(err);process.exitCode=1});
  fs.writeFileSync('ui-preview/crawl-audit.csv',report.join('\n')+'\n');
  console.log('PASS',pairs.size/2,'reciprocal language pairs,',faqCount,'FAQ answers in HTML, 3 topic indexes');
 }
+{
+ const v2=read('lentotech-v2.css'),at=read('apple-trust.css'),allCss=v2+'\n'+at;
+ assert.ok(v2.includes('*,*::before,*::after{box-sizing:border-box}'),'box-sizing must cover pseudo-elements');
+ assert.ok(!/margin\s*:\s*0\s+-?\d+(?:\.\d+)?(?:px|rem|em)\b/.test(allCss),'Corrupted 2-value margin:0 X detected (expected 0 0 X)');
+ for(const m of allCss.matchAll(/padding\s*:\s*0\s+(-?\d+(?:\.\d+)?(?:px|rem|em))\s*(?:!important)?\s*[;}]/g)){
+   assert.ok(['9px','14px','16px','18px','20px'].includes(m[1]),'Unexpected 2-value padding:0 '+m[1]);
+ }
+ assert.match(at,/\.compact-view \.material-meta\{[^}]*grid-area:meta\b/,'compact-view material-meta must keep grid-area:meta');
+ assert.match(at,/\.catalog-view-toggle #product-count\{[^}]*margin:0 auto 0 0\b/,'#product-count must push left via margin:0 auto 0 0');
+ assert.match(at,/\.lt-filter-warn\{[^}]*max-width:none\b/,'.lt-filter-warn must span full container width');
+ assert.ok(v2.includes('max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px)'),'dialog needs vh fallback before dvh');
+ assert.ok(v2.includes('max-height:45vh;max-height:45dvh'),'chat log needs vh fallback before dvh');
+ for(const rel of ['sourcing/phase-3-pipeline/index.html','zh/sourcing/phase-3-pipeline/index.html']){
+   const tag=read(path.join(root,rel)).match(/<main\b[^>]*>/)?.[0]||'';
+   assert.equal((tag.match(/\bdata-brand\b/g)||[]).length,1,'Duplicate data-brand on <main> in '+rel);
+ }
+ console.log('PASS layout alignment CSS regression gates');
+}

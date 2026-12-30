@@ -235,7 +235,7 @@ export async function addPhase3Hub({dist, langRoute}) {
         ]}
       ]
     };
-    const main = `<main id="main" class="wrap quality-page phase3-hub" data-brand>
+    const main = `<main id="main" class="wrap quality-page phase3-hub">
       <nav class="crumbs" aria-label="${t('Breadcrumb', '面包屑导航')}"><a href="${zh ? '/zh/' : '/'}">${t('Home', '首页')}</a> / <a href="${zh ? '/zh/sourcing/' : '/sourcing/'}">${t('Specialties', '寻源领域')}</a> / ${t('R&D pipeline', '研发管线')}</nav>
       <p class="eyebrow">${t('RESEARCH & CDMO', '小分子与多肽 CDMO 管线')}</p>
       <h1>${t('Small molecules, peptides & CDMO synthesis pipeline', '小分子、多肽与 CDMO 定制合成管线')}</h1>

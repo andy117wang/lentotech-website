@@ -186,7 +186,7 @@ export async function upgrade({root,dist,newsArchive=[],activeProducts,publicFoc
  const fontCss=await readFile(join(root,'fonts/google-fonts.css'),'utf8').catch(()=> '');
  let flagshipCss=(await readFile(join(root,'lentotech-v2.css'),'utf8')).replaceAll('swiss-','lt-').replaceAll('#0055ff','#0071e3')+'\n'+await readFile(join(root,'apple-trust.css'),'utf8');
  // Shorten repeated CSS variable references without touching the public tokens.
- const tokens=['ink-secondary','ink-primary','border-strong','border-subtle','accent-link','font-mono','font-sans','bg-subtle','container-max','accent-primary','radius-md','radius-lg','header-height'];
+ const tokens=['ink-secondary','ink-primary','border-strong','border-subtle','accent-link','font-mono','font-sans','bg-subtle','container-max','accent-primary','radius-md','radius-lg','header-height','ink-tertiary','rule','radius-sm'];
  let aliases='';
  tokens.forEach((token,i)=>{
    const short='--z'+i;

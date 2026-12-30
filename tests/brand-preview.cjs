@@ -128,6 +128,12 @@ module.exports = async function brandPreview(browser, fileFor, variant = 'B') {
           const selector=page.locator('#core-vertical');
           assert.ok(await selector.isVisible());
           assert.equal(await selector.inputValue(),'');
+          assert.deepEqual(await selector.locator('option').evaluateAll(opts=>opts.map(o=>o.value)),
+            ['','Research','Fermentation APIs','Cephalosporins','Quinolones','Inhalation APIs','Key Intermediates','Extended Catalog']);
+          await selector.selectOption('Fermentation APIs');
+          assert.ok((await page.locator('.catalog-card:visible').count())>0);
+          assert.equal(await page.locator('.catalog-card:visible:not([data-vertical="Fermentation APIs"])').count(),0);
+          await selector.selectOption('');
           assert.ok(await page.locator('.catalog-card:visible .material-copy p:not(.material-inn)').first().isVisible());
           assert.ok(await selector.evaluate(el=>el.getBoundingClientRect().right<=innerWidth));
         }

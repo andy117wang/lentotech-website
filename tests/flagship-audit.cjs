@@ -197,6 +197,8 @@ async function discoveryReport(){
    rows.push([u,last,links.size,...Array(7).fill('')].join(','));
  }
  fs.mkdirSync('ui-preview',{recursive:true});
+ const chinese=[...targets.keys()].filter(p=>p.startsWith('/zh/')).map(p=>host+p);
+ fs.writeFileSync('ui-preview/baidu-priority.txt',chinese.join('\n')+'\n');
  fs.writeFileSync('ui-preview/priority-urls.csv',rows.join('\n')+'\n');
  console.log('PASS',targets.size,'priority pages,',images.size,'topic images and unique descriptions');
 }

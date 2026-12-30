@@ -143,6 +143,8 @@
       const updateChoices=()=>{
         const cards=[...catalogMain.querySelectorAll('.catalog-card')];
         for(const option of specialty.options){
+          // If value was implicit, freeze it before adding a translated count to the label.
+          if(!option.hasAttribute('value'))option.value=option.textContent.trim();
           const key=option.value;
           const count=cards.filter(c=>(!kind.value||kind.value===c.dataset.kind)&&(!key||key===c.dataset.vertical)).length;
           option.disabled=!!key&&!count&&key!==specialty.value;

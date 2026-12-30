@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
-const source=await readFile(new URL('../functions/api/feedback.js',import.meta.url),'utf8');
-const api=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+import * as api from '../functions/api/feedback.js';
+import { classifyInbound } from '../functions/lib/auto-release.js';
 const base='https://example.test/api/feedback';
 test('fails closed when database and verification are missing',async()=>{
   const r=await api.onRequestPost({request:new Request(base,{method:'POST'}),env:{}});assert.equal(r.status,503);
@@ -45,4 +44,95 @@ test('a lost receipt can be retried without a second write, and consent is manda
     assert.deepEqual(await (await send(version)).json(),first);assert.equal(ids.size,1);
     await send(version,'Changed');assert.equal(ids.size,2);
   }finally{globalThis.fetch=before}
+});
+
+test('auto-release defaults to manual, exports zero PII in allowlist mode, quarantines spam, retries 5xx, and survives pre-migration D1',async()=>{
+  const orig=globalThis.fetch;
+  // 1. Default manual mode never calls auto-release endpoint
+  let outCalls=[];
+  globalThis.fetch=async(u,opts)=>{
+    if(String(u).includes('siteverify'))return Response.json({success:true,hostname:'example.test'});
+    outCalls.push({u:String(u),opts});
+    return Response.json({ok:true},{status:201});
+  };
+  const updates=[];
+  const makeDb=(failOutbox=false)=>({
+    prepare(sql){
+      return {
+        bind(...args){
+          return {
+            async run(){
+              if(failOutbox&&sql.includes('release_state'))throw Error('no such column');
+              if(sql.includes('release_state'))updates.push({sql,args});
+              return {success:true};
+            },
+            async first(){
+              return {id:'33333333-3333-4333-8333-333333333333',email:'buyer@pharma.example',type:'Product',message:'Product: Amphotericin B\nQuantity / unit: 25 kg\nTarget markets: EU\nRequested documents: COA, DMF'};
+            },
+          };
+        },
+        async all(){
+          if(failOutbox&&sql.includes('release_state'))throw Error('no such column');
+          return {results:[]};
+        },
+      };
+    },
+  });
+  const post=(body,env)=>api.onRequestPost({request:new Request(base,{method:'POST',headers:{Origin:'https://example.test'},body:JSON.stringify({name:'Secret Buyer',email:'buyer@pharma.example',type:'Product',challenge:'tok',consent:'accepted-v2026-12-29',...body})}),env});
+  try{
+    const baseEnv={TURNSTILE_SECRET:'s',TURNSTILE_SITE_KEY:'k',MUSE_AUTO_RELEASE_ENDPOINT:'https://ops.example/api/muse-ops',MUSE_AUTO_RELEASE_TOKEN:'a'.repeat(48)};
+    // Manual default
+    assert.equal((await post({message:'Product: Amphotericin B\nCAS 1397-89-3'},{...baseEnv,FEEDBACK_DB:makeDb()})).status,201);
+    assert.equal(outCalls.length,0);
+    // Allowlist exact CAS match -> sends minimized payload with ZERO PII
+    const r2=await post({message:'Product: Amphotericin B\nCAS: 1397-89-3\nQuantity / unit: 25 kg\nTarget markets: EU\nRequested documents: COA, DMF\nConfidential project code: SECRET-99'},{...baseEnv,MUSE_AUTO_RELEASE_MODE:'allowlist',FEEDBACK_DB:makeDb()});
+    assert.equal(r2.status,201);
+    assert.equal(outCalls.length,1);
+    assert.equal(outCalls[0].u,'https://ops.example/api/muse-ops?lane=buyer');
+    const sent=outCalls[0].opts.body;
+    assert.ok(!sent.includes('Secret Buyer')&&!sent.includes('buyer@pharma.example')&&!sent.includes('SECRET-99'),'PII leaked in auto-release payload');
+    const parsed=JSON.parse(sent);
+    assert.equal(parsed.action,'auto-release');
+    assert.equal(parsed.market,'eu');
+    assert.equal(parsed.quantity,'10-50kg');
+    assert.deepEqual(parsed.docs,['coa','dmf']);
+    assert.equal(updates.at(-1).args[0],'queued');
+    // Allowlist non-match stays manual_pending
+    outCalls=[];
+    await post({message:'Custom unlisted molecule XYZ-001'},{...baseEnv,MUSE_AUTO_RELEASE_MODE:'allowlist',FEEDBACK_DB:makeDb()});
+    assert.equal(outCalls.length,0);
+    assert.equal(updates.at(-1).args[0],'manual_pending');
+    // Spam quarantine
+    const q=classifyInbound({id:'44444444-4444-4444-8444-444444444444',email:'x@mailinator.com',type:'Product',message:'Amphotericin B 1397-89-3',mode:'allowlist'});
+    assert.equal(q.state,'quarantined');
+    // Upstream 503 retries once, marks failed, STILL returns 201 to visitor
+    let tries=0;
+    globalThis.fetch=async u=>{
+      if(String(u).includes('siteverify'))return Response.json({success:true,hostname:'example.test'});
+      tries++;
+      return Response.json({error:'down'},{status:503});
+    };
+    const r5=await post({message:'Product: Amphotericin B\nCAS: 1397-89-3'},{...baseEnv,MUSE_AUTO_RELEASE_MODE:'allowlist',FEEDBACK_DB:makeDb()});
+    assert.equal(r5.status,201);
+    assert.equal(tries,2);
+    assert.equal(updates.at(-1).args[0],'failed');
+    assert.equal(updates.at(-1).args[1],2);
+    // Pre-migration D1 (missing outbox columns) still serves 200 GET & 201 POST
+    globalThis.fetch=async u=>{
+      if(String(u).includes('/user'))return Response.json({login:'andy117wang'});
+      if(String(u).includes('/repos/'))return Response.json({full_name:'andy117wang/lentotech-website',permissions:{push:true}});
+      if(String(u).includes('siteverify'))return Response.json({success:true,hostname:'example.test'});
+      return Response.json({ok:true},{status:201});
+    };
+    assert.equal((await post({message:'Product: Amphotericin B\nCAS: 1397-89-3'},{...baseEnv,MUSE_AUTO_RELEASE_MODE:'allowlist',FEEDBACK_DB:makeDb(true)})).status,201);
+    const getRes=await api.onRequestGet({request:new Request(base,{headers:{Authorization:'Bearer '+'x'.repeat(30)}}),env:{FEEDBACK_DB:makeDb(true),MUSE_AUTO_RELEASE_MODE:'allowlist'}});
+    assert.equal(getRes.status,200);
+    assert.equal((await getRes.json()).autoReleaseMode,'manual');
+    // PATCH retry-release requires owner auth & dispatches cleanly
+    const patchUnauth=await api.onRequestPatch({request:new Request(base,{method:'PATCH',headers:{Origin:'https://example.test'},body:JSON.stringify({id:'33333333-3333-4333-8333-333333333333',action:'retry-release'})}),env:{...baseEnv,MUSE_AUTO_RELEASE_MODE:'allowlist',FEEDBACK_DB:makeDb()}});
+    assert.equal(patchUnauth.status,401);
+    const patchOk=await api.onRequestPatch({request:new Request(base,{method:'PATCH',headers:{Origin:'https://example.test',Authorization:'Bearer '+'x'.repeat(30)},body:JSON.stringify({id:'33333333-3333-4333-8333-333333333333',action:'retry-release'})}),env:{...baseEnv,MUSE_AUTO_RELEASE_MODE:'allowlist',FEEDBACK_DB:makeDb()}});
+    assert.equal(patchOk.status,200);
+    assert.equal((await patchOk.json()).release_state,'queued');
+  }finally{globalThis.fetch=orig}
 });

@@ -9,6 +9,8 @@ enabled = false
 [vars]
 OPS_MODE = "owner-reviewed-v1"
 # OPS_EXPIRES_AT must be UTC and within 31 days. No actual secret in config.
+# Optional least-privilege auto-release credential (#72) — set via `wrangler secret put OPS_AUTO_RELEASE_TOKEN`
+# (43-128 chars [A-Za-z0-9_-], distinct from OPS_AGENT_TOKEN and OPS_REVIEWER_TOKEN).
 [[d1_databases]]
 binding = "OPS_DB"
 database_name = "lentotech-muse-operations"

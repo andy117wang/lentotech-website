@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-31",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "July 23-24, 2026: Meeting of the Pharmacy Compounding Advisory Committee - 07/23/2026",
+        "url": "https://www.fda.gov/advisory-committees/advisory-committee-calendar/july-23-24-2026-meeting-pharmacy-compounding-advisory-committee-07232026",
+        "date": "2026-12-30"
+      },
+      {
+        "source": "FDA",
+        "title": "FDA approves drug to reduce triglycerides in adults with familial chylomicronemia syndrome",
+        "url": "https://www.fda.gov/drugs/notable-approvals-drugs/fda-approves-drug-reduce-triglycerides-adults-familial-chylomicronemia-syndrome",
+        "date": "2026-12-29"
+      }
+    ],
+    "publishedAt": "2026-12-31T00:29:15+08:00"
+  },
+  {
     "date": "2026-12-30",
     "stories": [
       {

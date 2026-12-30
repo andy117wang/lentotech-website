@@ -62,14 +62,14 @@ function localizeChineseMetadata(html,path,origin) {
 // A final publishing pass keeps the managed source records and compatibility routes intact.
 export async function upgrade({root,dist,newsArchive=[],activeProducts,publicFocus,focusIdentity,materialCN,semanticPath,scopeIndex,sourcingIndex,esc}){
  const molecules=JSON.parse(await readFile(join(root,'molecule-index.json'),'utf8'));
- const logoBytes=await readFile(join(root,'brand-lockup.png'));
- const logoLightBytes=await readFile(join(root,'brand-lockup-light.png'));
+ const logoBytes=await readFile(join(root,'brand-lockup-520.webp'));
+ const logoLightBytes=await readFile(join(root,'brand-lockup-light-520.webp'));
  const ogBytes=await readFile(join(root,'brand-share.png'));
  const logoHash=createHash('sha256').update(logoBytes).digest('hex').slice(0,10);
  const logoLightHash=createHash('sha256').update(logoLightBytes).digest('hex').slice(0,10);
  const ogHash=createHash('sha256').update(ogBytes).digest('hex').slice(0,10);
- const logoFile='assets/img/brand-lockup-'+logoHash+'.png';
- const logoLightFile='assets/img/brand-lockup-light-'+logoLightHash+'.png';
+ const logoFile='assets/img/brand-lockup-'+logoHash+'.webp';
+ const logoLightFile='assets/img/brand-lockup-light-'+logoLightHash+'.webp';
  const ogFile='assets/img/brand-og-'+ogHash+'.png';
  const origin='https://lentotech.com',read=f=>readFile(join(dist,f),'utf8'),put=async(f,v)=>{await mkdir(dirname(join(dist,f)),{recursive:true});await writeFile(join(dist,f),v)};
  const plain=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();

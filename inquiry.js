@@ -43,8 +43,8 @@
     const maxLen=Number(reqField.getAttribute?.('maxlength'))||3000;
     const warnAt=Math.round(maxLen*0.9);
     const counter=document.createElement('p');counter.className='char-count';counter.setAttribute?.('aria-live','polite');reqField.after(counter);
-    updateCounter=()=>{const used=String(reqField.value||'').length;counter.textContent=used+' / '+maxLen;counter.classList?.toggle('is-over',used>warnAt)};
-    reqField.addEventListener?.('input',updateCounter);form.addEventListener?.('reset',()=>queueMicrotask?.(updateCounter));updateCounter();
+    updateCounter=()=>{const used=String(reqField.value||'').length;counter.textContent=used+' / '+maxLen+(maxLen>=3000?(zh?'（备注字数；含其他字段总上限 3000）':' (notes; 3,000 total incl. brief fields)'):'');counter.classList?.toggle('is-over',used>warnAt)};
+    reqField.addEventListener?.('input',updateCounter);reqField.addEventListener?.('change',updateCounter);window.addEventListener?.('pageshow',updateCounter);form.addEventListener?.('reset',()=>queueMicrotask?.(updateCounter));updateCounter();queueMicrotask?.(updateCounter);
   }
   const readiness=fetch('/api/feedback?config=1',{cache:'no-store',...(typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(8000)}:{})}).then(r=>r.ok?r.json():null).then(config=>{
     if(!config?.available||!config.siteKey){doneCheck();return;}

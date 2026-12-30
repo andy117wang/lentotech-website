@@ -207,7 +207,10 @@
     if(!docs.value)docs.value=['COA','GMP','DMF','CEP'].filter(key=>requested.includes(key)).join(', ');
     const field = form.elements.requirement;
     const docEn='Please confirm which quality and regulatory documents are available for this product.',docZh='请确认该产品可提供哪些质量和注册资料。';
-    if (!field.value || field.value===docEn || field.value===docZh) field.value = ((location.pathname||'').startsWith('/zh/') || document.documentElement.lang.startsWith('zh')) ? docZh : docEn;
+    if (!field.value || field.value===docEn || field.value===docZh) {
+      field.value = ((location.pathname||'').startsWith('/zh/') || document.documentElement.lang.startsWith('zh')) ? docZh : docEn;
+      field.dispatchEvent(new Event('input', {bubbles:true}));
+    }
   }
   if (items.length) form.addEventListener('reset', () => {
     try { sessionStorage.removeItem('lentotech:inquiry-paths'); sessionStorage.removeItem('lentotech:inquiry-selection-v2'); } catch {}

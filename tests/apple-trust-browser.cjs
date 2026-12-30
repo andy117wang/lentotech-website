@@ -150,5 +150,51 @@ for(const locale of ['', '/zh']){
  await p.goto('https://lentotech.com'+locale+'/products?q=ceftriaxone');
  assert.match(await p.locator('#product-count').innerText(),/2 (additional profiles|项扩展档案)/);
 }
-assert.equal(errs.length,0,errs.join('\n'));console.log('PASS: 9 aligned materials, 4 research spotlights, 4 specialties, exact CAS lookup and bilingual RFQ draft, 105 unified catalog cards, 10-item cart and removal, separate Chinese supplier intake, localized compliance routes, no runtime errors.');
+// Layout alignment & regression gates (desktop 1440, tablet 830, mobile 375).
+await p.setViewportSize({width:1440,height:900});
+await p.goto('https://lentotech.com/');
+const homeBox=await p.evaluate(()=>({
+  boxBefore:getComputedStyle(document.body,'::before').boxSizing,
+  h1X:document.querySelector('.hero-copy h1').getBoundingClientRect().left,
+  pX:document.querySelector('.hero-copy > p:not(.hero-kicker)').getBoundingClientRect().left,
+}));
+assert.equal(homeBox.boxBefore,'border-box');
+assert.ok(Math.abs(homeBox.h1X-homeBox.pX)<=1,'Home hero h1/p misaligned: '+JSON.stringify(homeBox));
+await p.goto('https://lentotech.com/services');
+const svcBox=await p.evaluate(()=>({
+  h1X:document.querySelector('.about-intro h1').getBoundingClientRect().left,
+  pX:document.querySelector('.about-intro p').getBoundingClientRect().left,
+  ctaX:document.querySelector('.about-intro .lead-actions a').getBoundingClientRect().left,
+  h2X:document.querySelector('.quality-page section h2').getBoundingClientRect().left,
+  h3X:document.querySelector('.service-evidence-grid h3').getBoundingClientRect().left,
+  h3pX:document.querySelector('.service-evidence-grid p').getBoundingClientRect().left,
+}));
+assert.ok(Math.max(svcBox.h1X,svcBox.pX,svcBox.ctaX,svcBox.h2X)-Math.min(svcBox.h1X,svcBox.pX,svcBox.ctaX,svcBox.h2X)<=1,'/services left edges misaligned: '+JSON.stringify(svcBox));
+assert.ok(Math.abs(svcBox.h3X-svcBox.h3pX)<=1,'/services card h3/p misaligned: '+JSON.stringify(svcBox));
+await p.goto('https://lentotech.com/sourcing/phase-3-pipeline/');
+const p3Fit=await p.evaluate(()=>{const w=document.querySelector('.table-wrap'),t=document.querySelector('.phase3-table');return{wrapW:w.clientWidth,tableW:t.scrollWidth,h2Top:document.querySelector('main h2').getBoundingClientRect().top,ctaBot:document.querySelector('.lead-actions a').getBoundingClientRect().bottom}});
+assert.ok(p3Fit.tableW<=p3Fit.wrapW+2,'Phase 3 table clips at 1440px: '+JSON.stringify(p3Fit));
+assert.ok(p3Fit.h2Top-p3Fit.ctaBot>=20,'Phase 3 h2 collides with CTA: '+JSON.stringify(p3Fit));
+await p.goto('https://lentotech.com/products?vertical=bogus');
+const catBox=await p.evaluate(()=>({
+  mainW:document.querySelector('.catalog-main').getBoundingClientRect().width,
+  warnW:document.querySelector('#filter-warning').getBoundingClientRect().width,
+  h1X:document.querySelector('.catalog-main h1').getBoundingClientRect().left,
+  cntX:document.querySelector('#product-count').getBoundingClientRect().left,
+}));
+assert.ok(catBox.warnW>=catBox.mainW*0.95,'#filter-warning too narrow: '+JSON.stringify(catBox));
+assert.ok(Math.abs(catBox.cntX-catBox.h1X)<=1,'#product-count not flush left: '+JSON.stringify(catBox));
+await p.setViewportSize({width:830,height:900});
+await p.goto('https://lentotech.com/');
+const tabBox=await p.evaluate(()=>({
+  h1X:document.querySelector('.hero-copy h1').getBoundingClientRect().left,
+  h2X:document.querySelector('.obsidian-cdmo h2, main section h2').getBoundingClientRect().left,
+}));
+assert.ok(Math.abs(tabBox.h1X-tabBox.h2X)<=2,'Tablet 830px hero h1 jumped vs h2: '+JSON.stringify(tabBox));
+await p.setViewportSize({width:375,height:812});
+await p.goto('https://lentotech.com/products');
+await p.locator('[data-catalog-view=table]').click();
+const mobMeta=await p.evaluate(()=>document.querySelector('.compact-view .material-meta').getBoundingClientRect().width);
+assert.ok(mobMeta>=200,'Mobile compact-view .material-meta crushed: '+mobMeta);
+assert.equal(errs.length,0,errs.join('\n'));console.log('PASS: 9 aligned materials, 4 research spotlights, 4 specialties, exact CAS lookup and bilingual RFQ draft, 105 unified catalog cards, 10-item cart and removal, separate Chinese supplier intake, localized compliance routes, layout alignment gates, no runtime errors.');
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

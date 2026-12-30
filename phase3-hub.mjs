@@ -235,7 +235,7 @@ export async function addPhase3Hub({dist, langRoute}) {
         ]}
       ]
     };
-    const main = `<main id="main" class="wrap quality-page phase3-hub" data-brand>
+    const main = `<main id="main" class="wrap quality-page phase3-hub">
       <nav class="crumbs" aria-label="${t('Breadcrumb', '面包屑导航')}"><a href="${zh ? '/zh/' : '/'}">${t('Home', '首页')}</a> / <a href="${zh ? '/zh/sourcing/' : '/sourcing/'}">${t('Specialties', '寻源领域')}</a> / ${t('R&D pipeline', '研发管线')}</nav>
       <p class="eyebrow">${t('RESEARCH & CDMO', '小分子与多肽 CDMO 管线')}</p>
       <h1>${t('Small molecules, peptides & CDMO synthesis pipeline', '小分子、多肽与 CDMO 定制合成管线')}</h1>
@@ -247,7 +247,7 @@ export async function addPhase3Hub({dist, langRoute}) {
       <section>
         <h2>${t('Compare 10 research profiles', '10 项研发参考档案')}</h2>
         <p>${t('Identifiers cross-checked against PubChem and ClinicalTrials.gov (Dec 29, 2026). Confirm salt/polymorph state and target-market patent eligibility before project initiation.', '分子标识与临床试验号已于 2026 年 12 月 29 日对照 PubChem 与 ClinicalTrials.gov 核验。立项前请确认具体盐型/晶型及目标市场专利合规状态。')}</p>
-        <div class="table-wrap phase3-table-wrap"><table class="phase3-table">
+        <div class="table-wrap phase3-table-wrap"><table class="phase3-table"><colgroup><col style="width:13%"><col style="width:10%"><col style="width:12%"><col style="width:15%"><col style="width:12%"><col style="width:28%"><col style="width:10%"></colgroup>
           <thead><tr>
             <th>${t('Molecule', '分子名称')}</th>
             <th>${t('Code', '研发代号')}</th>

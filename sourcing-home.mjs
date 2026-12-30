@@ -39,7 +39,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
     return `<article class="featured-molecule">
       <div class="mol-title"><h3>${link(path,name)}</h3><span class="mol-sub">${escape(t(tagEn,tagZh))}</span></div>
       <span class="cas">CAS ${escape(r.cas)}</span>
-      <div class="molecule-bottom">${link('/contact?'+params,t('Request quote','索取报价'),'card-quote')}</div>
+      <div class="molecule-bottom">${link('/contact?'+params,t('Request quote','索取报价'),'card-quote').replace('<a ', `<a aria-label="${escape(t('Request quote for ','索取报价 — ')+r.name)}" `)}</div>
     </article>`;
   });
   const stories = (html.split('data-buyer-news>')[1] || '').split('</section>')[0];
@@ -88,7 +88,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
       <h3>${link('/products/' + item.slug, item.name)}</h3>
       <p class="phase3-mod">${escape(zh ? item.modalityZh : item.modalityEn)}</p>
       <p class="phase3-meta"><span class="cas">CAS ${escape(item.cas)}</span> <a href="https://clinicaltrials.gov/study/${item.nct[0]}" target="_blank" rel="noopener noreferrer">${item.nct[0]}</a></p>
-      <div class="phase3-foot">${link('/products/' + item.slug, t('View profile ›','查看档案 ›'), 'quiet-link')}<a class="card-quote" href="${escape(qUrl)}">${t('CDMO brief','CDMO 评估')}</a></div>
+      <div class="phase3-foot">${link('/products/' + item.slug, t('View profile ›','查看档案 ›'), 'quiet-link').replace('<a ', `<a aria-label="${escape(t('View profile — ','查看档案 — ')+item.name)}" `)}<a class="card-quote" href="${escape(qUrl)}" aria-label="${escape(t('CDMO brief — ','CDMO 评估 — ')+item.name)}">${t('CDMO brief','CDMO 评估')}</a></div>
     </article>`;
   }).join('');
   const heroMols = [
@@ -193,7 +193,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
         <p>${t('Check the manufacturing site, original batch COA and DMF or CEP status.','核对生产地址、原厂批次 COA 和 DMF 或 CEP 状态。')}</p>
         <div class="lead-actions"><a class="lead-link" href="${pdf}">${t('Open checklist (PDF)','下载核查清单（PDF）')}</a>${link('/quality/',t('Quality governance ›','查看质量与追溯体系 ›'))}</div>
       </div>
-      <a class="paper" href="${pdf}"><img src="/qa-${t('en','zh')}.png" alt="${t('Preview of the buyer qualification checklist','采购方资质核查清单预览')}" width="636" height="900" decoding="async"></a>
+      <a class="paper" href="${pdf}"><img src="/qa-${t('en','zh')}.webp" alt="${t('Preview of the buyer qualification checklist','采购方资质核查清单预览')}" width="560" height="792" loading="lazy" decoding="async"></a>
     </div></section>
     <section class="wrap division reports">
       <div class="section-line"><h2>${t('Guides & news','采购指南与行业动态')}</h2>${link('/news',t('All intelligence ›','全部行业情报 ›'))}</div>

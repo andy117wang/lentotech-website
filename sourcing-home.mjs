@@ -41,7 +41,7 @@ export function home(html, zh, all, focus, molecules, cnName) {
       <span class="cas">CAS ${escape(r.cas)}</span>
       <div class="molecule-bottom">${link('/contact?'+params,t('Request quote','索取报价'),'card-quote')}</div>
     </article>`;
-  }).join('');
+  });
   const stories = (html.split('data-buyer-news>')[1] || '').split('</section>')[0];
   const rawStories = (stories.match(/<article\b[^>]*>[\s\S]*?<\/article>/g) || []).map(story => {
     const href = story.match(/<a [^>]*href="([^"]+)"/)?.[1];
@@ -158,13 +158,14 @@ export function home(html, zh, all, focus, molecules, cnName) {
       </div>
     </section>
     <section class="wrap division">
-      <div class="section-line"><h2>${t('Sourcing specialties','重点寻源领域')}</h2>${link('/sourcing/',t('All specialties ›','查看全部领域 ›'))}</div>
+      <div class="section-line"><h2>${t('Featured specialties','精选寻源领域')}</h2>${link('/sourcing/',t('All specialties ›','查看全部领域 ›'))}</div>
       <div class="disciplines">${platform.map(([file,path,en,cn,desc,detail]) => `<a class="discipline" href="${local('/sourcing/'+path+'/')}"><img src="/specialty-${file}.jpg" alt="${escape(illustrations[file]+t(' (illustration)','（示意）'))}" loading="lazy" decoding="async" width="960" height="720"><div><h3>${escape(t(en,cn))} <span aria-hidden="true">›</span></h3><p>${escape(t(desc,detail))}</p></div></a>`).join('')}</div>
       <div class="other-paths">${link('/sourcing/phase-3-pipeline/',t('Research & CDMO ›','研发与 CDMO ›'))}${link('/sourcing/cephalosporin-intermediates/',t('Cephalosporin intermediates ›','头孢中间体 ›'))}${link('/sourcing/pharmaceutical-intermediates/',t('Other key intermediates ›','其他关键中间体 ›'))}${link('/sourcing/cdmo/manufacturing-network/',t('China manufacturing network ›','中国合作制造网络 ›'))}</div>
     </section>
     <section class="wrap division">
       <div class="section-line"><h2>${t('Selected materials','精选物料')}</h2>${link('/products',t('Full catalog ›','完整产品目录 ›'))}</div>
-      <div data-buyer-list class="selection-list">${rows}</div>
+      <div data-buyer-list class="selection-list">${rows.slice(0,6).join('')}<details class="more-materials"><summary>${t('Three more materials','另看三项物料')}</summary>${rows.slice(6).join('')}</details></div>
+      <div class="other-paths">${link('/products/rifamycin-o',t('Rifamycin O','利福霉素 O'))}${link('/products/pneumocandin-b0','Pneumocandin B0')}${link('/products/fr901379','FR901379')}</div>
       ${heroConsole}
     </section>
     <section class="wrap division phase3-band">

@@ -1,3 +1,4 @@
+import {enhance, priority, reviewed} from './discovery.mjs';
 import {appleTrust,facts,newsCN} from './apple-trust.mjs';
 import {renderNewsroomV2} from './newsroom-v2.mjs';
 import {addGuides} from './flagship-guides.mjs';
@@ -181,7 +182,18 @@ export async function upgrade({root,dist,newsArchive=[],activeProducts,publicFoc
  const phase3Routes=await addPhase3Hub({dist,langRoute});
  // Consolidate public style links in their original cascade order, then apply one maintained Swiss design system.
  const fontCss=await readFile(join(root,'fonts/google-fonts.css'),'utf8').catch(()=> '');
- const flagshipCss=(await readFile(join(root,'lentotech-v2.css'),'utf8')).replaceAll('swiss-','lt-').replaceAll('#0055ff','#0071e3')+'\n'+await readFile(join(root,'apple-trust.css'),'utf8');
+ let flagshipCss=(await readFile(join(root,'lentotech-v2.css'),'utf8')).replaceAll('swiss-','lt-').replaceAll('#0055ff','#0071e3')+'\n'+await readFile(join(root,'apple-trust.css'),'utf8');
+ // Shorten repeated CSS variable references without touching the public tokens.
+ const tokens=['ink-secondary','ink-primary','border-strong','border-subtle','accent-link','font-mono','font-sans','bg-subtle','container-max','accent-primary','radius-md','radius-lg','header-height'];
+ let aliases='';
+ tokens.forEach((token,i)=>{
+   const short='--z'+i;
+   const ref='var(--'+token+')';
+   if(flagshipCss.split(ref).length<6)return;
+   aliases+=short+':'+ref+';';
+   flagshipCss=flagshipCss.replaceAll(ref,'var('+short+')');
+ });
+ flagshipCss+=':root{'+aliases+'}';
  if(Buffer.byteLength(flagshipCss)>78000)throw Error('Public stylesheet exceeds 78KB excluding font declarations');
  await put(logoFile,logoBytes);
  await put(logoLightFile,logoLightBytes);
@@ -221,6 +233,15 @@ export async function upgrade({root,dist,newsArchive=[],activeProducts,publicFoc
     .replaceAll('Product name or CAS','产品名称或 CAS 号').replaceAll('Product or CAS','产品或 CAS 号').replace('Search products','搜索产品')
     .replace('Homepage','返回首页').replace('Explore specialties','浏览寻源领域').replace('Contact us','联系我们');
  await put('zh/404.html',missing);
+ const topics = new Map();
+ for (const filename of await readdir(join(root,'social'))) {
+   if(!/^[a-z0-9-]+\.jpg$/.test(filename))continue;
+   const data=await readFile(join(root,'social',filename));
+   const key=filename.slice(0,-4);
+   const path=priority.find(p=>p.split('/').filter(Boolean).at(-1)===key)||'/insights/'+key+'/';
+   const url='assets/img/'+key+'-'+createHash('sha256').update(data).digest('hex').slice(0,12)+'.jpg';
+   await put(url,data);topics.set(path,'/'+url);
+ }
  const files=[];async function allHtml(d=''){for(const e of await readdir(join(dist,d),{withFileTypes:true})){const f=d?d+'/'+e.name:e.name;if(e.isDirectory()){if(!['uploads','molecules','assets'].includes(e.name))await allHtml(f)}else if(e.name.endsWith('.html')&&!e.name.startsWith('manage'))files.push(f)}}await allHtml();
  for(const file of files){let h=await read(file);let path='/'+file.replace(/index\.html$/,'').replace(/\.html$/,'');if(file==='index.html')path='/';if(path.startsWith('/sourcing/zh/'))path=newLink(path);h=replaceLinks(h);if(langRoute.has(path))h=canonical(h,path,langRoute.get(path),path.startsWith('/zh/'));h=h.replace(/Engineered for clarity\.|Structure reference pending|To be confirmed for your project|Discuss requirements with our team/g,'').replace(/<img\b[^>]*(?:lab-illustrative|vials-illustrative|sourcing-vials|editorial-vials)[^>]*>/gi,'');h=h.replace(/<span class="press-art">\s*<\/span>/g,'');if(!/^\/(?:zh\/)?news(?:[-/]|$)/.test(path))h=h.replace(/<meta (?:property="og:image"|name="twitter:image") content="[^"]*">/g,m=>m.replace(/content="[^"]*"/,'content="'+origin+'/'+ogFile+'"'));if(path.startsWith('/zh/')){h=absolute(h);h=h.replace(/(href|action)="(\/[^"?#]*)([?#][^"]*)?"/g,(m,attr,target,suffix='')=>{const localized=langRoute.get(target);return localized?.startsWith('/zh/')?attr+'="'+localized+suffix+'"':m});}
   h=flagshipMarkup(h,path,all);if(path==='/news'||path==='/zh/news'){
@@ -263,7 +284,7 @@ export async function upgrade({root,dist,newsArchive=[],activeProducts,publicFoc
     const famZh={'Echinocandins &amp; polyene antifungals':'棘白菌素及多烯抗真菌药','Penicillins &amp; β-lactamase inhibitors':'青霉素及 β-内酰胺酶抑制剂','Macrolide antibiotics':'大环内酯类抗生素','Aminoglycosides &amp; related antibiotics':'氨基糖苷类及相关抗生素','Tetracyclines':'四环素类','Glycopeptides &amp; lipopeptides':'糖肽类与脂肽类','Immunosuppressants &amp; mTOR inhibitors':'免疫抑制剂与 mTOR 抑制剂','Statins &amp; other natural-product APIs':'他汀及其他天然产物原料药','Antiparasitic fermentation products':'抗寄生虫发酵产品','Antitumour natural products':'抗肿瘤天然产物','Bioconversion materials &amp; pharmaceutical building blocks':'生物转化物料与药物砌块','Other microbial antibiotics &amp; enzyme-derived materials':'其他微生物抗生素与酶法衍生物'};
     for(const [enF,cnF] of Object.entries(famZh))h=h.replaceAll('<h2>'+enF+'</h2>','<h2>'+cnF+'</h2>');
   }
-  h=await bundle(h);await put(file,h)}
+  h=enhance(h,path,topics);h=await bundle(h);await put(file,h)}
  for(const prefix of ['', '/zh'])for(const [from,to] of [['cdmo','services'],['intelligence','news'],['manufacturing-network','sourcing/cdmo/manufacturing-network/'],['supplier-qualification','supplier-partners'],['guides','insights/'],['privacy-policy','privacy'],['terms-of-use','terms'],['sourcing/research-cdmo','sourcing/phase-3-pipeline/']]){
    redirect.set(prefix+'/'+from,prefix+'/'+to);
    redirect.set(prefix+'/'+from+'/',prefix+'/'+to);
@@ -271,7 +292,7 @@ export async function upgrade({root,dist,newsArchive=[],activeProducts,publicFoc
  redirect.set('/zh/cdmo-guide','/zh/services');redirect.set('/zh/cdmo-guide/','/zh/services');
  redirect.set('/zh/api-second-source','/zh/insights/second-source-api-qualification/');redirect.set('/zh/api-second-source/','/zh/insights/second-source-api-qualification/');
  const old=await read('_redirects');const mapped=old.split('\n').filter(Boolean).map(row=>{const parts=row.split(' ');return parts.length===3?[parts[0],newLink(parts[1]),parts[2]].join(' '):row});for(const [a,b] of redirect)mapped.push(a+' '+b+' 301');await put('_redirects',[...new Set(mapped)].join('\n')+'\n');
- const xml=await read('sitemap.xml'),set=new Set([...xml.matchAll(/<loc>https:\/\/lentotech\.com([^<]+)<\/loc>/g)].map(m=>newLink(m[1])));for(const p of productsXML)set.add(p);for(const p of phase3Routes)set.add(p);for(const [p] of langRoute)set.add(p);const dateMap=new Map([...xml.matchAll(/<url><loc>https:\/\/lentotech\.com([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)].map(m=>[newLink(m[1]),m[2]]));for(const p of ['/','/zh/','/products','/zh/products',...phase3Routes,...PHASE3_TARGETS.flatMap(x=>['/products/'+x.slug,'/zh/products/'+x.slug])])dateMap.set(p,'2026-12-30');await put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+[...set].sort().map(p=>'<url><loc>'+origin+p+'</loc>'+(dateMap.get(p)?'<lastmod>'+dateMap.get(p)+'</lastmod>':'')+(langRoute.has(p)?['en','zh-CN','x-default'].map(l=>'<xhtml:link rel="alternate" hreflang="'+l+'" href="'+origin+(l==='zh-CN'?(p.startsWith('/zh/')?p:langRoute.get(p)):(p.startsWith('/zh/')?langRoute.get(p):p))+'"/>').join(''):'')+'</url>').join('\n')+'\n</urlset>');
+ const xml=await read('sitemap.xml'),set=new Set([...xml.matchAll(/<loc>https:\/\/lentotech\.com([^<]+)<\/loc>/g)].map(m=>newLink(m[1])));for(const p of productsXML)set.add(p);for(const p of phase3Routes)set.add(p);for(const [p] of langRoute)set.add(p);const dateMap=new Map([...xml.matchAll(/<url><loc>https:\/\/lentotech\.com([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)].map(m=>[newLink(m[1]),m[2]]));for(const p of ['/','/zh/','/products','/zh/products',...phase3Routes,...PHASE3_TARGETS.flatMap(x=>['/products/'+x.slug,'/zh/products/'+x.slug])])dateMap.set(p,'2026-12-30');for(const p of priority)for(const pre of ['','/zh'])if(set.has(pre+p))dateMap.set(pre+p,reviewed);await put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+[...set].sort().map(p=>'<url><loc>'+origin+p+'</loc>'+(dateMap.get(p)?'<lastmod>'+dateMap.get(p)+'</lastmod>':'')+(langRoute.has(p)?['en','zh-CN','x-default'].map(l=>'<xhtml:link rel="alternate" hreflang="'+l+'" href="'+origin+(l==='zh-CN'?(p.startsWith('/zh/')?p:langRoute.get(p)):(p.startsWith('/zh/')?langRoute.get(p):p))+'"/>').join(''):'')+'</url>').join('\n')+'\n</urlset>');
  const rawIndex=JSON.parse(await read('public-search.json')).map(x=>{const target=identity.get(x.cas)||newLink(x.path);const p=all.has(target)?target:newLink(x.path);const isP3=PHASE3_BY_SLUG.has(p.split('/').pop());return {...x,path:p,zhPath:langRoute.get(p)||newLink(x.zhPath),formula:x.formula||molecules[x.cas]?.formula||'',...(isP3?{category:'R&D / CDMO / 研发与 CDMO'}:{})}});const uniqueIndex=new Map();for(const item of rawIndex){const old=uniqueIndex.get(item.path);if(!old){uniqueIndex.set(item.path,item);continue}if(old.cas&&item.cas&&old.cas!==item.cas)throw Error('Conflicting search identities: '+item.path);const aliases=[old.alias,item.alias,item.name!==old.name?item.name:''].flatMap(x=>String(x||'').split(/[;；]/)).map(x=>x.trim()).filter(Boolean);uniqueIndex.set(item.path,{...old,cas:old.cas||item.cas,zh:old.zh||item.zh,formula:old.formula||item.formula,zhPath:old.zhPath||item.zhPath,alias:[...new Set(aliases)].join('; ')})}const index=[...uniqueIndex.values()];await put('public-search.json',JSON.stringify(index));
  const phase3Lines=['## Research and CDMO assessment (10 profiles, 2026-12-30)','Listings describe lawful R&D evaluation, analytical reference, custom RSM/intermediate synthesis and CDMO feasibility only (not commercial stock). Identifiers checked against PubChem and ClinicalTrials.gov on 2026-12-29.',...PHASE3_TARGETS.map(x=>`- [${x.name} (${x.code})](${origin}/products/${x.slug}) · ${x.kindEn} · CAS ${x.cas} · PubChem CID ${x.cid} · ${x.formula} · MW ${x.mw} g/mol · ${x.modalityEn} · ${x.noteEn} ${[...(x.decision?.sources||[]),...x.nct.map(id=>[id,'https://clinicaltrials.gov/study/'+id])].map(([label,url])=>'['+label+']('+url+')').join(' ')} · [中文](${origin}/zh/products/${x.slug})`)];
  const isResearchLine=line=>PHASE3_TARGETS.some(x=>line.includes(origin+'/products/'+x.slug+')'));

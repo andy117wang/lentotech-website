@@ -26,6 +26,9 @@ assert.equal(await p.locator('.discipline img').count(),4);
 await p.locator('.discipline').first().scrollIntoViewIfNeeded();
 await p.waitForFunction(()=>[...document.querySelectorAll('.discipline img,.crystal-art')].every(x=>x.complete&&x.naturalWidth>0));
 assert.ok(await p.locator('[data-buyer-news] time').count()>0);
+assert.equal(await p.locator('.featured-molecule:visible').count(),6);
+await p.locator('.more-materials summary').click();
+assert.equal(await p.locator('.featured-molecule:visible').count(),9);
 const aligned=await p.locator('.featured-molecule .quote-add').evaluateAll(links=>new Set(links.map(x=>Math.round(x.getBoundingClientRect().left))).size);
 assert.equal(aligned,1);
 // The search must be reachable before the long product preview, even on a phone.

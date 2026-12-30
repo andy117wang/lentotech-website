@@ -1,6 +1,9 @@
 (()=>{
   const search=document.getElementById('product-search'),type=document.getElementById('product-type'),area=document.getElementById('product-area'),stage=document.getElementById('product-stage'),count=document.getElementById('product-count'),empty=document.getElementById('no-results');
   let cards=[...document.querySelectorAll('.catalog-card')];
+  const grid=document.querySelector?.('.catalog-grid');let pageLimit=25,more;
+  if(grid?.after&&document.createElement){more=document.createElement('button');more.type='button';more.id='catalog-more';more.className='button';more.hidden=true;more.addEventListener('click',()=>{pageLimit+=25;update(false,true)});grid.after(more);}
+
   function addOptions(select,attribute,container){const values=[...new Set(cards.map(card=>card.dataset[attribute]).filter(Boolean))].sort();for(const value of values){if(![...select.options].some(option=>option.value===value)){const option=document.createElement('option');option.value=value;option.textContent=document.documentElement?.lang?.startsWith('zh')?({'API':'原料药','Intermediate':'医药中间体','Anti-infective':'抗感染','Cardiovascular':'心脑血管','Respiratory':'呼吸系统','Central nervous system':'中枢神经系统','Commercial':'商业化','Development':'研发','Research':'研发档案','R&D':'研发'}[value]||value):value;select.append(option)}}if(container)container.hidden=!values.length}
   addOptions(type,'kind');addOptions(area,'area',document.getElementById('area-filter'));addOptions(stage,'stage',document.getElementById('stage-filter'));
   const vertical=document.getElementById('core-vertical');const controls={q:search,type,area,stage,...(vertical?{vertical}:{})};
@@ -66,7 +69,9 @@
     return found.length;
   }
   function readLocation(){const params=new URLSearchParams(location.search);for(const [key,control] of Object.entries(controls))control.value=params.get(key)==='Phase 3 Pipeline'&&key==='vertical'?'Research':params.get(key)||''}
-  function update(writeUrl=false){
+  function update(writeUrl=false,keepLimit=false){
+    if(!keepLimit)pageLimit=25;
+    const paged=Boolean(more&&!search.value.trim()&&!type.value&&!area.value&&!stage.value&&!vertical?.value);
     const q=clean(search.value),digits=identifier(q),term=compact(q),seen=new Set();
     let n=0;
     for(const card of cards){
@@ -76,7 +81,7 @@
       const matches=digits?digits===cas:partialCas||!q||clean(data.search).includes(q)||(term.length>1&&compact(data.search).includes(term));
       const show=matches&&(!type.value||data.kind===type.value)&&(!area.value||data.area===area.value)
         &&(!stage.value||data.stage===stage.value)&&(!vertical?.value||data.vertical===vertical.value);
-      card.hidden=!show;
+      card.hidden=!show||(paged&&n>=pageLimit);
       if(show){
         n++;
         if(cas)seen.add(cas);
@@ -84,7 +89,7 @@
         if(path)seen.add(path.replace(/^\/zh\//,'/'));
       }
     }
-    const tr=(key,fallback)=>typeof window.lentoTranslate==='function'?window.lentoTranslate(key,fallback):fallback;count.textContent=document.documentElement?.lang?.startsWith('zh')?n+' 项物料':n+' '+tr(n===1?'catalogCountOne':'catalogCountMany',n===1?'product':'products');const scopeCount=showScope(q,seen);if(scopeCount)count.textContent+=document.documentElement?.lang?.startsWith('zh')?' · '+scopeCount+' 项扩展档案':' · '+scopeCount+' additional profiles';empty.hidden=n!==0||scopeCount>0;
+    const tr=(key,fallback)=>typeof window.lentoTranslate==='function'?window.lentoTranslate(key,fallback):fallback;count.textContent=document.documentElement?.lang?.startsWith('zh')?n+' 项物料':n+' '+tr(n===1?'catalogCountOne':'catalogCountMany',n===1?'product':'products');if(more){more.hidden=!paged||n<=pageLimit;more.textContent=document.documentElement?.lang?.startsWith('zh')?`继续查看（已显示 ${Math.min(n,pageLimit)} / ${n} 项）`:`Show more profiles (${Math.min(n,pageLimit)} / ${n})`;}const scopeCount=showScope(q,seen);if(scopeCount)count.textContent+=document.documentElement?.lang?.startsWith('zh')?' · '+scopeCount+' 项扩展档案':' · '+scopeCount+' additional profiles';empty.hidden=n!==0||scopeCount>0;
     let dym=empty.querySelector?.('.lt-dym');
     if(!empty.hidden&&typeof document.createElement==='function'&&typeof empty.prepend==='function'){
       const alts=suggest(q);

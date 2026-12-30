@@ -100,6 +100,18 @@ for(const prefix of ['','zh/']){
      assert.equal(detail.match(/<h1[^>]*>([^<]+)/)[1].trim(),label.trim(),target);
      assert.ok(detail.match(/<title>([^<]+)<\/title>/)[1].includes(label.trim()),target+' title');
    }
+   if(card.includes('data-kind="Intermediate"')){
+     const cat=detail.match(/class="eyebrow">([^<]+)/)?.[1]||'';
+     assert.match(cat,/intermediate|中间体/i,target+' visible class');
+     const td=detail.match(/<(?:th|td)[^>]*>(?:Material class|物料类别)<\/(?:th|td)>\s*<td>([^<]+)/)?.[1]||'';
+     assert.match(td,/intermediate|中间体/i,target+' datasheet class');
+   }
+   if(target.endsWith('/nemonoxacin-malate')){
+     assert.match(detail,/71587894/);
+     assert.match(detail,/C48H64N6O19/);
+     assert.match(detail,/1029\.063/);
+     assert.doesNotMatch(detail,/49863435|505\.5/);
+   }
    if(card.includes('data-kind="Research"')){
      assert.match(card,/topic=CDMO\+project/);
      assert.match(detail,/topic=CDMO\+project/);

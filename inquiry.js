@@ -8,7 +8,8 @@
   if(!supplierPage&&['Supplier search','CDMO project','Facility visit / Video verification'].includes(topic)){const inquiryType=form.querySelector('[name=type]');if(inquiryType)inquiryType.value=topic}
   if(topic==='CDMO project'&&source==='phase3-pipeline'){
     const notes=form.querySelector('[name=requirement]');
-    if(notes&&!notes.value)notes.value=document.documentElement?.lang?.startsWith('zh')?'请评估研发项目可行性。目标市场、用途与项目阶段：':'Please assess R&D feasibility. Target market, intended use and project stage: ';
+    const rdZh='请评估研发项目可行性。目标市场、用途与项目阶段：',rdEn='Please assess R&D feasibility. Target market, intended use and project stage: ';
+    if(notes&&(!notes.value||notes.value===rdEn||notes.value===rdZh))notes.value=((location.pathname||'').startsWith('/zh/')||document.documentElement?.lang?.startsWith('zh'))?rdZh:rdEn;
   }
   if(fromWorkbench&&!product&&!topic){const type=form.querySelector('[name=type]');if(type)type.value='CDMO project'}
   const specialtySources=['overview','cdmo','fermentation-apis','inhalation-apis','cephalosporin-apis','pharmaceutical-intermediates','cephalosporin-intermediates','quinolone-apis','priority-apis'].map(v=>'sourcing-'+v);

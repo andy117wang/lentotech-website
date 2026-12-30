@@ -375,7 +375,9 @@ export function renderNewsroomV2(html,path,archive,contentNews,zhMap={},home=fal
     :leadTitle;
   if(home){
     if(!lead)return html;
-    const featured=`<article><a href="${E(lead.href)}"><time datetime="${E(latestEdition.date)}">${E(fmtDate(latestEdition.date,zh))}</time> <h3>${E(displayLead)}${zh?' <small>英文简报</small>':''}</h3></a></article>`;
+    const closeout=latestEdition.date==='2026-12-30'&&lead.url?.includes('679790-12152026');
+    const homeTitle=closeout?T(zh,'FDA closeout letter for Jiangsu Hengrui’s Lianyungang site','FDA 发布恒瑞连云港场地结案函'):displayLead;
+    const featured=`<article><a href="${E(lead.href)}"><time datetime="${E(latestEdition.date)}">${E(fmtDate(latestEdition.date,zh))}</time> <h3>${E(homeTitle)}${zh?(closeout?' <small>中文解读</small>':' <small>英文简报</small>'):''}</h3></a></article>`;
     const earlier=digestEditions.slice(1,3).map(ed=>{
       const story=feedItems.find(x=>x.editionDate===ed.date&&x.cat!=='training'&&!x.eventDate);
       return '<article><a href="'+E(story?.href||ed.slug)+'"><time datetime="'+E(ed.date)+'">'+E(fmtDate(ed.date,zh))+'</time> <h3>'+E(localizeTitle(story?.title||ed.headline))+'</h3></a></article>';

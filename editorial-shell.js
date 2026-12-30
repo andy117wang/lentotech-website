@@ -103,7 +103,7 @@
   }
   const type=document.querySelector('#product-type');
   if(type){
-    const group=document.createElement('div');group.className='editorial-segment';group.setAttribute('role','group');group.setAttribute('aria-label','Product categories');
+    const group=document.createElement('div');group.className='editorial-segment';group.setAttribute('role','group');group.setAttribute('aria-label',code()==='zh'?'物料类别':'Product categories');
     const controls=[['','All','全部'],['API','APIs','原料药'],['Intermediate','Intermediates','中间体'],['Research','R&D / CDMO','研发 / CDMO']];
     const buttons=controls.map(([value,en,zh])=>{const b=document.createElement('button');b.type='button';b.dataset.catalogSegment=value;b.textContent=code()==='zh'?zh:en;b.addEventListener('click',()=>{const vertical=document.querySelector('#core-vertical');if(value&&vertical?.value&&![...document.querySelectorAll('.catalog-card')].some(c=>c.dataset.kind===value&&c.dataset.vertical===vertical.value)){vertical.value='';vertical.dispatchEvent(new Event('change',{bubbles:true}));}type.value=value;type.dispatchEvent(new Event('change',{bubbles:true}));updateSegments()});group.append(b);return b});
     const updateSegments=()=>{buttons.forEach((b,i)=>{b.textContent=code()==='zh'?controls[i][2]:controls[i][1];b.setAttribute('aria-pressed',String(controls[i][0]===type.value))})};

@@ -165,12 +165,12 @@ export function home(html, zh, all, focus, molecules, cnName) {
     <section class="wrap division">
       <div class="section-line"><h2>${t('Selected materials','精选物料')}</h2>${link('/products',t('Full catalog ›','完整产品目录 ›'))}</div>
       <div data-buyer-list class="selection-list">${rows.slice(0,6).join('')}<details class="more-materials"><summary>${t('Three more materials','另看三项物料')}</summary>${rows.slice(6).join('')}</details></div>
-      <div class="other-paths">${link('/products/rifamycin-o',t('Rifamycin O','利福霉素 O'))}${link('/products/pneumocandin-b0','Pneumocandin B0')}${link('/products/fr901379','FR901379')}</div>
+      <div class="other-paths">${link('/products/rifamycin-o',t('Rifamycin O','利福霉素 O'))}${link('/products/pneumocandin-b0',t('Pneumocandin B0','卡泊芬净前体 B0'))}${link('/products/fr901379',t('FR901379','米卡芬净前体 FR901379'))}</div>
       ${heroConsole}
     </section>
     <section class="wrap division phase3-band">
       <div class="section-line"><h2>${t('Molecules for CDMO evaluation','小分子与多肽研发评估')}</h2>${link('/sourcing/phase-3-pipeline/',t('All 10 profiles ›','全部 10 项档案 ›'))}</div>
-      <p class="phase3-intro">${t('Reference molecules for lawful R&D evaluation, custom intermediate/RSM synthesis and CDMO process-development discussion. Not commercial stock; verify target-market patent eligibility.','面向合规研发评估、关键中间体/起始物料定制合成与 CDMO 工艺可行性探讨；非商业现货，立项前请核实目标市场专利边界。')}</p>
+      <p class="phase3-intro">${t('For R&D and CDMO evaluation only. Not commercial stock; verify target-market patent eligibility.','仅供研发与 CDMO 评估，不代表商业现货。立项前请核实目标市场专利边界。')}</p>
       <div class="phase3-grid">${phase3Spot}</div>
     </section>
     <section class="obsidian-cdmo">

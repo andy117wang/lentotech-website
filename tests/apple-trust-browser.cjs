@@ -67,10 +67,10 @@ for(const q of ['CAS No. 1397-89-3','1397893','CAS 号：１３９７‑８９�
   assert.equal(await p.locator('.catalog-card:visible h2 a').textContent(),'Amphotericin B',q);
   assert.equal(await p.locator('#scope-search-results a[href$="/products/amphotericin-b"]').count(),0);
 }
-await p.locator('.lt-chip[data-val="Quinolones"]').click();
+await p.locator('#core-vertical').selectOption('Quinolones');
 await p.locator('[data-catalog-segment="API"]').click();
 await p.locator('#clear-product-filters').click();
-assert.equal(await p.locator('.lt-chip[data-val=""]').getAttribute('aria-pressed'),'true');
+assert.equal(await p.locator('#core-vertical').inputValue(),'');
 assert.equal(await p.locator('[data-catalog-segment=""]').getAttribute('aria-pressed'),'true');
 assert.equal(await p.locator('.lt-search-clear').isVisible(),false);
 assert.equal(await p.locator('.catalog-card:visible').count(),25);
@@ -103,10 +103,10 @@ assert.equal(await p.locator('#requirement').inputValue(),'Synthetic draft only'
 assert.equal(await p.locator('#privacy-consent').isChecked(),false);
 assert.ok(!p.url().includes('Synthetic'));
 assert.equal(await p.evaluate(()=>sessionStorage.getItem('lentotech:locale-draft')),null);
-await p.goto('https://lentotech.com/products');assert.equal(await p.locator('.catalog-card').count(),105);assert.equal(await p.locator('#core-vertical').isVisible(),false);
-await p.locator('.lt-chip[data-val="Quinolones"]').click();assert.equal(await p.locator('.lt-chip[data-val="Quinolones"]').getAttribute('aria-pressed'),'true');assert.equal(await p.locator('#core-vertical').inputValue(),'Quinolones');
+await p.goto('https://lentotech.com/products');assert.equal(await p.locator('.catalog-card').count(),105);assert.equal(await p.locator('#core-vertical').isVisible(),true);
+await p.locator('#core-vertical').selectOption('Quinolones');assert.equal(await p.locator('#core-vertical option:checked').isDisabled(),false);assert.equal(await p.locator('#core-vertical').inputValue(),'Quinolones');
 assert.ok(await p.locator('.catalog-card:visible').filter({hasText:'Nemonoxacin malate hemihydrate'}).count());
-await p.locator('.lt-chip[data-val=""]').click();assert.equal(await p.locator('#product-type option').count(),4);assert.equal(await p.locator('#area-filter').isVisible(),false);assert.equal(await p.locator('#stage-filter').isVisible(),false);assert.equal(await p.locator('.catalog-card .identity-visual').count(),0);await p.locator('[data-catalog-view=table]').click();assert.ok(await p.locator('.catalog-grid.compact-view').count());await p.locator('[data-catalog-view=grid]').click();let buttons=p.locator('.catalog-card .quote-add');for(let i=0;i<10;i++)await buttons.nth(i).click();assert.equal(await p.locator('.catalog-card.is-chosen').count(),10);assert.equal(await buttons.nth(10).isDisabled(),true);
+await p.locator('#core-vertical').selectOption('');assert.equal(await p.locator('#product-type option').count(),4);assert.equal(await p.locator('#area-filter').isVisible(),false);assert.equal(await p.locator('#stage-filter').isVisible(),false);assert.equal(await p.locator('.catalog-card .identity-visual').count(),0);await p.locator('[data-catalog-view=table]').click();assert.ok(await p.locator('.catalog-grid.compact-view').count());await p.locator('[data-catalog-view=grid]').click();let buttons=p.locator('.catalog-card .quote-add');for(let i=0;i<10;i++)await buttons.nth(i).click();assert.equal(await p.locator('.catalog-card.is-chosen').count(),10);assert.equal(await buttons.nth(10).isDisabled(),true);
 await p.locator('.quote-bar a').click();await p.locator('.selected-materials > button').first().waitFor();assert.equal(await p.locator('.selected-materials > button').count(),10);await p.locator('.selected-materials > button').first().click();assert.equal(await p.locator('.selected-materials > button').count(),9);assert.equal(await p.locator('#requirement').inputValue(),'');
 assert.equal(await p.locator('#requirement').evaluate(el=>el.required),false);
 const selected=await p.locator('#inquiry-form').evaluate(el=>new FormData(el).get('selectedProducts'));

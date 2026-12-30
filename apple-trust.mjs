@@ -1,3 +1,4 @@
+import {conclusion} from './buyer-copy.mjs';
 import {home} from './sourcing-home.mjs';
 import {buyerTrustMarkup} from './buyer-trust.mjs';
 import {PHASE3_TARGETS, PHASE3_BY_SLUG} from './phase3-hub.mjs';
@@ -263,7 +264,7 @@ export function appleTrust(h,path,all,m,focus){const zh=path.startsWith('/zh/'),
    h=h.replace('<div class="product-hero-actions tds-mobile-cta">',()=>notice+'<div class="product-hero-actions tds-mobile-cta">').replaceAll('Request a quote</a></div><details>','Discuss feasibility</a></div><details>').replace('索取商务报价','咨询项目可行性');
  }
  if(en==='/products/asundexian')h=h.replace(/<section class="related-products">[\s\S]*?<\/section>/,'');
- if(r){const note=materialNotes[en.split('/').pop()];if(note)h=h.replace('</main>','<section class="impact-note"><h2>'+t('Material-specific evaluation priorities','品种专项技术评估')+'</h2><p>'+E(note[zh?1:0])+'</p></section></main>');if(!zh)h=h.replace(/<p class="product-alias">[^<]*<\/p>/g,'');h=h.replace(/<a class="structure-reference"[^>]*>[\s\S]*?<\/a>/g,'');const c=chem(r,m);if(c?.cid)h=h.replace('</main>','<p class="identity-source">'+t('Reference chemical identifier: ','参考化学标识：')+A('https://pubchem.ncbi.nlm.nih.gov/compound/'+c.cid,'PubChem CID '+c.cid)+'</p></main>');const referenceOnly={
+ if(r){const key=en.split('/').pop(),note=materialNotes[key],decision=conclusion(key,zh);if(note)h=h.replace('</main>','<section class="impact-note"><h2>'+(decision?t('Buying decision','采购判断'):t('Material-specific evaluation priorities','品种专项技术评估'))+'</h2><p>'+E(decision||note[zh?1:0])+'</p></section></main>');if(!zh)h=h.replace(/<p class="product-alias">[^<]*<\/p>/g,'');h=h.replace(/<a class="structure-reference"[^>]*>[\s\S]*?<\/a>/g,'');const c=chem(r,m);if(c?.cid)h=h.replace('</main>','<p class="identity-source">'+t('Reference chemical identifier: ','参考化学标识：')+A('https://pubchem.ncbi.nlm.nih.gov/compound/'+c.cid,'PubChem CID '+c.cid)+'</p></main>');const referenceOnly={
  '951313-26-1':['https://comptox.epa.gov/dashboard/chemical/details/DTXSID10241765','US EPA CompTox · DTXSID10241765','Formula and molar mass refer to two nemonoxacin molecules, two malic acid molecules and one water molecule (2:2:1). Confirm the hydrate by batch.','分子式和摩尔质量按奈诺沙星、苹果酸与水 2:2:1 的组成单元列示。实际水合状态须按批次核实。'],
  '37413-91-5':['https://pubchem.ncbi.nlm.nih.gov/compound/10926647','PubChem CID 10926647','Steroid intermediate, not a finished API.','甾体合成中间体，不是成品原料药。'],
  '183814-30-4':['https://pubchem.ncbi.nlm.nih.gov/compound/9919001','PubChem CID 9919001','Confirm the stereoisomer profile and hydration state from batch documentation.','依据批次资料确认立体异构体组成和水合状态。'],

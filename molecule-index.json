@@ -844,22 +844,22 @@
     "molecularWeight": "366.4"
   },
   "951313-26-1": {
-    "cid": 49863435,
-    "title": "Nemonoxacin malate (reference salt)",
-    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/49863435",
-    "verified": "2026-12-29",
-    "identity": "salt-reference-only",
-    "formula": "C24H31N3O9",
-    "molecularWeight": "505.5"
+    "cid": 71587894,
+    "title": "Nemonoxacin malate hemihydrate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/71587894",
+    "verified": "2026-12-30",
+    "identity": "hemihydrate-2:2:1",
+    "formula": "C48H64N6O19",
+    "molecularWeight": "1029.063"
   },
   "name:nemonoxacinmalatehemihydrate": {
-    "cid": 49863435,
-    "title": "Nemonoxacin malate (reference salt)",
-    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/49863435",
-    "verified": "2026-12-29",
-    "identity": "salt-reference-only",
-    "formula": "C24H31N3O9",
-    "molecularWeight": "505.5"
+    "cid": 71587894,
+    "title": "Nemonoxacin malate hemihydrate",
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/71587894",
+    "verified": "2026-12-30",
+    "identity": "hemihydrate-2:2:1",
+    "formula": "C48H64N6O19",
+    "molecularWeight": "1029.063"
   },
   "2212020-52-3": {
     "cid": 137319706,

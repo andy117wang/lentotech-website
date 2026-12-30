@@ -160,7 +160,9 @@
         chipBar.append(b);
         return b;
       });
-      const syncChips=()=>chipBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.val===verticalSelect.value)));
+      const kindSelect=document.querySelector('#product-type');
+      const syncChips=()=>{const kind=kindSelect?.value||'',cards=[...catalogMain.querySelectorAll('.catalog-card')];chipBtns.forEach(b=>{const key=b.dataset.val,active=key===verticalSelect.value;b.setAttribute('aria-pressed',String(active));b.disabled=Boolean(key&&!active&&kind&&!cards.some(c=>c.dataset.kind===kind&&c.dataset.vertical===key));});};
+      kindSelect?.addEventListener('change',syncChips);
       verticalSelect.addEventListener('change',syncChips);
       document.addEventListener('catalog:filters',syncChips);
       filterRow.after(chipBar);

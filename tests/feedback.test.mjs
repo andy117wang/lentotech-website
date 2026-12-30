@@ -108,6 +108,16 @@ test('auto-release defaults to manual, exports zero PII in allowlist mode, quara
     await post({message:'Custom unlisted molecule XYZ-001'},{...baseEnv,MUSE_AUTO_RELEASE_MODE:'allowlist',FEEDBACK_DB:makeDb()});
     assert.equal(outCalls.length,0);
     assert.equal(updates.at(-1).args[0],'manual_pending');
+    // Full auto mode routes non-match safely to neutral 'unlisted-inquiry' without leaking XYZ-001
+    outCalls=[];
+    await post({message:'Custom unlisted molecule XYZ-001\nQuantity / unit: 5 kg\nTarget markets: US'},{...baseEnv,MUSE_AUTO_RELEASE_MODE:'auto',FEEDBACK_DB:makeDb()});
+    assert.equal(outCalls.length,1);
+    assert.ok(!outCalls[0].opts.body.includes('XYZ-001'),'Unlisted free-text leaked');
+    const autoPayload=JSON.parse(outCalls[0].opts.body);
+    assert.equal(autoPayload.product_id,'unlisted-inquiry');
+    assert.equal(autoPayload.market,'us');
+    assert.equal(autoPayload.quantity,'1-10kg');
+    assert.equal(updates.at(-1).args[0],'queued');
     // Spam quarantine
     const q=classifyInbound({id:'44444444-4444-4444-8444-444444444444',email:'x@mailinator.com',type:'Product',message:'Amphotericin B 1397-89-3',mode:'allowlist'});
     assert.equal(q.state,'quarantined');

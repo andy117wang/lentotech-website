@@ -1858,5 +1858,11 @@
     "name": "Vonoprazan fumarate",
     "cas": "",
     "path": "/sourcing/priority-apis/#material-vonoprazan-fumarate"
+  },
+  {
+    "id": "unlisted-inquiry",
+    "name": "Unlisted inquiry (public scope; private details withheld)",
+    "cas": "",
+    "path": "/products"
   }
 ]

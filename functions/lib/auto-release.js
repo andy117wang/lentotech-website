@@ -115,12 +115,13 @@ export function classifyInbound({ id, email, type, message, mode = 'manual' }) {
   if (SPAM_RE.test(String(message || ''))) return { action: 'quarantine', state: 'quarantined', reason: 'spam-pattern' };
 
   const lane = isSupplier(type, message) ? 'supplier' : 'buyer';
-  const matched = matchCatalogProduct(message, type);
+  let matched = matchCatalogProduct(message, type);
   if (!matched) {
     if (cleanMode === 'allowlist') return { action: 'skip', state: 'manual_pending', reason: 'not-in-allowlist' };
-    // Even in 'auto' mode, never leak free-text product names to OPS_DB.
-    // Only dispatch when mapped to an approved catalog entry (incl. generic cdmo-project).
-    return { action: 'skip', state: 'manual_pending', reason: 'no-approved-catalog-match' };
+    // Full auto mode: never leak free-text product names to OPS_DB.
+    // Route unmatched non-spam inquiries to the neutral generic catalog entry.
+    matched = byName.get('unlisted inquiry (public scope; private details withheld)');
+    if (!matched) return { action: 'skip', state: 'manual_pending', reason: 'missing-unlisted-entry' };
   }
 
   return {

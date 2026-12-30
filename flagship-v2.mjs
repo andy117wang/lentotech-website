@@ -1,3 +1,4 @@
+import {definition} from './buyer-copy.mjs';
 import {PHASE3_BY_SLUG,evidence} from './phase3-hub.mjs';
 /* Flagship presentation. No back-end, data or hosting changes. Only verified
    identity/partner claims and existing public business functionality. */
@@ -81,7 +82,7 @@ function documentPage(h,path,r,all,m,focus){const zh=path.startsWith('/zh/'),enP
      '<aside class="detail-tds-aside"><div class="tds-sticky-card"><h2>'+T(zh,'CDMO feasibility','CDMO 可行性')+'</h2><div class="tds-aside-actions">'+action+hubLink+'</div></div></aside></div></main>';
    return h.replace(/<main\b[^>]*>[\s\S]*?<\/main>/,content);
  }
- const checks=T(zh,type[2],type[3]);const desc=zh?T(zh,'','围绕目标质量标准与项目用途，协调制造场地评估、代表性样品和分析资料。'):(f?.lead||r.description||'Coordinate technical evaluation, batch documentation and qualified sourcing for development or commercial projects.');
+ const checks=T(zh,type[2],type[3]);const desc=zh?(definition(slug)||('本品属于'+categoryText(zh,r)+'。'+(intermediate?'请按下游用途核对物料身份、指定杂质和验收限度。':'询价前请核对'+checks))):(f?.lead||r.description||'Coordinate technical evaluation, batch documentation and qualified sourcing for development or commercial projects.');
  const rows=[[T(zh,'Material class','物料类别'),categoryText(zh,r)],...(comp?[[T(zh,'Target standard','目标标准'),comp+T(zh,' (subject to confirmation)','（按具体项目与批次核验）')]]:[]),[T(zh,'Technical evaluation','技术评估重点'),checks],[T(zh,'Specification alignment','质量标准协同'),T(zh,'Applicable compendial or agreed project specification; comparative analytical methods.','对照适用药典或项目质量协议，核对分析方法。')],[T(zh,'Quality and regulatory dossier','质量与注册资料'),T(zh,'Request representative batch COA/MOA, impurity profile, stability and applicable GMP/DMF/CEP support.','申请代表性批次 COA/MOA、杂质谱、稳定性及适用 GMP/DMF/CEP 支持。')],[T(zh,'Project scale','项目规模'),T(zh,'Development samples, pilot batches and commercial requirements evaluated per project.','按项目评估研发样品、中试批次及商业采购。')],[T(zh,'Sourcing mode','寻源方式'),T(zh,'Manufacturing partner qualification and second-source development.','合作制造场地资质评估与二供开发。')]];
  if(intermediate){
    rows[2]=[T(zh,'Specification','质量标准'),T(zh,'Agree limits and analytical methods for the downstream process.','按下游工序约定质量限度及分析方法。')];

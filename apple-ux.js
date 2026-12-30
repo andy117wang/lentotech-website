@@ -136,39 +136,24 @@
   /* 4. /products Flagship Interactive Workspace Enhancements (strictly non-breaking) */
   const catalogMain=document.querySelector('.catalog-main');
   if(catalogMain){
-    /* 4a. Visual Specialty Filter Chips synced bidirectionally with #core-vertical */
-    const verticalSelect=document.querySelector('#core-vertical');
-    const filterRow=catalogMain.querySelector('.editorial-filter-row')||catalogMain.querySelector('.catalog-controls');
-    if(verticalSelect&&filterRow){
-      const chipBar=document.createElement('div');
-      chipBar.className='lt-specialty-chips';
-      chipBar.setAttribute('role','group');
-      chipBar.setAttribute('aria-label',t('Filter by specialty cluster','按专业领域筛选'));
-      const opts=[...verticalSelect.options];
-      const chipBtns=opts.map(opt=>{
-        const b=document.createElement('button');
-        b.type='button';
-        b.className='lt-chip';
-        b.dataset.val=opt.value;
-        b.textContent=zh?({'':'全部专业领域','Research':'研发档案','Fermentation APIs':'发酵与半合成','Cephalosporins':'头孢类','Quinolones':'喹诺酮类','Inhalation APIs':'吸入相关','Key Intermediates':'重点中间体','Extended Catalog':'其他原料药'}[opt.value]||opt.textContent.trim()):opt.textContent.trim();
-        b.setAttribute('aria-pressed',String(opt.value===verticalSelect.value));
-        b.addEventListener('click',()=>{
-          verticalSelect.value=opt.value;
-          verticalSelect.dispatchEvent(new Event('change',{bubbles:true}));
-          syncChips();
-        });
-        chipBar.append(b);
-        return b;
-      });
-      const kindSelect=document.querySelector('#product-type');
-      const syncChips=()=>{const kind=kindSelect?.value||'',cards=[...catalogMain.querySelectorAll('.catalog-card')];chipBtns.forEach(b=>{const key=b.dataset.val,active=key===verticalSelect.value;b.setAttribute('aria-pressed',String(active));b.disabled=Boolean(key&&!active&&kind&&!cards.some(c=>c.dataset.kind===kind&&c.dataset.vertical===key));});};
-      kindSelect?.addEventListener('change',syncChips);
-      verticalSelect.addEventListener('change',syncChips);
-      document.addEventListener('catalog:filters',syncChips);
-      filterRow.after(chipBar);
-      const originalLabel=verticalSelect.closest('label');
-      if(originalLabel)originalLabel.hidden=true;
-      syncChips();
+    // One native specialty selector keeps every choice visible to touch and keyboard users.
+    const specialty=document.getElementById('core-vertical');
+    const kind=document.getElementById('product-type');
+    if(specialty&&kind){
+      const updateChoices=()=>{
+        const cards=[...catalogMain.querySelectorAll('.catalog-card')];
+        for(const option of specialty.options){
+          const key=option.value;
+          const count=cards.filter(c=>(!kind.value||kind.value===c.dataset.kind)&&(!key||key===c.dataset.vertical)).length;
+          option.disabled=!!key&&!count&&key!==specialty.value;
+          option.dataset.label??=option.textContent;
+          option.textContent=option.dataset.label+' ('+count+')';
+        }
+      };
+      kind.addEventListener('change',updateChoices);
+      specialty.addEventListener('change',updateChoices);
+      document.addEventListener('catalog:filters',updateChoices);
+      updateChoices();
     }
 
     /* 4b. Search input 1-click Clear button (placed outside implicit label) */
@@ -180,7 +165,10 @@
       if(parentLabel&&!parentLabel.htmlFor){
         parentLabel.htmlFor=searchInput.id;
         parentLabel.classList.add('lt-search-field-label');
-        parentLabel.after(wrap);
+        const field=document.createElement('div');
+        field.className='catalog-query-field';
+        parentLabel.before(field);
+        field.append(parentLabel,wrap);
       }else{
         searchInput.before(wrap);
       }
@@ -202,7 +190,7 @@
       wrap.append(clearBtn);
     }
 
-    /* 4c. Instant Frosted-Glass Quick-View Modal for all 95 catalog cards */
+    /* 4c. Instant Frosted-Glass Quick-View Modal for catalog cards */
     const qv=document.createElement('dialog');
     qv.className='lt-quickview';
     qv.setAttribute('aria-label',t('Material quick preview','物料快速预览'));

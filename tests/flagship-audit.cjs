@@ -201,3 +201,68 @@ async function discoveryReport(){
  console.log('PASS',targets.size,'priority pages,',images.size,'topic images and unique descriptions');
 }
 discoveryReport().catch(err=>{console.error(err);process.exitCode=1});
+
+// Verify the response a crawler can read without running storefront scripts.
+{
+ const clean=s=>s.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').trim();
+ const xml=read(path.join(root,'sitemap.xml'));
+ const report=['url,canonical,hreflang_count,jsonld_entities,initial_faq_answers,lastmod'];
+ const alternates=s=>new Map([...s.matchAll(/<(?:link|xhtml:link) rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(m=>[m[1],m[2]]));
+ const pairs=new Map();
+ let faqCount=0;
+ for(const entry of xml.matchAll(/<url><loc>([^<]+)<\/loc>(.*?)<\/url>/gs)){
+   const [,url,tail]=entry,p=new URL(url).pathname;
+   const h=read(fileFor(p)),langs=alternates(h),mapped=alternates(tail);
+   assert.deepEqual(langs,mapped,'HTML / sitemap language mismatch '+p);
+   assert.equal(langs.size,[...h.matchAll(/<link rel="alternate" hreflang=/g)].length,'Duplicate alternate '+p);
+   if(langs.size){
+     assert.equal(langs.size,3,p);
+     assert.equal(langs.get(p.startsWith('/zh/')?'zh-CN':'en'),url,p);
+     assert.equal(langs.get('x-default'),langs.get('en'),p);
+     pairs.set(url,langs);
+   } else assert.ok(!p.startsWith('/zh/'),'Unpaired translation '+p);
+   const body=clean(h.split('<body')[1].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''));
+   let answers=0,entities=0;
+   for(const [,raw] of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)){
+     const data=JSON.parse(raw);
+     for(const node of data['@graph']||[data]){
+       assert.ok(node['@type'],p);
+       entities++;
+       if(node['@type']==='FAQPage')for(const q of node.mainEntity){
+         for(const v of [q.name,q.acceptedAnswer.text])assert.ok(clean(v)&&body.includes(clean(v)),'FAQ missing from HTML '+p+' '+v);
+         answers++;
+       }
+     }
+   }
+   assert.ok(entities,'Missing structured data '+p);
+   if(/^\/(?:zh\/)?insights\/.+\/$/.test(p)){
+     assert.match(h,/class="guide-nav"/);
+     for(const [,id] of h.matchAll(/href="#([^"]+)"/g))assert.ok(h.includes('id="'+id+'"'),p+'#'+id);
+   }
+   if(/^\/(?:zh\/)?products$/.test(p)){
+     const prefix=p.startsWith('/zh/')?'/zh':'';
+     const rows=[...h.matchAll(/<article class="catalog-card[^>]*>[\s\S]*?<h2><a [^>]*href="([^"]+)"/g)];
+     const items=sitemap.filter(u=>u.startsWith(host+p+'/'));
+     assert.deepEqual(rows.map(m=>host+m[1]).sort(),items.sort(),'All catalog records must be directly linked '+p);
+     for(const topic of ['phase-3-pipeline','pharmaceutical-intermediates','fermentation-apis','inhalation-apis','cephalosporin-intermediates','quinolone-apis']){
+       assert.ok(h.includes('href="'+prefix+'/sourcing/'+topic+'/"'),topic+' '+p);
+     }
+   }
+   faqCount+=answers;
+   report.push([url,h.match(/rel="canonical" href="([^"]+)"/)[1],langs.size,entities,answers,tail.match(/<lastmod>([^<]+)/)?.[1]||''].join(','));
+ }
+ for(const [url,langs] of pairs)for(const other of langs.values())assert.deepEqual(pairs.get(other),langs,'Missing return link '+url+' -> '+other);
+ assert.equal(report.length,sitemap.length+1);
+ for(const [file,match] of [['products',/^\/(zh\/)?products\//],['guides',/^\/(zh\/)?insights\/.+\/$/],['news',/^\/news-industry-brief-/]]){
+   const index=read(path.join(root,'llms-'+file+'.txt'));
+   const links=[...index.matchAll(/\]\((https:\/\/lentotech\.com\/[^)]+)\)/g)].map(m=>m[1]);
+   assert.deepEqual(links.sort(),sitemap.filter(u=>match.test(new URL(u).pathname)).sort(),file+' index');
+ }
+ const robots=read(path.join(root,'robots.txt'));
+ for(const agent of ['Baiduspider','OAI-SearchBot','Claude-SearchBot','GPTBot','ClaudeBot']){
+   assert.ok(robots.includes('User-agent: '+agent+'\nAllow: /\nDisallow: /api/\nDisallow: /manage'),agent);
+ }
+ fs.mkdirSync('ui-preview',{recursive:true});
+ fs.writeFileSync('ui-preview/crawl-audit.csv',report.join('\n')+'\n');
+ console.log('PASS',pairs.size/2,'reciprocal language pairs,',faqCount,'FAQ answers in HTML, 3 topic indexes');
+}

@@ -3,36 +3,48 @@ Allow: /
 Disallow: /api/
 Disallow: /manage
 
+# Search crawlers (including Baiduspider) can read public pages.
+User-agent: Baiduspider
+Allow: /
+Disallow: /api/
+Disallow: /manage
+
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /api/
 Disallow: /manage
 
+# Model development crawler (separate from search)
 User-agent: GPTBot
 Allow: /
 Disallow: /api/
 Disallow: /manage
 
+# User-requested retrieval
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /api/
 Disallow: /manage
 
+# Search
 User-agent: PerplexityBot
 Allow: /
 Disallow: /api/
 Disallow: /manage
 
+# Model development
 User-agent: ClaudeBot
 Allow: /
 Disallow: /api/
 Disallow: /manage
 
+# Search
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /api/
 Disallow: /manage
 
+# Separate model-use controls
 User-agent: Google-Extended
 Allow: /
 Disallow: /api/

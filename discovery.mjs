@@ -1,3 +1,4 @@
+import {definition} from './buyer-copy.mjs';
 // Buyer questions concern the material and the original manufacturer's evidence.
 // The review date refers to this copy, never to stock, a plant or a batch.
 export const reviewed='2026-12-30';
@@ -108,6 +109,11 @@ export function enhance(h,path,images){
    });
    if(!zh&&title.length>94)title=title.replace(' Sourcing &amp; Quality Dossier','');
  }
+ if(p==='/products'){
+   // Every card is a static link. The 25-row window is only a JS display preference.
+   const topics=[['pharmaceutical-intermediates','Intermediates','医药中间体'],['phase-3-pipeline','R&D projects','研发项目']];
+   h=h.replace('<div class="home-focus-links">',tag=>tag+topics.map(([slug,en,cn])=>'<a href="'+prefix+'/sourcing/'+slug+'/">'+pick(en,cn)+'</a>').join(''));
+ }
  if(p==='/services'){
    const faq='<section><h2>'+pick('Selecting a manufacturing partner','合作场地常见问题')+'</h2><details><summary>'+pick('What can we share before an NDA?','签署保密协议前可以提供什么？')+'</summary><p>'+pick('Send the project stage, target market, approximate batch size and equipment constraints. Reserve process records and proprietary structures for a confidential review.','请先提供项目阶段、目标市场、预期批量和设备限制。专有结构、批记录和详细工艺可在签署保密协议后再交换。')+'</p></details><details><summary>'+pick('How do we assess a proposed site?','如何核实拟合作场地？')+'</summary><p>'+pick('Start with the ','先查看')+'<a href="'+prefix+'/sourcing/cdmo/manufacturing-network/">'+pick('manufacturing network','制造网络')+'</a>'+pick('. Check the exact site, scope and supporting documents against your ', '了解工艺方向，再逐项核对场地、许可范围与原始文件。参见')+'<a href="'+prefix+'/quality/">'+pick('quality requirements','质量核查要点')+'</a>'+pick('.','。')+'</p></details></section>';
    h=h.replace('<section class="quality-end">',faq+'<section class="quality-end">');
@@ -115,10 +121,15 @@ export function enhance(h,path,images){
  if(entry){
    const [summary,en,cn,other,usp]=entry;
    if(!zh)desc=summary;
+   else {
+     const cas=h.match(/class="product-cas">CAS ([\d-]+)/)?.[1];
+     desc=definition(slug)+(cas?' CAS '+cas+'。':'')+'可申请原厂检验报告（COA）与样品评估。';
+   }
    const href=(zh?'/zh':'')+(other.startsWith('/')?other:'/products/'+other);
-   const related=other.startsWith('/')?pick('Related sourcing guide','相关采购指南'):({'caspofungin-acetate':'Caspofungin acetate','micafungin-sodium':'Micafungin sodium','fr901379':'FR901379','pneumocandin-b0':'Pneumocandin B0','amphotericin-b':'Amphotericin B','nystatin':'Nystatin','rifamycin-s':'Rifamycin S'})[other];
+   const names={'caspofungin-acetate':'醋酸卡泊芬净','micafungin-sodium':'米卡芬净钠','fr901379':'FR901379（米卡芬净前体）','pneumocandin-b0':'Pneumocandin B0（卡泊芬净前体）','amphotericin-b':'两性霉素B','nystatin':'制霉菌素','rifamycin-s':'利福霉素S'};
+   const related=zh&&names[other]?names[other]:other.startsWith('/')?pick('Related sourcing guide','相关采购指南'):({'caspofungin-acetate':'Caspofungin acetate','micafungin-sodium':'Micafungin sodium','fr901379':'FR901379','pneumocandin-b0':'Pneumocandin B0','amphotericin-b':'Amphotericin B','nystatin':'Nystatin','rifamycin-s':'Rifamycin S'})[other];
    const source=usp?'<a href="https://doi.org/10.31003/'+usp+'">USP–NF · '+slug.replaceAll('-',' ').replace(/^./,v=>v.toUpperCase()).replace(' b',' B')+' ↗</a>':'<a href="https://www.fda.gov/files/drugs/published/Q7-Good-Manufacturing-Practice-Guidance-for-Active-Pharmaceutical-Ingredients-Guidance-for-Industry.pdf#page=45">ICH Q7 §17 ↗</a>';
-   const block='<section class="lt-dossier buyer-review"><h2>'+pick('Before comparing offers','报价前的核对要点')+'</h2><p>'+pick(en,cn)+'</p><p>'+source+' · <a href="'+href+'">'+related+'</a></p><small>'+pick('Guide updated 30 Dec 2026. Confirm specifications and availability with the manufacturer.','指南更新于 2026 年 12 月 30 日。实际规格和供应条件须向生产商核实。')+'</small></section>';
+   const block='<section class="lt-dossier buyer-review"><h2>'+pick('Before comparing offers','报价前的核对要点')+'</h2><p>'+pick(en,cn)+'</p><p>'+source+' · <a href="'+href+'">'+related+'</a></p><small>'+pick('Procurement note updated 30 Dec 2026. Confirm specifications and availability with the manufacturer.','采购要点更新于 2026 年 12 月 30 日。实际规格和供应条件须向生产商核实。')+'</small></section>';
    h=h.replace(/(<section class="product-hero tds-hero">[\s\S]*?<\/section>)/,m=>m+block);
  }
  const daily=p.match(/^\/news-industry-brief-(\d{4}-\d{2}-\d{2})$/)?.[1];
@@ -159,6 +170,8 @@ export function enhance(h,path,images){
    if(re.test(h))h=h.replace(re,()=>tag);else h=h.replace('</head>',()=>tag+'</head>');
  };
  h=h.replace(/<title>.*?<\/title>/,()=>'<title>'+escape(title)+'</title>');
+ meta('og:locale',zh?'zh_CN':'en_US');
+ if(h.includes('hreflang="zh-CN"'))meta('og:locale:alternate',zh?'en_US':'zh_CN');
  meta('description',desc);meta('og:type',article?'article':'website');
  for(const k of ['og','twitter']){meta(k+':title',title);meta(k+':description',desc);meta(k+':image',img)}
  if(brand||image){
@@ -178,7 +191,12 @@ export function enhance(h,path,images){
        n.publisher||={'@type':'Organization',name:'LentoTech',url:origin};
        n.author||={'@type':'Organization',name:'LentoTech',url:origin+'/about'};
      }
-     if(n['@type']==='Product'&&entry){n.description=desc;if(image&&!n.image)n.image=img}
+     if(n['@type']==='Product'&&entry){n.description=desc;
+       if(zh&&headline!==n.name){
+         n.alternateName=[...new Set([n.name,...[n.alternateName||[]].flat()])].filter(x=>x&&x!==headline);
+         n.name=headline;
+       }
+       if(image&&!n.image)n.image=img}
      if(n['@type']==='WebPage'&&entry)n.dateModified=reviewed;
    }
    return '<script type="application/ld+json">'+JSON.stringify(obj).replace(/</g,'\\u003c')+'</script>';

@@ -17,7 +17,7 @@ function makeEnv(sent) {
   return {
     NOTIFY_MODE: 'on',
     ALERT_FROM: 'inquiries@notify.lentotech.com',
-    ALERT_TO: 'andy.w@dotmail.com',
+    ALERT_TO: 'info@lentotech.com',
     OWNER_NOTIFY_TOKEN: token,
     EMAIL: { async send(msg) { sent.push(msg); return { messageId: 'msg-001' }; } },
   };
@@ -50,7 +50,7 @@ test('owner-notify sends full escaped inquiry with sanitized headers and replyTo
   assert.equal(sent.length, 1);
   const m = sent[0];
   assert.equal(m.from, 'inquiries@notify.lentotech.com');
-  assert.equal(m.to, 'andy.w@dotmail.com');
+  assert.equal(m.to, 'info@lentotech.com');
   assert.equal(m.replyTo, 'jane@pharma.example');
   assert.ok(!/[\r\n]/.test(m.subject), 'header CR/LF stripped');
   assert.match(m.subject, /LT-1234ABCD/);

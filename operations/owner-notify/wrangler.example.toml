@@ -12,10 +12,10 @@ enabled = false
 [vars]
 NOTIFY_MODE = "on"
 ALERT_FROM = "inquiries@notify.lentotech.com"
-ALERT_TO = "andy.w@dotmail.com"
+ALERT_TO = "info@lentotech.com"
 
 [[send_email]]
 name = "EMAIL"
-destination_address = "andy.w@dotmail.com"
+destination_address = "info@lentotech.com"
 
 # Set secret via: wrangler secret put OWNER_NOTIFY_TOKEN (43-128 chars [A-Za-z0-9_-])

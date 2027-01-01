@@ -1,5 +1,23 @@
 [
   {
+    "date": "2027-01-02",
+    "stories": [
+      {
+        "source": "FDA",
+        "title": "Gascó Industrial Corp. Issues Voluntary Recall of Five Lots of Ethyl Alcohol 70% Products Due to the Possible Presence of Methanol",
+        "url": "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/gasco-industrial-corp-issues-voluntary-recall-five-lots-ethyl-alcohol-70-products-due-possible",
+        "date": "2026-12-30"
+      },
+      {
+        "source": "FDA",
+        "title": "Gascó Industrial Corp. Retira Voluntariamente Cinco Lotes de Productos de Alcohol Etílico 70% por la Posible Presencia de Metanol",
+        "url": "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/gasco-industrial-corp-retira-voluntariamente-cinco-lotes-de-productos-de-alcohol-etilico-70-por-la",
+        "date": "2026-12-30"
+      }
+    ],
+    "publishedAt": "2027-01-02T00:54:18+08:00"
+  },
+  {
     "date": "2027-01-01",
     "stories": [
       {
